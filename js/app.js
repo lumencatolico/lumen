@@ -695,8 +695,12 @@ const lookHtml=()=>`<div class="sec" id="aparencia"><h3>Aparência</h3>
 function langHtml(){const l=D.LANG||'pt';if(!window.LUMEN_ES)return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="Idioma do app" data-noi18n><button class="on" aria-pressed="true" lang="pt">Português</button><button disabled aria-disabled="true" lang="es" style="opacity:.55">Español · em breve</button></div><p class="small" style="margin:8px 0 0">A versão em espanhol está sendo revisada com cuidado e chega em breve.</p></div>`;return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="${l==='es'?'Idioma de la app':'Idioma do app'}" data-noi18n><button data-a="lang" data-id="pt" class="${l==='pt'?'on':''}" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-a="lang" data-id="es" class="${l==='es'?'on':''}" aria-pressed="${l==='es'}" lang="es">Español</button></div><p class="small" style="margin:8px 0 0">${l==='es'?'Toda la app y los libros que tengan versión en español cambian de idioma. Tus datos no cambian.':'O app inteiro e os livros que tiverem versão em português mudam de idioma. Seus dados não mudam.'}</p></div>`}
 /* ----- recomendar o Lumen: o link já leva a prévia com a logo ----- */
 const LUMEN_URL='https://lumencatolico.github.io/lumen/';
-const conviteTxt=()=>'Estou usando o Lumen para rezar, confessar e estudar a fé: terço, confissão, santos e uma biblioteca católica. Vem também:';
-const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Mande para quem pode gostar. O link chega com a prévia do app.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar link</button></div>`;
+const conviteTxt=()=>['Oi! Quero te indicar o Lumen, um app católico.',
+ 'Sou o Pedro e desenvolvi o Lumen para ajudar quem tem dificuldade de viver a fé no dia a dia: rezar com constância, se preparar para a confissão e estudar a fé.',
+ 'No app você encontra:\n• Terço guiado, Via-Sacra, novenas e orações\n• Frases para cada momento do dia e do tempo da Igreja\n• 120 santos, com a vida e a intercessão de cada um\n• Exame de consciência e preparação para a confissão\n• Uma biblioteca católica com leitor',
+ 'A Confissão e a Biblioteca abrem por pedido: são as áreas mais pessoais do app, e eu libero uma por uma. É só pedir dentro do app. É grátis e eu libero em até 24 horas.',
+ 'Abra o link, entre com a sua conta Google e pronto:'].join('\n\n');
+const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app, quem fez e como liberar a Confissão e a Biblioteca, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button></div>`;
 V.voce=()=>{const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
  const days=16*7,start=addD(agora(),-(days-1)-agora().getDay());
  const act={},add=(d,n)=>act[d]=(act[d]||0)+n;
@@ -1275,8 +1279,8 @@ A.missaok=b=>{const l=S.perfil.missa||[];if(!l.includes(today()))l.push(today())
 document.addEventListener('click',e=>{if(e.target.closest('[data-evg]')){lsSet('evg',today());autoHabit(/evangelho|b[ií]blia|escritura/i,'Evangelho do dia');setTimeout(render,400)}});
 A.convmenu=()=>openSheet(conviteSheet);
 A.convshare=async()=>{try{await navigator.share({title:'Lumen',text:conviteTxt(),url:LUMEN_URL})}catch(e){if(!(e&&e.name==='AbortError'))A.convcopy()}};
-A.convzap=()=>{window.open('https://wa.me/?text='+encodeURIComponent(conviteTxt()+' '+LUMEN_URL),'_blank','noopener')};
-A.convcopy=async()=>{try{await navigator.clipboard.writeText(conviteTxt()+' '+LUMEN_URL);toast('Link copiado')}catch(e){toast(LUMEN_URL)}};
+A.convzap=()=>{window.open('https://wa.me/?text='+encodeURIComponent(conviteTxt()+'\n'+LUMEN_URL),'_blank','noopener')};
+A.convcopy=async()=>{try{await navigator.clipboard.writeText(conviteTxt()+'\n'+LUMEN_URL);toast('Convite copiado')}catch(e){toast(LUMEN_URL)}};
 A.look=b=>{LOOK[b.dataset.k]=b.dataset.id;lsSet('look',LOOK);applyLook();const y=window.scrollY;render();window.scrollTo(0,y)};
 A.rth=b=>{RP.theme=b.dataset.id;lsSet('reader',RP);$('#reader').className=rTheme();refreshSheet()};
 A.rmod=b=>{RP.mod=b.dataset.id;lsSet('reader',RP);$('#reader').className=rTheme();const p=$('#reader .page');if(p)p.classList.toggle('simples',RP.mod==='simples');refreshSheet()};
