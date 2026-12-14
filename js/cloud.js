@@ -124,7 +124,7 @@ function startSplash(){T0=performance.now();gate.className='';gate.innerHTML=spl
  if(x.classList.contains('done')||matchMedia('(prefers-reduced-motion: reduce)').matches){x.classList.add('done');introFim();return}
  x.addEventListener('click',e=>{if(!e.target.closest('#lgin,[data-l]'))fim()});setTimeout(fim,5600)}
 function loginHtml(msg){const x=document.getElementById('lx');const l=lang0();
- const langs=`<div class="llang" role="group" aria-label="Idioma" data-noi18n><button data-l="pt" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-l="es" aria-pressed="${l==='es'}" lang="es">Español</button></div>`;
+ const langs=`<div class="llang" role="group" aria-label="Idioma" data-noi18n><button data-l="pt" aria-pressed="${l==='pt'}" lang="pt">Português</button>${window.LUMEN_ES?`<button data-l="es" aria-pressed="${l==='es'}" lang="es">Español</button>`:`<button disabled aria-disabled="true" lang="es" style="opacity:.6">Español · em breve</button>`}</div>`;
  if(!x){startSplash();return loginHtml(msg)}
  const sl=document.getElementById('lslot');sl.innerHTML=lactHtml(msg);if(!x.querySelector('.llang'))x.insertAdjacentHTML('afterbegin',langs);
  const el=(performance.now()-T0)/1000;const a=document.getElementById('lact'),g=x.querySelector('.llang');if(a)a.style.animationDelay=Math.max(0,4.6-el)+'s';if(g)g.style.animationDelay=Math.max(0,4.8-el)+'s';
