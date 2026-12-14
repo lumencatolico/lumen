@@ -2,6 +2,8 @@
 
 Aplicativo católico pessoal de Pedro: terço, Via-Sacra, novenas, orações, confissão com exame de consciência, meditação, Escrituras, santos e uma biblioteca com leitor de livros. Em português e espanhol.
 
+Endereço: https://lumencatolico.github.io/lumen/
+
 Funciona como app instalável (PWA): abre-se o link no celular e usa-se "Adicionar à tela inicial". Login com Google pelo Firebase; só entra quem o dono autorizar.
 
 ## Para o Claude (conta nova ou outra conversa)
