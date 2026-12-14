@@ -52,6 +52,14 @@ Leia isto antes de mexer no projeto.
 
 Plano gratuito (Spark), sem Cloud Storage.
 
+## Versão de teste (próxima atualização)
+
+`teste/` é uma cópia completa do app com o redesenho C · Claustro (letras Newsreader e Figtree, pedra e vinho no claro, verde-noite e azul mariano no escuro), a logo nova (arco com cruz de luz), a abertura nova e sem efeitos sonoros. Endereço: https://lumencatolico.github.io/lumen/teste/ (usa o mesmo login e os mesmos dados).
+
+- Enquanto ela existir, livro novo vai para `livros/` **e** `teste/livros/`.
+- Cada versão tem o próprio cache no service worker (`lumen-v…` e `lumen-teste-v…`) e só apaga o seu.
+- Para lançar: copie o conteúdo de `teste/` para a raiz (sem o `manifest.webmanifest` de teste, que tem nome "Lumen · teste"), troque a versão em `sw.js` e apague `teste/`.
+
 ## Como publicar uma mudança
 
 Faça o commit na branch `main`. O GitHub Pages publica sozinho em 1 ou 2 minutos. Se mudar arquivos do app, troque a versão em `sw.js` (`const V='lumen-vN'`) para os aparelhos buscarem a versão nova.
