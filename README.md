@@ -35,12 +35,14 @@ Leia isto antes de mexer no projeto.
 | `firestore.rules` | Regras de segurança. O painel do moderador copia já com o e-mail do dono; cole no console do Firebase |
 | `ferramentas/aviso.gs` | Avisos por e-mail (Apps Script no Gmail do moderador). O painel copia já preenchido |
 | `ferramentas/livros/` | Scripts que transformam PDF em livro (`processar.py`) |
+| `js/filtro.js` | Filtro de nomes ofensivos e reservados (nome e @usuário). Teste: `node ferramentas/testes/filtro.test.js` (quase 2 mil variações ofensivas e 534 nomes comuns) |
 
 ## Firestore
 
 - `acesso/{email}`: quem tem a biblioteca liberada. O dono tem `mod: true` (criado sozinho no primeiro login dele).
 - `pedidos/{email}`: pedidos de acesso à biblioteca (`status: pendente | recusado`; aprovado = apagado e linha criada em `acesso`).
 - `uso/{uid}`: quando e por quanto tempo cada pessoa usa o app (`seg`, `dias.{AAAA-MM-DD}`, `ultimo`, `ativo`, `desde`, `aparelho`). Só o dono lê todos. Nada sobre o que a pessoa reza ou confessa.
+- `nomes/{usuario}`: dono de cada @nome de usuário (`uid`), para não haver repetidos.
 - `config/geral`: `aviso` = endereço do Apps Script que manda os e-mails (pedido → e-mail ao dono com botão Aprovar, que abre `#aprovar=email`; aprovação → e-mail à pessoa).
 - `users/{uid}/data/{seção}`: dados de cada pessoa (`{j: JSON}`), seções `perfil, rot, ter, ora, dia, nov, con, med, esc, liv, can, cam`.
 - `users/{uid}/arquivos/{id}` (+ `/p/{n}`): textos de livros enviados pela pessoa. PDFs originais ficam só no aparelho (IndexedDB).

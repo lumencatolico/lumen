@@ -1,6 +1,6 @@
 /* Lumen: funciona sem internet. Guarda o app no aparelho e serve os arquivos enviados só neste aparelho. */
-const V='lumen-v15';
-const CORE=['./','index.html','manifest.webmanifest','js/config.js','js/cloud.js','js/app.js','js/data.js','js/exame.js','js/selo.js','js/es.js','js/sprites.js','livros/index.json','livros/confissoes.jpg','livros/spe-salvi.jpg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const V='lumen-v16';
+const CORE=['./','index.html','manifest.webmanifest','js/config.js','js/cloud.js','js/app.js','js/data.js','js/exame.js','js/selo.js','js/es.js','js/sprites.js','js/filtro.js','livros/index.json','livros/confissoes.jpg','livros/spe-salvi.jpg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const CDN=['www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
