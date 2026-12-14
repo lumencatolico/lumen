@@ -222,13 +222,16 @@ function lumenFala(r,nova){if(nova||FALA.r!==r)FALA={r,f:falaDe(r)};const f=FALA
  const m=f.txt.match(/^(.*?)("[^"]+")\s*(\([^)]+\))(.*)$/);
  const corpo=m?`${esc(m[1])}<q>${esc(m[2].slice(1,-1))}</q> <cite>${esc(m[3].slice(1,-1))}</cite>${esc(m[4])}`:esc(f.txt);
  return `<button class="lfx f-${f.k}" data-a="falanext" aria-label="Outra fala"><span class="lfx-t">${corpo}</span></button>`}
-function render(anim){ANIMNOW=!!anim;
+function modTab(){if(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod()&&!GROUPS.some(g=>g[0]==='mod')){GROUPS.push(['mod','Moderador',['mod']]);RN.mod='Moderador';IC.mod='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M12 8v8M9 11h6"/></svg>'}
+ document.documentElement.style.setProperty('--ntabs',GROUPS.length)}
+function render(anim){ANIMNOW=!!anim;modTab();
  const r=cur(),g=groupOf(r),gi=GROUPS.indexOf(g);
  lastSub[g[0]]=r;lsSet('lastsub',lastSub);
  document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);if(LOOK.acc==='liturgica')applyLook();
  $('#tabs .in').innerHTML=`<span class="pill" style="transform:translateX(${gi*100}%)"></span>`+GROUPS.map(([k,n,rs])=>`<a href="#${lastSub[k]&&rs.includes(lastSub[k])?lastSub[k]:rs[0]}" class="${k===g[0]?'on':''}" ${k===g[0]?'aria-current="page"':''}>${IC[k]}<span>${n}</span></a>`).join('');
  $('#head').innerHTML=(r==='hoje'?heroHtml(anim&&FIRST):`<div class="top"><h1>${g[1]}</h1></div>${g[2].length>1?`<div class="chips">${g[2].map(x=>`<a href="#${x}" class="${x===r?'on':''}">${RN[x]}</a>`).join('')}</div>`:''}`)+lumenFala(r,anim);
- const m=$('#view');m.innerHTML=r==='confissao'&&libLocked()&&window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml('confissao'):V[r]();if(window.LUMEN&&window.LUMEN.esperaLiga)window.LUMEN.esperaLiga();
+if(r==='mod'&&!(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod())){location.hash='#hoje';return}
+ const m=$('#view');m.innerHTML=r==='confissao'&&libLocked()&&window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml('confissao'):V[r]();if(window.LUMEN&&window.LUMEN.esperaLiga)window.LUMEN.esperaLiga();if(r==='mod'&&window.LUMEN.modFill)window.LUMEN.modFill();
  if(anim){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');if(r==='voce')countUp()}
  if(anim&&r==='hoje')FIRST=false;
  const on=$('.chips .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
@@ -253,6 +256,7 @@ const ringSvg=(p,sz)=>{const r=sz/2-5,c=2*Math.PI*r;return `<svg class="ring" wi
 
 /* ================= VIEWS ================= */
 const V={};
+V.mod=()=>window.LUMEN&&window.LUMEN.modHtml?window.LUMEN.modHtml():'';
 function countUp(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$$('.stats b').forEach(el=>{const v=+el.textContent;if(!(v>0))return;const t0=performance.now(),dur=900;const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(v*e);if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}
 function heroHtml(anim){
  const h=agora().getHours(),sau=D.T(h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite');

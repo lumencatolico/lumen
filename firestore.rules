@@ -12,12 +12,14 @@ service cloud.firestore {
     match /acesso/{email} {
       allow read: if dono() || (entrou() && mail() == email);
       allow write: if dono();
+      allow delete: if entrou() && mail() == email;
     }
     // Pedidos de acesso à biblioteca: a pessoa cria o próprio pedido; só o dono aprova ou recusa.
     match /pedidos/{email} {
       allow read: if dono() || (entrou() && mail() == email);
       allow create: if entrou() && mail() == email && request.resource.data.status == 'pendente';
       allow update, delete: if dono();
+      allow delete: if entrou() && mail() == email;
     }
     // Chave dos livros: só quem tem a biblioteca liberada.
     match /livros/{doc=**} {
@@ -32,13 +34,18 @@ service cloud.firestore {
     match /uso/{uid} {
       allow read: if dono() || (entrou() && request.auth.uid == uid);
       allow create, update: if entrou() && request.auth.uid == uid;
-      allow delete: if dono();
+      allow delete: if dono() || (entrou() && request.auth.uid == uid);
     }
     // Nomes de usuário: um dono por nome. A pessoa cria e apaga o próprio.
     match /nomes/{nome} {
       allow read: if entrou();
       allow create: if entrou() && request.resource.data.uid == request.auth.uid && nome.matches('^[a-z0-9._]{3,20}$');
       allow delete: if dono() || (entrou() && resource.data.uid == request.auth.uid);
+    }
+    // Motivos de quem apagou a conta: sem nome nem e-mail. Só o dono lê.
+    match /saidas/{id} {
+      allow create: if entrou() && request.resource.data.keys().hasOnly(['motivo', 'texto', 'quando']) && request.resource.data.motivo is string && request.resource.data.motivo.size() < 60 && request.resource.data.texto is string && request.resource.data.texto.size() <= 200;
+      allow read, delete: if dono();
     }
     // Configuração do app (endereço dos avisos por e-mail).
     match /config/{doc} {

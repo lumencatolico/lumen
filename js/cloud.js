@@ -10,6 +10,9 @@ const gate=document.getElementById('lgate');
 const PART=250000; // caracteres por parte (cada documento do Firestore tem no máximo 1 MB)
 const KEYS=['perfil','rot','ter','ora','dia','nov','con','med','esc','liv','can','cam'];
 let A,F,auth,fs,me=null,isMod=false,libAccess=false,pedido=null,PEND=0,AVISO=null,booted=false,installEvt=null;
+const TESTE=sessionStorage.getItem('lumen-teste')==='1';
+/* se o app foi fechado no meio de um teste, devolve os dados do moderador */
+if(!TESTE){try{const b=localStorage.getItem('lumen-bkp');if(b){const o=JSON.parse(b);Object.keys(localStorage).filter(k=>k.startsWith('abba-')).forEach(k=>localStorage.removeItem(k));Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));localStorage.removeItem('lumen-bkp')}}catch(e){}}
 const H0=location.hash,APROV=(H0.match(/^#aprovar=([^&]+)/)||[])[1],MODH=/^#moderador/.test(H0);
 if(APROV||MODH)history.replaceState(null,'',location.pathname+location.search);
 
@@ -113,7 +116,7 @@ function show(html){if(html==null)return;gate.className='';gate.innerHTML=`<div 
 function hideGate(){INTRO.then(()=>{gate.classList.add('fade');setTimeout(()=>{gate.className='off';gate.innerHTML=''},420)})}
 const lang0=()=>{try{return JSON.parse(localStorage.getItem('abba-lang'))==='es'?'es':'pt'}catch(e){return 'pt'}};
 function saintsHtml(){try{const S=(window.AB&&window.AB.santos)||[];return ['jose','fatima','miguel','aparecida','antonio'].map((id,i)=>{const s=S.find(x=>x.id===id);return s&&window.AbbaSprite?window.AbbaSprite(s.s,'px').replace('<svg ','<svg style="--i:'+i+'" '):''}).join('')}catch(e){return ''}}
-const lactHtml=msg=>`<div class="lact" id="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p></div>`;
+const lactHtml=msg=>{if(!msg&&sessionStorage.getItem('lumen-apagada')){sessionStorage.removeItem('lumen-apagada');msg='Sua conta foi apagada. Que Deus te acompanhe.'}return `<div class="lact" id="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p></div>`};
 const splashHtml=()=>`<div class="lx${sessionStorage.getItem('lumen-intro')?' done':''}" id="lx">
  <button class="lskip" data-x="skip">${esc(T('Pular'))}</button>
  <div class="lstage" aria-hidden="true"><div class="lrays"></div><div class="lhalo"></div><div class="lspark"></div><div class="lcross"><i class="v"></i><i class="h"></i></div></div>
@@ -154,7 +157,14 @@ async function openBook(name){const r=await ofetch('livros/'+name+'.enc');if(!r.
 const quick=p=>Promise.race([p,new Promise(r=>setTimeout(r,1500))]); // gravação offline: fica na fila e sobe quando voltar a internet
 
 /* ---------- o que o app pede (mesma interface da nuvem do Claude) ---------- */
-function caps(){
+function testeEntra(){const keep=['abba-lang','abba-look','abba-reader'];const o={};Object.keys(localStorage).filter(k=>k.startsWith('abba-')).forEach(k=>{o[k]=localStorage.getItem(k);if(!keep.includes(k))localStorage.removeItem(k)});
+ localStorage.setItem('lumen-bkp',JSON.stringify(o));sessionStorage.setItem('lumen-teste','1');sessionStorage.removeItem('lumen-intro');location.hash='';location.reload()}
+function testeSai(){sessionStorage.removeItem('lumen-teste');sessionStorage.setItem('lumen-intro','1');location.hash='#mod';location.reload()}
+function testeCaps(){const db={collection:()=>({doc:()=>({get:async()=>({exists:false,data:()=>undefined}),set:async()=>{},del:async()=>{}})})};
+ return {db,user:{id:async()=>'teste',isOwner:async()=>false,canEdit:async()=>true},assets:null}}
+function testeBarra(){const b=document.createElement('div');b.id='ltbar';b.innerHTML=`<span>${esc(T('Modo teste: usuário novo'))}</span><button data-t="aprova">${esc(T('Simular aprovação'))}</button><button data-t="sai">${esc(T('Sair do teste'))}</button>`;document.body.appendChild(b);
+ b.querySelector('[data-t=sai]').onclick=testeSai;b.querySelector('[data-t=aprova]').onclick=()=>{libAccess=true;pedido=null;window.LUMEN_APP&&(window.LUMEN_APP.toast(T('Biblioteca e Confissão liberadas. Bom caminho!')),window.LUMEN_APP.render())}}
+function caps(){if(TESTE)return testeCaps();
  const docRef=(c,k)=>{const m=String(c).match(/^data\/users\/[^/]+$/);return F.doc(fs,m?`users/${me.uid}/data/${k}`:`${c}/${k}`)};
  const db={collection:c=>({doc:k=>({
   get:async()=>{const s=await F.getDoc(docRef(c,k));const ex=s.exists();let v;if(ex){const d=s.data();try{v=typeof d.j==='string'?JSON.parse(d.j):d}catch(e){v=undefined}}return {exists:ex&&v!==undefined,data:()=>v}},
@@ -211,9 +221,9 @@ async function checkAccess(u){const em=(u.email||'').toLowerCase(),ref=F.doc(fs,
 function sameDevice(u){const last=localStorage.getItem('lumen-uid');if(last&&last!==u.uid){const keep=['abba-lang','abba-look','abba-reader'];Object.keys(localStorage).filter(k=>k.startsWith('abba-')&&!keep.includes(k)).forEach(k=>localStorage.removeItem(k));idb.clear().catch(()=>{})}localStorage.setItem('lumen-uid',u.uid)}
 function bootApp(){if(booted)return;booted=true;INTRO.then(()=>{const sl=document.getElementById('lslot');if(!appOk&&sl)sl.innerHTML=`<p>${esc(T('Abrindo…'))}</p>`});const c=caps();window.claude={use:async k=>c[k]||null};hookFetch();
  const s=document.createElement('script');s.src='js/app.js';s.onload=()=>{appOk=true;hideGate();afterBoot()};s.onerror=()=>show(`<p class="err">${esc(T('Não foi possível abrir o app. Verifique a conexão e tente de novo.'))}</p>`);document.body.appendChild(s)}
-function afterBoot(){startUso();
+function afterBoot(){if(TESTE){testeBarra();return}startUso();
  if(APROV||MODH){setTimeout(()=>{if(isMod)modPanel('',APROV?decodeURIComponent(APROV):'');else window.LUMEN_APP&&window.LUMEN_APP.toast(T('Este link é só para o moderador.'))},700);return}
- if(isMod)setTimeout(async()=>{const l=await pendentes();if(l.length&&window.LUMEN_APP){window.LUMEN_APP.toast(l.length===1?T('1 pedido de acesso esperando você. Veja em Você.'):T('Pedidos de acesso esperando você:')+' '+l.length);window.LUMEN_APP.render()}},1500)}
+ if(isMod)setTimeout(async()=>{const l=await pendentes();if(l.length&&window.LUMEN_APP){window.LUMEN_APP.toast(l.length===1?T('1 pedido de acesso esperando você. Veja na aba Moderador.'):T('Pedidos de acesso esperando você:')+' '+l.length);window.LUMEN_APP.render()}},1500)}
 
 async function start(){
  if(!CFG.apiKey){show(`<p>${esc(T('O app ainda não foi ligado ao Firebase.'))}</p>`);return}
@@ -228,6 +238,7 @@ async function start(){
   if(!first){if(!u||(me&&u.uid!==me.uid))location.reload();return}
   if(!u){show(loginHtml(''));bindLogin();return}
   first=false;me=u;
+  if(TESTE){isMod=false;libAccess=false;pedido=null;bootApp();return}
   await checkAccess(u);
   sameDevice(u);bootApp()});
 }
@@ -280,7 +291,7 @@ function lockHtml(area){if(libAccess||isMod)return '';
 let espT=0;
 function esperaLiga(){clearInterval(espT);const el=document.getElementById('espfala');if(!el)return;
  espT=setInterval(()=>{const e=document.getElementById('espfala');if(!e){clearInterval(espT);return}e.classList.add('sai');setTimeout(()=>{e.textContent=T(falaEspera());e.classList.remove('sai')},450)},6500)}
-async function pedir(b){if(pedido||libAccess)return;if(b){b.disabled=true;b.textContent=T('Enviando…')}
+async function pedir(b){if(pedido||libAccess)return;if(TESTE){pedido={status:'pendente',t:Date.now()};window.LUMEN_APP&&window.LUMEN_APP.render();return}if(b){b.disabled=true;b.textContent=T('Enviando…')}
  const em=myMail();
  try{await timeout(F.setDoc(F.doc(fs,'pedidos/'+em),{email:em,uid:me.uid,user:PERF.user||'',status:'pendente',quando:F.serverTimestamp()}),8000);
   pedido={status:'pendente',t:Date.now()};window.LUMEN_APP&&window.LUMEN_APP.render();aviso('pedido',{user:PERF.user||''})}
@@ -299,14 +310,18 @@ const dur=s=>{s=Math.round(s||0);if(s<60)return s?'menos de 1 min':'0 min';const
 const quando=t=>{if(!t)return 'nunca';const d=(Date.now()-t)/1000;if(d<240)return 'online agora';if(d<3600)return 'há '+Math.round(d/60)+' min';if(d<86400)return 'há '+Math.round(d/3600)+' h';const n=Math.round(d/86400);return n===1?'ontem':'há '+n+' dias'};
 const data=t=>t?new Date(t).toLocaleDateString('pt-BR'):'';
 let MOD={};
-async function modPanel(msg,foco){panel(`<h2>${esc(T('Painel do moderador'))}</h2><div id="lmod"><p class="small">${esc(T('Carregando…'))}</p></div>`);
- const [u,a,p,c,nm]=await Promise.allSettled([lista('uso'),lista('acesso'),lista('pedidos'),F.getDoc(F.doc(fs,'config/geral')),F.getDoc(F.doc(fs,'nomes/_teste'))]);
- const regrasVelhas=[u,p,c,nm].some(x=>x.status==='rejected'&&/permission/.test((x.reason&&x.reason.code)||''));
+let MODARGS={msg:'',foco:''},modBusy=false;
+async function modPanel(msg,foco){MODARGS={msg:msg||'',foco:foco||''};if(location.hash!=='#mod')location.hash='#mod';else modFill()}
+const modHtml=()=>`<div class="modpg"><p class="small modsub">${esc(T('Área só sua. Ninguém mais vê esta aba.'))}</p><div id="lmod"><p class="small">${esc(T('Carregando…'))}</p></div></div>`;
+async function modFill(){if(modBusy)return;modBusy=true;const {msg,foco}=MODARGS;MODARGS={msg:'',foco:''};
+ try{const [u,a,p,c,nm,sd]=await Promise.allSettled([lista('uso'),lista('acesso'),lista('pedidos'),F.getDoc(F.doc(fs,'config/geral')),F.getDoc(F.doc(fs,'nomes/_teste')),lista('saidas')]);
+ const regrasVelhas=[u,p,c,nm,sd].some(x=>x.status==='rejected'&&/permission/.test((x.reason&&x.reason.code)||''));
  if(c.status==='fulfilled')AVISO=c.value.exists()&&c.value.data().aviso||'';
- MOD={uso:u.status==='fulfilled'?u.value:[],acesso:a.status==='fulfilled'?a.value:[],pedidos:p.status==='fulfilled'?p.value:[],regrasVelhas,foco,msg};
+ MOD={uso:u.status==='fulfilled'?u.value:[],acesso:a.status==='fulfilled'?a.value:[],pedidos:p.status==='fulfilled'?p.value:[],saidas:sd.status==='fulfilled'?sd.value:[],regrasVelhas,foco,msg};
  for(const x of [...MOD.acesso,...MOD.pedidos])x.h=await hashMail(x.email);for(const x of MOD.uso)if(!x.h&&x.email)x.h=await hashMail(x.email);
- if(a.status==='rejected'){document.getElementById('lmod').innerHTML=`<p class="err">${esc(T('Não foi possível carregar o painel. Verifique a conexão.'))}</p>`;return}
- drawMod();fetchTextos()}
+ const el=document.getElementById('lmod');if(!el)return;
+ if(a.status==='rejected'){el.innerHTML=`<p class="err">${esc(T('Não foi possível carregar. Verifique a conexão.'))}</p>`;return}
+ drawMod();fetchTextos()}finally{modBusy=false}}
 function drawMod(){const el=document.getElementById('lmod');if(!el)return;const {uso,acesso,pedidos,regrasVelhas,foco,msg}=MOD,now=Date.now();
  /* o painel mostra só: @usuário, se tem acesso e o tempo de uso na semana. Nada de e-mail, nome, país ou idade. */
  const pend=pedidos.filter(x=>x.status==='pendente').sort((x,y)=>ms(y.quando)-ms(x.quando));PEND=pend.length;
@@ -332,6 +347,8 @@ function drawMod(){const el=document.getElementById('lmod');if(!el)return;const 
   const nome=x.convite&&!x.user?esc(T('convite por e-mail (ainda não entrou)')):quem(x);
   const bt=ac&&ac.mod?'':ac?`<button data-lp="tirar" data-e="${esc(em)}">${esc(T('Tirar acesso'))}</button>`:em?`<button data-lp="aprovar" data-e="${esc(em)}" data-u="${esc(x.user||'')}">${esc(T('Liberar acesso'))}</button>`:'';
   return `<div class="ps"><div class="nm" data-noi18n>${nome}</div><div><span class="tag ${tag[0]}">${esc(T(tag[1]))}</span></div><div class="ds">${esc(T('Esta semana'))}: ${esc(dur(s7(x)))}</div>${bt?`<div class="row">${bt}</div>`:''}</div>`}).join('');
+ h+=`<div class="modteste"><h3>${esc(T('Testar como usuário novo'))}</h3><p class="small">${esc(T('Abre o app do zero, como alguém que acabou de chegar: abertura, boas-vindas, trancas e espera. Nada é salvo na nuvem e seus dados voltam ao sair do teste.'))}</p><button class="pri" data-lp="teste-on">${esc(T('Começar o teste'))}</button></div>`;
+ {const sd=MOD.saidas||[];if(sd.length){const c={};sd.forEach(x=>{c[x.motivo]=(c[x.motivo]||0)+1});h+=`<h3>${esc(T('Contas apagadas'))} (${sd.length})</h3><p class="small">${esc(T('Motivos informados, sem identificar ninguém.'))}</p>`+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div class="ps"><div class="nm">${esc(m)}</div><div class="ds">${n} ${n===1?'conta':'contas'}</div></div>`).join('')+sd.filter(x=>x.texto).slice(-5).map(x=>`<p class="small" style="margin:6px 0">“${esc(x.texto)}”</p>`).join('')}}
  h+=`<details><summary>${esc(T('Liberar por e-mail'))}</summary><p class="small">${esc(T('Para quem ainda não pediu. Use o e-mail da conta Google da pessoa.'))}</p><div class="row"><input type="email" id="lpe" placeholder="email@gmail.com" aria-label="${esc(T('E-mail da pessoa'))}" autocomplete="off"><button class="pri" data-lp="add">${esc(T('Liberar'))}</button></div></details>`;
  h+=`<details ${AVISO?'':'open'}><summary>${esc(T('Avisos no seu Gmail'))}: ${esc(T(AVISO?'ligados':'desligados'))}</summary><p class="small">${esc(T('Quando alguém pede acesso, chega um e-mail para você com o @nome de usuário e o botão Aprovar. A pessoa é avisada dentro do app, sem e-mail.'))}</p>
   <div class="row"><input type="url" id="lpurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(AVISO||'')}" aria-label="${esc(T('Endereço do aviso'))}"><button class="pri" data-lp="seturl">${esc(T('Salvar'))}</button></div>
@@ -345,6 +362,36 @@ async function fetchTextos(){const base=location.origin+location.pathname.replac
   TXT={regras:r.replace(/SEU_EMAIL/g,myMail()),gs:g.replace("'SEU_EMAIL'","'"+myMail()+"'").replace("'ENDERECO_DO_APP'","'"+base+"'").replace("'CHAVE_FIREBASE'","'"+CFG.apiKey+"'")}}catch(e){}}
 async function copiar(t){if(!t)return false;try{await navigator.clipboard.writeText(t);return true}catch(e){}
  try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+/* ----- apagar a conta: aviso, motivo e confirmação escrita ----- */
+const MOTIVOS=['Não uso mais o app','Não encontrei o que procurava','O app tem problemas','Prefiro outro app','Questão de privacidade','Outro motivo'];
+let APG={motivo:''};
+function apagarPanel(msg){APG={motivo:''};panel(`<h2>${esc(T('Apagar minha conta'))}</h2>
+ <div class="alerta1"><b>${esc(T('Isto não pode ser desfeito.'))}</b><span>${esc(T('Serão apagados para sempre: seu perfil, seu @nome de usuário, seu progresso, marcadores e citações, sua rotina e orações, a confissão guardada neste celular e o seu acesso à Biblioteca e à Confissão.'))}</span></div>
+ <p class="small">${esc(T('Antes, se quiser, baixe uma cópia em Você, Conta, Baixar cópia dos meus dados.'))}</p>
+ <h3>${esc(T('Por que você está saindo?'))}</h3><div class="apg-mot" role="radiogroup">${MOTIVOS.map(m=>`<button role="radio" aria-checked="false" data-lp="apgmot" data-m="${esc(m)}">${esc(T(m))}</button>`).join('')}</div>
+ <textarea id="apgtx" maxlength="200" placeholder="${esc(T('Quer contar mais? (opcional)'))}" aria-label="${esc(T('Comentário'))}"></textarea>
+ <p class="small">${esc(T('O motivo é guardado sem o seu nome nem e-mail, só para melhorar o Lumen.'))}</p>
+ <label class="oblab" for="apgok">${esc(T('Para confirmar, escreva APAGAR'))}</label><input id="apgok" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="APAGAR">
+ <p class="err" id="apgmsg" role="alert">${esc(T(msg||''))}</p>
+ <div class="row"><button class="apg-btn" data-lp="apgo" disabled>${esc(T('Apagar para sempre'))}</button><button data-lp="close">${esc(T('Cancelar'))}</button></div>`);
+ const ok=document.getElementById('apgok'),bt=document.querySelector('[data-lp=apgo]');ok.oninput=()=>{bt.disabled=ok.value.trim().toUpperCase()!=='APAGAR'||!APG.motivo}}
+async function apagarConta(b){const say=t=>{const m=document.getElementById('apgmsg');if(m)m.textContent=T(t)};
+ if(document.getElementById('apgok').value.trim().toUpperCase()!=='APAGAR'||!APG.motivo){say('Escolha um motivo e escreva APAGAR.');return}
+ if(isMod&&!TESTE){say('A conta do moderador não pode ser apagada pelo app.');return}
+ b.disabled=true;b.textContent=T('Apagando…');const tx=(document.getElementById('apgtx').value||'').trim().slice(0,200);
+ const limpaLocal=async()=>{Object.keys(localStorage).filter(k=>k.startsWith('abba-')&&!['abba-lang','abba-look'].includes(k)).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('lumen-uid');try{await idb.clear()}catch(e){}};
+ if(TESTE){await limpaLocal();closePanel();window.LUMEN_APP&&window.LUMEN_APP.toast(T('No teste, a conta foi apagada só de mentira. Voltando ao moderador…'));setTimeout(testeSai,1600);return}
+ try{const tx2=tx&&window.LUMEN_FILTRO&&window.LUMEN_FILTRO.ofensivo(tx)?'':tx;
+  await F.setDoc(F.doc(F.collection(fs,'saidas')),{motivo:APG.motivo,texto:tx2,quando:F.serverTimestamp()}).catch(()=>{});
+  const em=myMail(),uid=me.uid;
+  const data=await F.getDocs(F.collection(fs,`users/${uid}/data`));const dd=[];data.forEach(d=>dd.push(d.id));for(const k of dd)await F.deleteDoc(F.doc(fs,`users/${uid}/data/${k}`));
+  const arq=await F.getDocs(F.collection(fs,`users/${uid}/arquivos`));const ids=[];arq.forEach(d=>ids.push(d.id));for(const id of ids)await delText(`users/${uid}/arquivos/${id}`);
+  if(PERF.user)await F.deleteDoc(F.doc(fs,'nomes/'+PERF.user)).catch(()=>{});
+  await F.deleteDoc(F.doc(fs,'uso/'+uid)).catch(()=>{});await F.deleteDoc(F.doc(fs,'pedidos/'+em)).catch(()=>{});await F.deleteDoc(F.doc(fs,'acesso/'+em)).catch(()=>{});
+  usoRef=null;
+  const cu=auth.currentUser||me;try{await A.deleteUser(cu)}catch(e){if(/recent-login/.test((e&&e.code)||'')){const prov=new A.GoogleAuthProvider();await A.reauthenticateWithPopup(cu,prov);await A.deleteUser(cu)}else throw e}
+  await limpaLocal();sessionStorage.setItem('lumen-apagada','1');location.reload()}
+ catch(e){b.disabled=false;b.textContent=T('Apagar para sempre');say('Não foi possível terminar ('+((e&&e.code)||'erro')+'). Verifique a conexão e tente de novo.')}}
 function installPanel(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=instalado();
  panel(`<h2>${esc(T('Instalar no celular'))}</h2>${standalone?`<p>${esc(T('O Lumen já está instalado neste aparelho.'))}</p>`:installEvt?`<p>${esc(T('Toque no botão para colocar o Lumen na tela inicial.'))}</p><button class="pri" data-lp="install">${esc(T('Instalar o Lumen'))}</button>`:ios?`<ol><li>${esc(T('Abra este link no Safari.'))}</li><li>${esc(T('Toque em Compartilhar (o quadrado com a seta para cima).'))}</li><li>${esc(T('Escolha Adicionar à Tela de Início e toque em Adicionar.'))}</li></ol>`:`<ol><li>${esc(T('Abra este link no Chrome.'))}</li><li>${esc(T('Toque no menu de três pontos.'))}</li><li>${esc(T('Escolha Instalar app ou Adicionar à tela inicial.'))}</li></ol>`}<p class="small">${esc(T('Instalado, o Lumen abre em tela cheia, com ícone próprio, e funciona sem internet depois da primeira vez.'))}</p>`)}
 function importPanel(msg){panel(`<h2>${esc(T('Importar dados'))}</h2><p>${esc(T('Escolha o arquivo .json com os seus dados (por exemplo, o que veio do Lumen antigo). O que estiver no arquivo substitui o que está no app.'))}</p><input type="file" id="lpf" accept=".json,application/json" aria-label="${esc(T('Arquivo de dados'))}"><p id="lpm" class="small">${esc(T(msg||''))}</p>`);
@@ -370,6 +417,9 @@ async function aprovar(e,user){await F.setDoc(F.doc(fs,'acesso/'+e),{mod:false,e
  return false}
 async function pact(k,b){const toast=t=>window.LUMEN_APP&&window.LUMEN_APP.toast(T(t)),say=t=>{const p=document.getElementById('lpav');if(p)p.textContent=T(t)};
  if(k==='close')return closePanel();
+ if(k==='apgmot'){APG.motivo=b.dataset.m;document.querySelectorAll('.apg-mot button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});const ok=document.getElementById('apgok'),bt=document.querySelector('[data-lp=apgo]');if(bt)bt.disabled=ok.value.trim().toUpperCase()!=='APAGAR';return}
+ if(k==='apgo')return apagarConta(b);
+ if(k==='teste-on'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Toque de novo para começar');return}return testeEntra()}
  if(k==='aprovar'){const e=b.dataset.e;b.disabled=true;try{const r=await aprovar(e,b.dataset.u);MOD.foco='';await modPanel(r?'Aprovado. A pessoa recebeu um e-mail avisando.':'Aprovado. A Biblioteca e a Confissão já abrem para essa pessoa.')}catch(x){b.disabled=false;toast('Não foi possível aprovar. Verifique a conexão.')}return}
  if(k==='recusar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar recusa');return}try{await F.updateDoc(F.doc(fs,'pedidos/'+e),{status:'recusado'});await modPanel('Pedido recusado.')}catch(x){toast('Não foi possível recusar. Verifique a conexão.')}return}
  if(k==='tirar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar');return}try{await F.deleteDoc(F.doc(fs,'acesso/'+e));await modPanel('Acesso retirado.')}catch(x){toast('Não foi possível retirar. Verifique a conexão.')}return}
@@ -388,17 +438,19 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 window.LUMEN={
  libOk:()=>libAccess||isMod,
  esperaLiga,
- perfil:o=>{Object.assign(PERF,o);if(usoRef&&o.user)F.setDoc(usoRef,{user:o.user},{merge:true}).catch(()=>{})},
+ perfil:o=>{Object.assign(PERF,o);if(TESTE)return;if(usoRef&&o.user)F.setDoc(usoRef,{user:o.user},{merge:true}).catch(()=>{})},
  conta:()=>me?{nome:me.displayName||'',email:me.email||''}:null,
- claimUser:async(u,old)=>{try{const ref=F.doc(fs,'nomes/'+u);const s=await timeout(F.getDoc(ref),6000);if(s.exists()&&s.data().uid!==me.uid)return 'taken';
+ claimUser:async(u,old)=>{if(TESTE)return 'ok';try{const ref=F.doc(fs,'nomes/'+u);const s=await timeout(F.getDoc(ref),6000);if(s.exists()&&s.data().uid!==me.uid)return 'taken';
    if(!s.exists())await timeout(F.setDoc(ref,{uid:me.uid,t:Date.now()}),6000);
    if(old&&old!==u)F.deleteDoc(F.doc(fs,'nomes/'+old)).catch(()=>{});return 'ok'}
   catch(e){if(/permission/.test((e&&e.code)||''))return 'ok';return 'offline'}},
  lockHtml,
  voceHtml:()=>me?`<div class="sec lacct"><h3>${esc('Conta')}</h3><p class="small">${esc('Conectado como')} <b data-noi18n>${esc(me.email)}</b>${isMod?' · '+esc('moderador'):''}</p>
-  <div class="row">${isMod?`<button class="${PEND?'pri':''}" data-a="lumen" data-id="painel">${esc('Painel do moderador')}${PEND?' ('+PEND+')':''}</button>`:''}<button data-a="lumen" data-id="instalar">Instalar no celular</button><button data-a="lumen" data-id="importar">Importar dados</button><button data-a="lumen" data-id="exportar">Baixar cópia dos meus dados</button><button data-a="lumen" data-id="sair">Sair da conta</button></div>
-  <p class="small" style="margin-top:10px">${esc('O Lumen registra quando e por quanto tempo você usa o app. O que você reza, confessa ou anota fica só com você.')}</p></div>`:'',
- act:(id,b)=>{if(id==='painel'||id==='acesso')return modPanel();if(id==='pedir')return pedir(b);if(id==='instalar')return installPanel();if(id==='importar')return importPanel();if(id==='exportar')return doExport();
+  <div class="row"><button data-a="lumen" data-id="instalar">Instalar no celular</button><button data-a="lumen" data-id="importar">Importar dados</button><button data-a="lumen" data-id="exportar">Baixar cópia dos meus dados</button><button data-a="lumen" data-id="sair">Sair da conta</button></div>
+  <p class="small" style="margin-top:10px">${esc('O Lumen registra quando e por quanto tempo você usa o app. O que você reza, confessa ou anota fica só com você.')}</p>${isMod?'':`<button class="apg-link" data-a="lumen" data-id="apagar">${esc('Apagar minha conta')}</button>`}</div>`:'',
+ isMod:()=>isMod&&!TESTE,
+ modHtml,modFill,
+ act:(id,b)=>{if(id==='apagar')return apagarPanel();if(id==='painel'||id==='acesso')return modPanel();if(id==='pedir')return pedir(b);if(id==='instalar')return installPanel();if(id==='importar')return importPanel();if(id==='exportar')return doExport();
   if(id==='sair'){if(b&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Toque de novo para sair');return}usoFlush(true);A.signOut(auth).then(()=>location.reload())}}
 };
 
