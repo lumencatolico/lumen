@@ -225,7 +225,7 @@ function heroHtml(anim){
  const ms=mySaint()||saint('fatima'),L=liturgy(agora());
  const sol=/solenidade|Natal|Páscoa|Pentecostes/.test(L.t)||!!preceito(agora());
  return `<div class="hero ${sol&&anim?'sol':''}"><span class="fita" aria-hidden="true"></span><div><span class="d">${esc(agora().toLocaleDateString(D.LOC||'pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</span>
- <h1>${aniver()?`<span class="ini">F</span>eliz aniversário${S.perfil.nome?', '+esc(S.perfil.nome):''}!`:`<span class="ini">${sau[0]}</span>${esc(sau.slice(1))}${S.perfil.nome?', '+esc(S.perfil.nome):''}.`}</h1>${aniver()?`<span class="lit">${esc(Voz(S.perfil.santo))} reza por você hoje.</span>`:''}<span class="lit"><i></i>${esc(L.t)}</span></div>
+ <h1>${aniver()?`<span class="ini">F</span>eliz aniversário${S.perfil.nome?', '+esc(S.perfil.nome):''}!`:`<span class="ini">${sau[0]}</span>${esc(sau.slice(1))}${S.perfil.nome?', '+esc(S.perfil.nome):''}.`}</h1>${aniver()?`<span class="lit">${esc(Voz(S.perfil.santo))}${S.perfil.santoDia&&S.perfil.santoDia!==S.perfil.santo&&saint(S.perfil.santoDia)?' e '+esc(saint(S.perfil.santoDia).n):''} ${S.perfil.santoDia&&S.perfil.santoDia!==S.perfil.santo?'rezam':'reza'} por você hoje.</span>`:''}<span class="lit"><i></i>${esc(L.t)}</span></div>
  <button class="who" data-a="speak" aria-label="Ouvir ${esc(ms.n)}">${anim?SP(ms):SP(ms,'animation:bob 1.8s steps(2) infinite')}<small>${esc(ms.n)}${S.perfil.santo?'':' (toque para escolher o seu)'}</small></button><div class="bubble" id="bub" hidden></div></div>`;
 }
 function agoraHtml(dn){
@@ -932,13 +932,13 @@ function dpWire(){const root=$('.dpick');if(!root)return;const p=dpParts();
   const pick=(i,scroll)=>{i=Math.max(0,Math.min(its.length-1,i));if(scroll)c.scrollTo({top:i*DPH,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
    its.forEach((e,j)=>{e.classList.toggle('on',j===i);e.setAttribute('aria-selected',j===i)});const v=+its[i].dataset.v;if(p[k]===v)return;p[k]=v;
    if(k!=='d'){const nd=dpDias(p.m,p.y);if(p.d>nd)p.d=nd;const dc=root.querySelector('.dcol[data-k=d]');const cur=dc.querySelectorAll('.dit').length-1;if(cur!==nd){const sc=dc.scrollTop;dc.outerHTML=dpCol('d','Dia',[[0,'Dia'],...Array.from({length:nd},(_,i)=>[i+1,String(i+1)])],p.d);dpWire1(root.querySelector('.dcol[data-k=d]'))}}
-   $('#dsum').innerHTML=dpSum();if(navigator.vibrate)try{navigator.vibrate(4)}catch(e){}};
+   $('#dsum').innerHTML=dpSum();if(navigator.vibrate)try{navigator.vibrate(4)}catch(e){}if(window.dpMuda)dpMuda()};
   c.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>pick(Math.round(c.scrollTop/DPH),false),90)},{passive:true});
   c.addEventListener('click',e=>{const it=e.target.closest('.dit');if(it)pick(its.indexOf(it),true)});
   c.addEventListener('keydown',e=>{const i=Math.round(c.scrollTop/DPH);if(e.key==='ArrowDown'){e.preventDefault();pick(i+1,true)}if(e.key==='ArrowUp'){e.preventDefault();pick(i-1,true)}});
  });
  function dpWire1(c){const its=[...c.querySelectorAll('.dit')],k='d';let t=0;c.scrollTop=Math.max(0,its.findIndex(e=>+e.dataset.v===p.d))*DPH;
-  const pick=(i,scroll)=>{i=Math.max(0,Math.min(its.length-1,i));if(scroll)c.scrollTo({top:i*DPH,behavior:'smooth'});its.forEach((e,j)=>{e.classList.toggle('on',j===i);e.setAttribute('aria-selected',j===i)});p.d=+its[i].dataset.v;$('#dsum').innerHTML=dpSum()};
+  const pick=(i,scroll)=>{i=Math.max(0,Math.min(its.length-1,i));if(scroll)c.scrollTo({top:i*DPH,behavior:'smooth'});its.forEach((e,j)=>{e.classList.toggle('on',j===i);e.setAttribute('aria-selected',j===i)});p.d=+its[i].dataset.v;$('#dsum').innerHTML=dpSum();if(window.dpMuda)dpMuda()};
   c.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>pick(Math.round(c.scrollTop/DPH),false),90)},{passive:true});
   c.addEventListener('click',e=>{const it=e.target.closest('.dit');if(it)pick(its.indexOf(it),true)});
   c.addEventListener('keydown',e=>{const i=Math.round(c.scrollTop/DPH);if(e.key==='ArrowDown'){e.preventDefault();pick(i+1,true)}if(e.key==='ArrowUp'){e.preventDefault();pick(i-1,true)}})}}
@@ -961,6 +961,31 @@ const peUserSheet=()=>`<h2>Seu nome de usuário</h2><p class="small">${esc(Voz(S
 const peNascSheet=()=>`<h2>Data de nascimento</h2>${S.perfil.nasc?`<div class="alerta1"><b>Atenção: esta é a sua única correção.</b><span>Depois de salvar, a data de nascimento não poderá mais ser mudada. Confira bem o dia, o mês e o ano.</span></div>`:'<p class="small">Gire as rodas até a data certa.</p>'}<div class="pe-dp">${dpHtml()}</div>
  ${S.perfil.nasc?`<label class="chk1"><input type="checkbox" id="peok"><span>Conferi: esta é a minha data de nascimento verdadeira.</span></label>`:''}<p class="obmsg" id="pemsg" role="alert"></p><div class="row"><button class="pri" data-a="penasave">${S.perfil.nasc?'Salvar de vez':'Salvar'}</button></div>`;
 const peSay=t=>{const m=$('#pemsg');if(m)m.textContent=t};
+/* ----- cenas com santos: Santo Tomás vigia a data, São Miguel barra nomes ofensivos, o santo do dia do aniversário aparece -----
+   As falas são explicações do Lumen no jeito do santo (sem aspas). Entre aspas, só o que é real, com a fonte. */
+const santosDoDia=(m,d)=>D.santos.filter(x=>x.f===pad(m)+'-'+pad(d));
+const nomeSanto=l=>l.map(x=>x.n).join(' e ');
+function cenaTomas(){const t=saint('tomas');return `<div class="cena" id="cena" aria-live="polite"><div class="cena-fala" id="cfala">Passei a vida estudando a verdade. Gire as rodas com honestidade.</div>
+ <div class="cena-t" id="ctomas">${SP(t,'width:64px')}<span class="cena-pop" id="cpop" aria-hidden="true"></span></div></div>`}
+let tomT=0;
+function dpMuda(){const c=$('#cena');if(!c)return;const p=dpParts(),f=$('#cfala'),pop=$('#cpop'),tm=$('#ctomas'),dia=$('#cdia');
+ const set=(txt,cls,ic)=>{f.innerHTML=txt;f.classList.remove('in');void f.offsetWidth;f.classList.add('in');tm.className='cena-t '+(cls||'');pop.textContent=ic||'';pop.className='cena-pop'+(ic?' on':'')};
+ clearTimeout(tomT);
+ if(p.d&&p.m){const l=santosDoDia(p.m,p.d);if(l.length&&c.dataset.dia!==p.m+'-'+p.d){c.dataset.dia=p.m+'-'+p.d;const s0=l[0];
+   dia.innerHTML=`<div class="cena-dia-in">${SP(s0,'width:58px')}<b>Você nasceu no dia de ${esc(nomeSanto(l))}!</b><span>Festa em ${p.d} de <span>${MESES[p.m-1]}</span></span></div>`;dia.classList.remove('on');void dia.offsetWidth;dia.classList.add('on')}
+  else if(!l.length){c.dataset.dia='';dia.classList.remove('on');dia.innerHTML=''}}
+ if(!(p.d&&p.m&&p.y)){set(p.d||p.m||p.y?'Continue: dia, mês e ano.':'Passei a vida estudando a verdade. Gire as rodas com honestidade.','olha');return}
+ const a=idade(p.y+'-'+pad(p.m)+'-'+pad(p.d));
+ if(a<7)set(`Hmm… ${a} ${a===1?'ano':'anos'}? Confira bem: mentir sobre a idade também é mentir.`,'duvida','?!');
+ else if(a>95)set(`${a} anos? Que vida longa! Se não for verdade, gire de novo.`,'duvida','?');
+ else tomT=setTimeout(()=>set(`${a} anos. Muito bem: a verdade antes de tudo.<small>Toda mentira é pecado? Santo Tomás responde que sim. Suma Teológica, II-II, q. 110, a. 3.</small>`,'ok','✓'),220)}
+window.dpMuda=dpMuda;
+function tomasAprova(){const tm=$('#ctomas'),f=$('#cfala');if(!tm)return Promise.resolve();tm.className='cena-t aprova';const pop=$('#cpop');pop.textContent='✓';pop.className='cena-pop on';if(f)f.innerHTML='Combinado. Pode seguir.';return new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:650))}
+/* São Miguel: aparece com o escudo quando alguém tenta um nome ofensivo */
+function saoMiguel(alvo,txt){const host=alvo||document.body;const old=host.querySelector('.miguel');if(old)old.remove();const m=saint('miguel');
+ host.insertAdjacentHTML('beforeend',`<div class="miguel" role="alert"><div class="mg-luz"></div><div class="mg-s">${SP(m,'width:86px')}<svg class="mg-esc" viewBox="0 0 60 72" aria-hidden="true"><path d="M30 3 56 12v20c0 18-11 31-26 37C15 63 4 50 4 32V12z" fill="#1f3d8a" stroke="#e8bf4f" stroke-width="4"/><path d="M30 16v38M18 30h24" stroke="#e8bf4f" stroke-width="5" stroke-linecap="round"/></svg></div>
+ <div class="mg-txt"><b>“Quem como Deus?”</b><small>significado do nome Miguel</small><p>${esc(txt||'Este nome não entra no Lumen. Escolha outro.')}</p></div><button class="mg-ok" data-a="mgok">Entendi</button></div>`);
+ const el=host.querySelector('.miguel');setTimeout(()=>{if(el.isConnected)el.classList.add('sai');setTimeout(()=>el.remove(),400)},4200);if(navigator.vibrate)try{navigator.vibrate([30,40,60])}catch(e){}}
 const idade=n=>{if(!n)return null;const b=new Date(n+'T12:00:00'),t=agora();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a};
 const faixa=n=>{const a=idade(n);return a==null?'':a<18?'menor':'maior'};
 const sugUser=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/\s+/g,'.').replace(/[^a-z0-9._]/g,'').slice(0,20);
@@ -986,12 +1011,12 @@ function renderOnb(){const el=$('#onb');DPS=null;if(!OB){el.innerHTML='';return}
  if(st===1)h=`${fala(sel?`Que alegria caminhar com você!`:'')}<h1>Como você quer que ${esc(v.n)} te chame?</h1><input id="obname" value="${esc(OB.nome)}" placeholder="Seu nome ou apelido" autocomplete="given-name" maxlength="40" aria-label="Como quer ser chamado">${msg}${foot('Continuar')}`;
  if(st===2)h=`${fala(`${esc(OB.nome||'')}${OB.nome?', ':''}agora escolha o seu nome no Lumen.`)}<h1>Seu nome de usuário</h1><div class="obuser"><span aria-hidden="true">@</span><input id="obuser" value="${esc(OB.user)}" placeholder="seu.nome" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="20" aria-label="Nome de usuário"></div><p class="obhint">Letras, números, ponto ou _. De 3 a 20. É só seu: ninguém mais pode usar.</p>
   <div class="obnote"><b>Pense bem</b><span>Depois de hoje, o nome de usuário só pode ser trocado uma vez por semana.</span></div>${msg}${foot('Continuar')}`;
- if(st===3)h=`${fala(`Quero lembrar de você no seu dia, ${esc(OB.nome||'')}.`)}<h1>Quando é o seu aniversário?</h1>${dpHtml()}
+ if(st===3)h=`<h1>Quando é o seu aniversário?</h1>${cenaTomas()}${dpHtml()}<div class="cena-dia" id="cdia" aria-live="polite"></div>
   <div class="obwarn"><b>Atenção: confira bem a data.</b><span>Depois de entrar, você só poderá corrigi-la <u>uma única vez</u>.</span></div><div class="obnote"><b>Por que perguntamos?</b><span>O Lumen não restringe nada pela idade. Saber se você tem menos ou mais de 18 anos só ajuda o app a se adaptar a você. Por favor, informe a data verdadeira.</span></div>${msg}${foot('Continuar')}`;
  if(st===4)h=`${fala(`E onde você mora, ${esc(OB.nome||'')}?`)}<h1>Em que país você mora?</h1><p class="small">O app usa o horário da capital do país.</p>${paisPick(OB.pais,'obpais')}${foot('Continuar',!OB.pais)}`;
- if(st===5)h=`<div class="obdone">${sel?`<div class="santinho" style="margin:22px auto 10px;width:160px">${SP(sel,'width:100px;margin:auto;animation:descend .9s both,bob 1.6s steps(2) 1s infinite')}</div>`:'<div class="obcross" aria-hidden="true"><i></i><i></i></div>'}<h1>Tudo pronto, ${esc(OB.nome||'')}.</h1>${sel?`<p class="pr"><i>${esc(sel.n)}, rogai por nós.</i></p>`:''}<p class="small"><span data-noi18n>@${esc(OB.user)}</span> · ${esc(paisRot(OB.pais))}</p><p class="small">Comece pelo dia de hoje: versículo, rotina e o terço com os mistérios do dia.</p></div><div class="foot"><button class="pri" style="width:100%" data-a="obdone">Entrar no Lumen</button></div>`;
+ if(st===5)h=`<div class="obdone">${sel?`<div class="santinho" style="margin:22px auto 10px;width:160px">${SP(sel,'width:100px;margin:auto;animation:descend .9s both,bob 1.6s steps(2) 1s infinite')}</div>`:'<div class="obcross" aria-hidden="true"><i></i><i></i></div>'}<h1>Tudo pronto, ${esc(OB.nome||'')}.</h1>${sel?`<p class="pr"><i>${esc(sel.n)}, rogai por nós.</i></p>`:''}<p class="small"><span data-noi18n>@${esc(OB.user)}</span> · ${esc(paisRot(OB.pais))}</p>${OB.santoDia&&saint(OB.santoDia)?`<p class="obdia">${SP(saint(OB.santoDia),'width:34px')}<span>Você nasceu no dia de ${esc(saint(OB.santoDia).n)}.</span></p>`:''}<p class="small">Comece pelo dia de hoje: versículo, rotina e o terço com os mistérios do dia.</p></div><div class="foot"><button class="pri" style="width:100%" data-a="obdone">Entrar no Lumen</button></div>`;
  el.innerHTML=`<div class="ob"><div class="obtop"><span class="obmark" aria-hidden="true"><i></i><i></i></span>${dots}</div><div class="obst" style="animation:obIn .45s cubic-bezier(.2,.8,.2,1)">${h}</div></div>`;
- if(st===3){DPS=null;requestAnimationFrame(dpWire)}
+ if(st===3){DPS=null;requestAnimationFrame(()=>{dpWire();dpMuda()})}
  const f=st===1?$('#obname'):st===2?$('#obuser'):null;if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},120);
 }
 
@@ -1016,30 +1041,31 @@ A.sf=b=>{SF=b.dataset.id;if(OB)renderOnb();else render()};
 A.obpick=b=>{OB.santo=b.dataset.id;$$('#sg .sc').forEach(e=>{e.classList.toggle('sel',e.dataset.id===OB.santo);e.setAttribute('aria-pressed',e.dataset.id===OB.santo)});const f=$('.ob .foot .pri');if(f)f.textContent='Continuar com '+saint(OB.santo).n};
 const obSay=t=>{OB.msg=t;const m=$('#obmsg');if(m)m.textContent=t};
 A.obn=async b=>{const st=OB.step;
- if(st===1){const n=($('#obname').value||'').trim().replace(/\s+/g,' ').slice(0,40);OB.nome=n;if(!n){obSay('Escreva como quer ser chamado.');return}if(nomeRuim(n)){obSay('Esse nome não pode ser usado no Lumen. Escolha outro.');return}}
+ if(st===1){const n=($('#obname').value||'').trim().replace(/\s+/g,' ').slice(0,40);OB.nome=n;if(!n){obSay('Escreva como quer ser chamado.');return}if(nomeRuim(n)){obSay('');saoMiguel($('#onb .ob'),'Esse nome não entra no Lumen. Escolha outro.');return}}
  if(st===2){const u=($('#obuser').value||'').trim().replace(/^@/,'').toLowerCase();OB.user=u;
   if(!/^[a-z0-9._]{3,20}$/.test(u)){obSay('O nome de usuário precisa ter de 3 a 20 letras, números, ponto ou _.');return}
-  if(userRuim(u)){obSay('Esse nome de usuário não pode ser usado no Lumen. Escolha outro.');return}
+  if(userRuim(u)){obSay('');saoMiguel($('#onb .ob'),'Esse nome de usuário não entra no Lumen. Escolha outro.');return}
   if(u!==S.perfil.user&&window.LUMEN&&window.LUMEN.claimUser){if(b){b.disabled=true;b.textContent='Conferindo…'}const r=await window.LUMEN.claimUser(u,S.perfil.user||'');if(b){b.disabled=false;b.textContent='Continuar'}
    if(r==='taken'){obSay('Esse nome de usuário já está em uso. Escolha outro.');return}
    if(r==='offline'){obSay('Sem conexão para conferir o nome de usuário. Tente de novo com internet.');return}}}
- if(st===3){const dp=dpParts(),d=dp.d&&dp.m&&dp.y?dp.y+'-'+pad(dp.m)+'-'+pad(dp.d):'',a=idade(d);if(!d||a==null||a<3||a>115){obSay('Escolha o dia, o mês e o ano em que você nasceu.');return}OB.nasc=d}
+ if(st===3){const dp=dpParts(),d=dp.d&&dp.m&&dp.y?dp.y+'-'+pad(dp.m)+'-'+pad(dp.d):'',a=idade(d);if(!d||a==null||a<3||a>115){obSay('Escolha o dia, o mês e o ano em que você nasceu.');return}OB.nasc=d;const l=santosDoDia(dp.m,dp.d);OB.santoDia=l.length?l[0].id:'';if(b)b.disabled=true;await tomasAprova()}
  OB.msg='';OB.step++;renderOnb();$('#onb').scrollTop=0};
 A.obb=()=>{OB.step--;renderOnb()};
 A.obpais=b=>{OB.pais=b.dataset.id;renderOnb()};
 A.setpais=b=>{if(S.perfil.pais===b.dataset.id)return;S.perfil.pais=b.dataset.id;save('perfil');sendPerfil();render();toast('País: '+paisRot(S.perfil.pais))};
-A.obdone=()=>{Object.assign(S.perfil,{nome:OB.nome,user:OB.user,nasc:OB.nasc,trava:{},santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil');if(faixa(OB.nasc)==='menor'&&!conEst().length){S.con.est=['estudo'];save('con')}sendPerfil();OB=null;renderOnb();FIRST=true;render(true);checkMedals()};
+A.obdone=()=>{Object.assign(S.perfil,{nome:OB.nome,user:OB.user,nasc:OB.nasc,santoDia:OB.santoDia||'',trava:{},santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil');if(faixa(OB.nasc)==='menor'&&!conEst().length){S.con.est=['estudo'];save('con')}sendPerfil();OB=null;renderOnb();FIRST=true;render(true);checkMedals()};
 A.obx=()=>{OB=null;renderOnb();render()};
+A.mgok=b=>{const m=b.closest('.miguel');if(m){m.classList.add('sai');setTimeout(()=>m.remove(),300)}};
 A.peuser=()=>{if(!podeMudar('user'))return;PE={user:S.perfil.user||''};openSheet(peUserSheet)};
 A.peusave=async b=>{const u=($('#peu').value||'').trim().replace(/^@/,'').toLowerCase();if(u===S.perfil.user){closeSheet();return}
  if(!/^[a-z0-9._]{3,20}$/.test(u)){peSay('O nome de usuário precisa ter de 3 a 20 letras, números, ponto ou _.');return}
- if(userRuim(u)){peSay('Esse nome de usuário não pode ser usado no Lumen. Escolha outro.');return}
+ if(userRuim(u)){peSay('');saoMiguel($('#sheet'),'Esse nome de usuário não entra no Lumen. Escolha outro.');return}
  b.disabled=true;b.textContent='Conferindo…';const r=window.LUMEN&&window.LUMEN.claimUser?await window.LUMEN.claimUser(u,S.perfil.user||''):'ok';b.disabled=false;b.textContent='Salvar';
  if(r==='taken'){peSay('Esse nome de usuário já está em uso. Escolha outro.');return}if(r==='offline'){peSay('Sem conexão para conferir. Tente de novo com internet.');return}
  const tinha=!!S.perfil.user;S.perfil.user=u;if(tinha)S.perfil.trava=Object.assign({},S.perfil.trava,{user:Date.now()});save('perfil');sendPerfil();closeSheet();render();toast('Agora você é @'+u)};
 A.penasc=()=>{if(!podeMudar('nasc'))return;PE={nasc:S.perfil.nasc||'',dp:null};DPS=PE;openSheet(peNascSheet);requestAnimationFrame(dpWire)};
 A.penasave=()=>{if(S.perfil.nasc&&!($('#peok')||{}).checked){peSay('Marque que você conferiu a data antes de salvar.');return}const dp=dpParts(),d=dp.d&&dp.m&&dp.y?dp.y+'-'+pad(dp.m)+'-'+pad(dp.d):'',a=idade(d);if(!d||a==null||a<3||a>115){peSay('Escolha o dia, o mês e o ano em que você nasceu.');return}
- if(d===S.perfil.nasc){closeSheet();return}const tinha=!!S.perfil.nasc;S.perfil.nasc=d;if(tinha)S.perfil.trava=Object.assign({},S.perfil.trava,{nasc:Date.now()});save('perfil');sendPerfil();DPS=null;closeSheet();render();toast(tinha?'Data corrigida. Ela não pode mais ser mudada.':'Data de nascimento salva')};
+ if(d===S.perfil.nasc){closeSheet();return}const tinha=!!S.perfil.nasc;S.perfil.nasc=d;{const [,mm,dd]=d.split('-').map(Number),l=santosDoDia(mm,dd);S.perfil.santoDia=l.length?l[0].id:''}if(tinha)S.perfil.trava=Object.assign({},S.perfil.trava,{nasc:Date.now()});save('perfil');sendPerfil();DPS=null;closeSheet();render();toast(tinha?'Data corrigida. Ela não pode mais ser mudada.':'Data de nascimento salva')};
 A.oratab=b=>{oraTab=b.dataset.id;render()};
 A.intadd=()=>{const t=$('#ni').value.trim();if(!t){$('#ni').focus();return}S.ora.int.unshift({id:uidg(),t:t.slice(0,300),d:today(),ok:null});save('ora');render();toast('Intenção guardada')};
 A.intok=b=>{const x=S.ora.int.find(x=>x.id===b.dataset.id);if(x){x.ok=today();save('ora');render();celebrate('Graça alcançada. Deus seja louvado!')}};
