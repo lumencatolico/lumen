@@ -4,7 +4,7 @@ Aplicativo católico pessoal de Pedro: terço, Via-Sacra, novenas, orações, co
 
 Endereço: https://lumencatolico.github.io/lumen/
 
-Funciona como app instalável (PWA): abre-se o link no celular e usa-se "Adicionar à tela inicial". Login com Google pelo Firebase; só entra quem o dono autorizar.
+Funciona como app instalável (PWA): abre-se o link no celular e usa-se "Adicionar à tela inicial". Login com Google pelo Firebase: qualquer pessoa entra; a biblioteca só abre para quem o moderador aprovar.
 
 ## Para o Claude (conta nova ou outra conversa)
 
@@ -32,12 +32,16 @@ Leia isto antes de mexer no projeto.
 | `livros/index.json`, `livros/*.jpg` | Lista e capas dos livros (públicas) |
 | `livros/*.md.enc`, `livros/*.notas.json.enc` | Texto dos livros, cifrado (AES-GCM). A chave fica só no Firestore (`livros/_chave`), legível por quem tem acesso |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalação e funcionamento sem internet |
-| `firestore.rules` | Regras de segurança (troque `SEU_EMAIL`) e cole no console do Firebase |
+| `firestore.rules` | Regras de segurança. O painel do moderador copia já com o e-mail do dono; cole no console do Firebase |
+| `ferramentas/aviso.gs` | Avisos por e-mail (Apps Script no Gmail do moderador). O painel copia já preenchido |
 | `ferramentas/livros/` | Scripts que transformam PDF em livro (`processar.py`) |
 
 ## Firestore
 
-- `acesso/{email}`: quem pode entrar. O dono tem `mod: true` (criado sozinho no primeiro login dele).
+- `acesso/{email}`: quem tem a biblioteca liberada. O dono tem `mod: true` (criado sozinho no primeiro login dele).
+- `pedidos/{email}`: pedidos de acesso à biblioteca (`status: pendente | recusado`; aprovado = apagado e linha criada em `acesso`).
+- `uso/{uid}`: quando e por quanto tempo cada pessoa usa o app (`seg`, `dias.{AAAA-MM-DD}`, `ultimo`, `ativo`, `desde`, `aparelho`). Só o dono lê todos. Nada sobre o que a pessoa reza ou confessa.
+- `config/geral`: `aviso` = endereço do Apps Script que manda os e-mails (pedido → e-mail ao dono com botão Aprovar, que abre `#aprovar=email`; aprovação → e-mail à pessoa).
 - `users/{uid}/data/{seção}`: dados de cada pessoa (`{j: JSON}`), seções `perfil, rot, ter, ora, dia, nov, con, med, esc, liv, can, cam`.
 - `users/{uid}/arquivos/{id}` (+ `/p/{n}`): textos de livros enviados pela pessoa. PDFs originais ficam só no aparelho (IndexedDB).
 - `livros/{arquivo}` (+ `/p/{n}`): texto dos livros preparados, em partes de 250 mil caracteres.

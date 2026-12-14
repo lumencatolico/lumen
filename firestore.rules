@@ -1,6 +1,6 @@
 rules_version = '2';
 // Lumen: regras de segurança do Firestore.
-// Troque SEU_EMAIL pelo e-mail Google do dono (moderador), em minúsculas.
+// O painel do moderador copia este arquivo já com o e-mail do dono no lugar de SEU_EMAIL.
 service cloud.firestore {
   match /databases/{database}/documents {
     function entrou() { return request.auth != null && request.auth.token.email_verified == true; }
@@ -8,19 +8,36 @@ service cloud.firestore {
     function dono() { return entrou() && mail() == 'SEU_EMAIL'; }
     function liberado() { return dono() || (entrou() && exists(/databases/$(database)/documents/acesso/$(mail()))); }
 
-    // Lista de quem pode entrar: cada pessoa lê só a própria linha; o dono lê e muda tudo.
+    // Quem tem a biblioteca liberada: cada pessoa lê só a própria linha; o dono lê e muda tudo.
     match /acesso/{email} {
       allow read: if dono() || (entrou() && mail() == email);
       allow write: if dono();
     }
-    // Livros preparados: todos os convidados leem; só o dono envia.
+    // Pedidos de acesso à biblioteca: a pessoa cria o próprio pedido; só o dono aprova ou recusa.
+    match /pedidos/{email} {
+      allow read: if dono() || (entrou() && mail() == email);
+      allow create: if entrou() && mail() == email && request.resource.data.status == 'pendente';
+      allow update, delete: if dono();
+    }
+    // Chave dos livros: só quem tem a biblioteca liberada.
     match /livros/{doc=**} {
       allow read: if liberado();
       allow write: if dono();
     }
     // Dados de cada pessoa: só ela lê e grava.
     match /users/{uid}/{doc=**} {
-      allow read, write: if liberado() && request.auth.uid == uid;
+      allow read, write: if entrou() && request.auth.uid == uid;
+    }
+    // Uso do app (quando e por quanto tempo): a pessoa grava o próprio; só o dono lê todos.
+    match /uso/{uid} {
+      allow read: if dono() || (entrou() && request.auth.uid == uid);
+      allow create, update: if entrou() && request.auth.uid == uid;
+      allow delete: if dono();
+    }
+    // Configuração do app (endereço dos avisos por e-mail).
+    match /config/{doc} {
+      allow read: if entrou();
+      allow write: if dono();
     }
   }
 }
