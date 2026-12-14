@@ -700,7 +700,7 @@ const conviteTxt=()=>['Oi! Quero te indicar o Lumen, um app católico.',
  'No app você encontra:\n• Terço guiado, Via-Sacra, novenas e orações\n• Frases para cada momento do dia e do tempo da Igreja\n• 120 santos, com a vida e a intercessão de cada um\n• Exame de consciência e preparação para a confissão\n• Uma biblioteca católica com leitor',
  'A Confissão e a Biblioteca abrem por pedido: são as áreas mais pessoais do app, e eu libero uma por uma. É só pedir dentro do app. É grátis e eu libero em até 24 horas.',
  'Abra o link, entre com a sua conta Google e pronto:'].join('\n\n');
-const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app, quem fez e como liberar a Confissão e a Biblioteca, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button></div>`;
+const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app, quem fez e como liberar a Confissão e a Biblioteca, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button><button data-a="convguia">Enviar o passo a passo (imagens)</button></div>`;
 V.voce=()=>{const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
  const days=16*7,start=addD(agora(),-(days-1)-agora().getDay());
  const act={},add=(d,n)=>act[d]=(act[d]||0)+n;
@@ -1278,6 +1278,7 @@ A.rfs=b=>{RP.fs=Math.max(15,Math.min(30,RP.fs+ +b.dataset.id));lsSet('reader',RP
 A.missaok=b=>{const l=S.perfil.missa||[];if(!l.includes(today()))l.push(today());S.perfil.missa=l.slice(-400);save('perfil');burst&&burst();toast('Missa de hoje marcada. Deus seja louvado!');render()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-evg]')){lsSet('evg',today());autoHabit(/evangelho|b[ií]blia|escritura/i,'Evangelho do dia');setTimeout(render,400)}});
 A.convmenu=()=>openSheet(conviteSheet);
+A.convguia=async()=>{const nomes=['android','iphone'];try{const fs=await Promise.all(nomes.map(async n=>{const r=await fetch('ajuda/instalar-'+n+'.jpg');return new File([await r.blob()],'Como instalar o Lumen - '+n+'.jpg',{type:'image/jpeg'})}));if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,text:'Como instalar o Lumen: '+LUMEN_URL});return}}catch(e){if(e&&e.name==='AbortError')return}window.open(LUMEN_URL+'ajuda/instalar-android.jpg','_blank','noopener');toast('Abri a imagem: salve e envie')};
 A.convshare=async()=>{try{await navigator.share({title:'Lumen',text:conviteTxt(),url:LUMEN_URL})}catch(e){if(!(e&&e.name==='AbortError'))A.convcopy()}};
 A.convzap=()=>{window.open('https://wa.me/?text='+encodeURIComponent(conviteTxt()+'\n'+LUMEN_URL),'_blank','noopener')};
 A.convcopy=async()=>{try{await navigator.clipboard.writeText(conviteTxt()+'\n'+LUMEN_URL);toast('Convite copiado')}catch(e){toast(LUMEN_URL)}};
