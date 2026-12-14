@@ -693,12 +693,17 @@ const lookHtml=()=>`<div class="sec" id="aparencia"><h3>Aparência</h3>
 </div>`;
 
 function langHtml(){const l=D.LANG||'pt';if(!window.LUMEN_ES)return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="Idioma do app" data-noi18n><button class="on" aria-pressed="true" lang="pt">Português</button><button disabled aria-disabled="true" lang="es" style="opacity:.55">Español · em breve</button></div><p class="small" style="margin:8px 0 0">A versão em espanhol está sendo revisada com cuidado e chega em breve.</p></div>`;return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="${l==='es'?'Idioma de la app':'Idioma do app'}" data-noi18n><button data-a="lang" data-id="pt" class="${l==='pt'?'on':''}" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-a="lang" data-id="es" class="${l==='es'?'on':''}" aria-pressed="${l==='es'}" lang="es">Español</button></div><p class="small" style="margin:8px 0 0">${l==='es'?'Toda la app y los libros que tengan versión en español cambian de idioma. Tus datos no cambian.':'O app inteiro e os livros que tiverem versão em português mudam de idioma. Seus dados não mudam.'}</p></div>`}
+/* ----- recomendar o Lumen: o link já leva a prévia com a logo ----- */
+const LUMEN_URL='https://lumencatolico.github.io/lumen/';
+const conviteTxt=()=>'Estou usando o Lumen para rezar, confessar e estudar a fé: terço, confissão, santos e uma biblioteca católica. Vem também:';
+const conviteHtml=()=>`<div class="sec convite"><h3>Recomende o Lumen</h3><p class="small" style="margin:0 0 10px">Mande para quem pode gostar. O link chega com a prévia do app.</p><div class="row" style="flex-wrap:wrap;gap:8px">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar link</button></div></div>`;
 V.voce=()=>{const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
  const days=16*7,start=addD(agora(),-(days-1)-agora().getDay());
  const act={},add=(d,n)=>act[d]=(act[d]||0)+n;
  for(const k in S.rot.done)add(k,S.rot.done[k].length);S.ter.log.forEach(x=>add(x.d,2));S.med.log.forEach(x=>add(x.d,1));Object.values(S.esc.lidos).forEach(d=>add(d,1));(S.ter.via||[]).forEach(d=>add(d,2));
  const cells=[],tk=today();let d=new Date(start);for(let i=0;i<days+7;i++){const k=dkey(d);if(k>tk)break;const v=act[k]||0;cells.push(`<i class="${v>=5?'l3':v>=3?'l2':v>=1?'l1':''}" title="${esc(fmtD(k))}: ${v}"></i>`);d=addD(d,1)}
  return `<div class="prof">${SP(ms||saint('fatima'))}<div><h2 style="margin:0">${esc(S.perfil.nome||'Você')}</h2><p class="small" style="margin:2px 0 8px">${ms?'Devoto de '+esc(ms.n):'Ainda sem santo de devoção'}${S.perfil.desde?', desde '+esc(fmtD(S.perfil.desde)):''}</p><a href="#santos">${ms?'Trocar santo':'Escolher santo'}</a></div></div>
+ ${conviteHtml()}
  <div class="sec"><div class="stats"><div><b>${st.ter}</b><span>terços</span></div><div><b>${st.mx}</b><span>maior sequência</span></div><div><b>${st.med}</b><span>min meditados</span></div><div><b>${st.caps}</b><span>capítulos lidos</span></div><div><b>${st.lidos}</b><span>livros lidos</span></div><div><b>${st.conf}</b><span>confissões</span></div></div></div>
  <div class="sec"><h3>Constância</h3><p class="small">Cada quadrado é um dia: rotina, terço, meditação, Via-Sacra e leitura. Quanto mais escuro, mais você rezou.</p><div class="heat" role="img" aria-label="Atividade das últimas 16 semanas">${cells.join('')}</div></div>
  <div class="sec"><h3>Conquistas <span class="small">${have.size} de ${MEDALS.length}</span></h3><div class="medals">${MEDALS.map(([id,n,dsc,gl])=>`<div class="medal ${have.has(id)?'on':'off'}">${medalSvg(gl,have.has(id))}<b>${esc(n)}</b><br><span class="small">${esc(dsc)}</span></div>`).join('')}</div></div>
@@ -1093,7 +1098,7 @@ A.obx=()=>{OB=null;renderOnb();render()};
 A.falanext=b=>{const r=cur(),old=b.closest('.lfx');FALA={r,f:falaDe(r)};const n=document.createElement('div');n.innerHTML=lumenFala(r);const nb=n.firstElementChild;if(nb&&old){old.replaceWith(nb);nb.classList.add('troca')}};
 A.falawhy=b=>{const x=b.closest('.lfx'),on=!x.classList.contains('aberto');x.classList.toggle('aberto',on);b.setAttribute('aria-expanded',on)};
 A.falasave=b=>{const f=FALA.f;if(!f)return;let l=falasSalvas();const on=!l.some(x=>x.t===f.txt);l=on?[{t:f.txt,k:f.k,d:today()},...l].slice(0,300):l.filter(x=>x.t!==f.txt);lsSet('falas-salvas',l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'Guardada':'Guardar';if(on)toast('Guardada em Estudo › Citações')};
-A.falasend=async()=>{const f=FALA.f;if(!f)return;const t=f.txt+'\n\n(Lumen)';try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Frase copiada')}catch(e){toast('Não foi possível copiar')}};
+A.falasend=async()=>{const f=FALA.f;if(!f)return;const t=(preenche(f.txt)||f.txt)+'\n\nLumen: '+LUMEN_URL;try{if(navigator.share){await navigator.share({text:(preenche(f.txt)||f.txt)+'\n\nLumen',url:LUMEN_URL});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Frase copiada')}catch(e){toast('Não foi possível copiar')}};
 A.falarm=b=>{lsSet('falas-salvas',falasSalvas().filter(x=>x.t!==b.dataset.id));render()};
 A.mgok=b=>{const m=b.closest('.miguel');if(m){m.classList.add('sai');setTimeout(()=>m.remove(),300)}};
 A.peuser=()=>{if(!podeMudar('user'))return;PE={user:S.perfil.user||''};openSheet(peUserSheet)};
@@ -1269,6 +1274,9 @@ A.raa=()=>openSheet(aaSheet);
 A.rfs=b=>{RP.fs=Math.max(15,Math.min(30,RP.fs+ +b.dataset.id));lsSet('reader',RP);const p=$('#reader .page');if(p)p.style.setProperty('--fs',RP.fs+'px');refreshSheet()};
 A.missaok=b=>{const l=S.perfil.missa||[];if(!l.includes(today()))l.push(today());S.perfil.missa=l.slice(-400);save('perfil');burst&&burst();toast('Missa de hoje marcada. Deus seja louvado!');render()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-evg]')){lsSet('evg',today());autoHabit(/evangelho|b[ií]blia|escritura/i,'Evangelho do dia');setTimeout(render,400)}});
+A.convshare=async()=>{try{await navigator.share({title:'Lumen',text:conviteTxt(),url:LUMEN_URL})}catch(e){if(!(e&&e.name==='AbortError'))A.convcopy()}};
+A.convzap=()=>{window.open('https://wa.me/?text='+encodeURIComponent(conviteTxt()+' '+LUMEN_URL),'_blank','noopener')};
+A.convcopy=async()=>{try{await navigator.clipboard.writeText(conviteTxt()+' '+LUMEN_URL);toast('Link copiado')}catch(e){toast(LUMEN_URL)}};
 A.look=b=>{LOOK[b.dataset.k]=b.dataset.id;lsSet('look',LOOK);applyLook();const y=window.scrollY;render();window.scrollTo(0,y)};
 A.rth=b=>{RP.theme=b.dataset.id;lsSet('reader',RP);$('#reader').className=rTheme();refreshSheet()};
 A.rmod=b=>{RP.mod=b.dataset.id;lsSet('reader',RP);$('#reader').className=rTheme();const p=$('#reader .page');if(p)p.classList.toggle('simples',RP.mod==='simples');refreshSheet()};
