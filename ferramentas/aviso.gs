@@ -14,13 +14,13 @@ function doPost(e) {
     if (q.acao === 'pedido') {
       if (!uma('p:' + u.email, 21600) || !cota()) return saida({ ok: true, repetido: true });
       var nome = u.displayName || u.email;
-      MailApp.sendEmail({ to: DONO, subject: 'Lumen: ' + nome + ' pediu acesso à biblioteca', htmlBody:
-        '<p><b>' + h(nome) + '</b> (' + h(u.email) + ')' + (q.pais ? ', de ' + h(q.pais) + ',' : '') + ' pediu acesso à biblioteca do Lumen.</p>' +
+      MailApp.sendEmail({ to: DONO, subject: 'Lumen: ' + nome + ' pediu acesso', htmlBody:
+        '<p><b>' + h(nome) + '</b> (' + h(u.email) + ')' + (q.pais ? ', de ' + h(q.pais) + ',' : '') + ' pediu acesso à Biblioteca e à Confissão do Lumen.</p>' +
         botao(APP + '#aprovar=' + encodeURIComponent(u.email), 'Aprovar') +
         '<p style="color:#777">Ou abra o Lumen: Você, Painel do moderador.</p>' });
       MailApp.sendEmail({ to: u.email, subject: es ? 'Lumen: recibimos tu solicitud' : 'Lumen: recebemos seu pedido', htmlBody: es
-        ? '<p>Hola, ' + h(primeiro(nome)) + '.</p><p>Recibimos tu solicitud de acceso a la biblioteca del Lumen. La respuesta llega en hasta 3 días.</p>'
-        : '<p>Olá, ' + h(primeiro(nome)) + '.</p><p>Recebemos seu pedido de acesso à biblioteca do Lumen. A resposta chega em até 3 dias.</p>' });
+        ? '<p>Hola, ' + h(primeiro(nome)) + '.</p><p>Recibimos tu solicitud de acceso a la Biblioteca y la Confesión del Lumen. La respuesta llega en menos de 24 horas.</p>'
+        : '<p>Olá, ' + h(primeiro(nome)) + '.</p><p>Recebemos seu pedido de acesso à Biblioteca e à Confissão do Lumen. A resposta chega em até 24 horas.</p>' });
       return saida({ ok: true });
     }
     if (u.email !== DONO) return saida({ ok: false, erro: 'dono' });
@@ -28,9 +28,9 @@ function doPost(e) {
       var para = String(q.email || '').toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(para)) return saida({ ok: false, erro: 'email' });
       var n = primeiro(q.nome || '');
-      MailApp.sendEmail({ to: para, subject: es ? 'Lumen: tu biblioteca está liberada' : 'Lumen: sua biblioteca foi liberada', htmlBody: (es
-        ? '<p>Hola' + (n ? ', ' + h(n) : '') + '.</p><p>Tu acceso a la biblioteca del Lumen fue aprobado. Ya puedes leer los libros.</p>'
-        : '<p>Olá' + (n ? ', ' + h(n) : '') + '.</p><p>Seu acesso à biblioteca do Lumen foi aprovado. Você já pode ler os livros.</p>') +
+      MailApp.sendEmail({ to: para, subject: es ? 'Lumen: tu acceso está liberado' : 'Lumen: seu acesso foi liberado', htmlBody: (es
+        ? '<p>Hola' + (n ? ', ' + h(n) : '') + '.</p><p>Tu acceso a la Biblioteca y la Confesión del Lumen fue aprobado.</p>'
+        : '<p>Olá' + (n ? ', ' + h(n) : '') + '.</p><p>Seu acesso à Biblioteca e à Confissão do Lumen foi aprovado. Já está tudo aberto para você.</p>') +
         botao(APP, es ? 'Abrir el Lumen' : 'Abrir o Lumen') });
       return saida({ ok: true });
     }

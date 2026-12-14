@@ -481,6 +481,37 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 @keyframes lRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes lFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.cena-t,.cena-t *,.cena-fala,.cena-dia-in,.miguel,.miguel *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* falas do Lumen */
+.lfx{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-left:3px solid var(--gold);border-radius:0;padding:4px 0 4px 12px;margin:10px 0 4px;font:italic 500 17px/1.4 var(--fh);color:var(--ink);cursor:pointer;animation:falaIn .6s .1s cubic-bezier(.2,.8,.2,1) both;min-height:44px}
+.lfx q{quotes:"“" "”"}
+.lfx cite{display:inline-block;font:normal 600 12.5px/1.3 var(--fb);color:var(--gold);letter-spacing:.02em}
+.lfx.troca{animation:falaTroca .45s cubic-bezier(.2,.8,.2,1)}
+.hero+.lfx{margin:12px 0 2px}
+.lfx.f-aniver,.lfx.f-festa,.lfx.f-volta{border-left-width:0;border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--leaf) 22%,var(--card)),var(--card));box-shadow:0 8px 24px -16px var(--gold)}
+.lfx.f-firme{border-left-color:var(--red)}
+@keyframes falaIn{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes falaTroca{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+/* trancas e espera */
+.liblock{position:relative;overflow:hidden;text-align:center}
+.liblock .lk-ic{width:54px;height:54px;margin:4px auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--leaf) 25%,var(--card));border:1px solid var(--gold)}
+.liblock .lk-ic svg{width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round}
+.liblock .lk-priv{margin:10px 0 14px}
+.liblock.espera{padding:22px 18px}
+.esp-luz{position:relative;width:110px;height:110px;margin:0 auto 6px}
+.esp-raios{position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--leaf) 45%,transparent) 0 3deg,transparent 3deg 15deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 66%);mask:radial-gradient(circle,#000 20%,transparent 66%);animation:espGira 24s linear infinite}
+.esp-luz::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--leaf) 70%,transparent),transparent 65%);animation:espPulsa 2.8s ease-in-out infinite}
+.esp-cruz{position:absolute;left:50%;top:50%;width:40px;height:56px;margin:-28px 0 0 -20px;filter:drop-shadow(0 0 10px var(--leaf))}
+.esp-cruz i{position:absolute;border-radius:3px;background:linear-gradient(90deg,#b98414,#f6dc8c 50%,#b98414)}
+.esp-cruz i:first-child{left:15px;top:0;width:10px;height:56px}.esp-cruz i:last-child{left:0;top:14px;width:40px;height:10px}
+.esp-prazo{font-weight:700;margin:2px 0}
+.esp-fala{font:italic 500 18px/1.45 var(--fh);min-height:3em;margin:14px auto 10px;max-width:340px;transition:opacity .45s,transform .45s}
+.esp-fala.sai{opacity:0;transform:translateY(-6px)}
+.esp-barra{height:4px;border-radius:2px;background:var(--line);overflow:hidden;max-width:220px;margin:0 auto 12px}
+.esp-barra i{display:block;height:100%;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:espBarra 2.4s ease-in-out infinite}
+@keyframes espGira{to{rotate:360deg}}
+@keyframes espPulsa{50%{transform:scale(1.18);opacity:.7}}
+@keyframes espBarra{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.lfx,.lfx.troca,.esp-raios,.esp-luz::before,.esp-barra i{animation:none!important}}
 #onb .obnote{display:flex;flex-direction:column;gap:4px;margin:16px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#fff8e4,#fdf3d6);border:1px solid #ecd9a0;font-size:14px;line-height:1.45;color:#4a3d16}
 #onb .obmsg{color:#a3241c;min-height:1.2em;margin:10px 0 0;font-size:14px}
 #onb .obback{width:100%;margin-top:8px;border:0;background:none;color:var(--mute)}
@@ -831,6 +862,7 @@ body.lgo #view,body.lgo .tabs{opacity:.35;transition:opacity .18s}
 <script src="js/es.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/filtro.js"></script>
+<script src="js/falas.js"></script>
 <div id="lgate" aria-live="polite"></div>
 <script src="js/config.js"></script>
 <script type="module" src="js/cloud.js"></script>

@@ -46,6 +46,7 @@ function save(k){
  const size=JSON.stringify(S[k]).length;
  lsSet(k,S[k]);
  if(booted&&k!=='perfil')setTimeout(checkMedals,60);
+ if(k==='con')return; /* a confissão fica só neste aparelho: nunca vai para a nuvem */
  if(!db||!uid){dirty.add(k);return}
  if(size>LIMIT){toast('Esta seção ficou grande demais para a nuvem. Apague itens antigos.');status('Salvo só neste aparelho');return}
  clearTimeout(tm[k]);
@@ -188,13 +189,46 @@ const cur=()=>{let h=location.hash.slice(1);h=ALIAS[h]||h;return RN[h]?h:'hoje'}
 const groupOf=r=>GROUPS.find(g=>g[2].includes(r));
 const lastSub=lsGet('lastsub')||{};
 let FIRST=true,ANIMNOW=false;
+/* ----- falas do Lumen: escolhidas pelo momento (aba, hora, tempo litúrgico, sequência, volta, aniversário, festa do santo) ----- */
+const FALAS=window.LUMEN_FALAS||{};
+const ABAS_FALA=['hoje','terco','via','novenas','oracoes','intencoes','diario','meditacao','confissao','biblioteca','citacoes','escrituras','criadores','voce','santos'];
+function visitas(){let v=lsGet('visitas')||[];const t=today();if(v[v.length-1]!==t){v.push(t);v=v.slice(-150);lsSet('visitas',v)}return v}
+function sequencia(){const v=new Set(visitas());let n=0,d=agora();while(v.has(dkey(d))){n++;d=addD(d,-1)}return n}
+function sumiu(){const v=visitas();if(v.length<2)return 0;const a=new Date(v[v.length-2]+'T12:00:00'),b=new Date(v[v.length-1]+'T12:00:00');return Math.round((b-a)/864e5)}
+const SUMIU=sumiu();
+function tempoLit(){const t=litSeason(agora()).t;return /Advento/.test(t)?'advento':/Natal|Batismo/.test(t)?'natal':/Quaresma|Cinzas|Ramos|Santa|Paixão/.test(t)?'quaresma':/Páscoa|Pentecostes/.test(t)?'pascoa':'comum'}
+function horaFala(){const h=agora().getHours();return h<5?'madrugada':h<12?'manha':h<18?'tarde':'noite'}
+const festaHoje=()=>{const ms=mySaint();return !!(ms&&ms.f&&ms.f===today().slice(5))};
+function preenche(t){const ms=mySaint(),nm=S.perfil.nome||'';if(t.includes('{nome}')&&!nm)return null;if(t.includes('{santo}')&&!ms)return null;
+ return t.replace(/\{nome\}/g,nm).replace(/\{santo\}/g,ms?ms.n:'').replace(/\{n\}/g,String(sequencia()))}
+function falaDe(r){const seq=sequencia(),pools=[];const add=(k,w)=>{if(FALAS[k]&&FALAS[k].length)pools.push([k,w])};
+ if(ABAS_FALA.includes(r))add(r,60);
+ const rezar=['terco','via','novenas','oracoes','intencoes','diario','meditacao'].includes(r);
+ if(r==='hoje'||rezar)add(horaFala(),horaFala()==='madrugada'?60:14);
+ add(tempoLit(),r==='hoje'?16:8);
+ if(r==='hoje'||r==='voce'){if(seq>=3)add('firme',[3,7,10,14,21,30,40,50,60,100].includes(seq)?120:12)}
+ if(r==='hoje'&&agora().getDay()===0)add('domingo',30);
+ if((r==='hoje'||r==='voce')&&aniver())add('aniver',400);
+ if((r==='hoje'||r==='santos')&&festaHoje())add('festa',300);
+ if(r==='hoje'&&SUMIU>=2&&!sessionStorage.getItem('lumen-volta')){add('volta',500);try{sessionStorage.setItem('lumen-volta','1')}catch(e){}}
+ if(!pools.length)return null;
+ const rec=lsGet('falarec')||[];
+ for(let tent=0;tent<30;tent++){let x=Math.random()*pools.reduce((a,p)=>a+p[1],0),k=pools[0][0];for(const [pk,w] of pools){if((x-=w)<=0){k=pk;break}}
+  const l=FALAS[k],t=l[Math.floor(Math.random()*l.length)],id=k+':'+l.indexOf(t);if(rec.includes(id)&&tent<25)continue;const txt=preenche(t);if(!txt)continue;
+  rec.push(id);lsSet('falarec',rec.slice(-120));return {k,txt}}
+ return null}
+let FALA={r:'',f:null};
+function lumenFala(r,nova){if(nova||FALA.r!==r)FALA={r,f:falaDe(r)};const f=FALA.f;if(!f)return '';
+ const m=f.txt.match(/^(.*?)("[^"]+")\s*(\([^)]+\))(.*)$/);
+ const corpo=m?`${esc(m[1])}<q>${esc(m[2].slice(1,-1))}</q> <cite>${esc(m[3].slice(1,-1))}</cite>${esc(m[4])}`:esc(f.txt);
+ return `<button class="lfx f-${f.k}" data-a="falanext" aria-label="Outra fala"><span class="lfx-t">${corpo}</span></button>`}
 function render(anim){ANIMNOW=!!anim;
  const r=cur(),g=groupOf(r),gi=GROUPS.indexOf(g);
  lastSub[g[0]]=r;lsSet('lastsub',lastSub);
  document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);if(LOOK.acc==='liturgica')applyLook();
  $('#tabs .in').innerHTML=`<span class="pill" style="transform:translateX(${gi*100}%)"></span>`+GROUPS.map(([k,n,rs])=>`<a href="#${lastSub[k]&&rs.includes(lastSub[k])?lastSub[k]:rs[0]}" class="${k===g[0]?'on':''}" ${k===g[0]?'aria-current="page"':''}>${IC[k]}<span>${n}</span></a>`).join('');
- $('#head').innerHTML=r==='hoje'?heroHtml(anim&&FIRST):`<div class="top"><h1>${g[1]}</h1></div>${g[2].length>1?`<div class="chips">${g[2].map(x=>`<a href="#${x}" class="${x===r?'on':''}">${RN[x]}</a>`).join('')}</div>`:''}`;
- const m=$('#view');m.innerHTML=V[r]();
+ $('#head').innerHTML=(r==='hoje'?heroHtml(anim&&FIRST):`<div class="top"><h1>${g[1]}</h1></div>${g[2].length>1?`<div class="chips">${g[2].map(x=>`<a href="#${x}" class="${x===r?'on':''}">${RN[x]}</a>`).join('')}</div>`:''}`)+lumenFala(r,anim);
+ const m=$('#view');m.innerHTML=r==='confissao'&&libLocked()&&window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml('confissao'):V[r]();if(window.LUMEN&&window.LUMEN.esperaLiga)window.LUMEN.esperaLiga();
  if(anim){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');if(r==='voce')countUp()}
  if(anim&&r==='hoje')FIRST=false;
  const on=$('.chips .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
@@ -694,7 +728,7 @@ let livFil='todos',LQ='',LS=lsGet('libsort')||'rec';
 V.biblioteca=()=>{const q=norm(LQ.trim());let bs=S.liv.books.filter(b=>(livFil==='todos'||b.st===livFil)&&(!q||norm(b.tit+' '+b.aut+' '+(b.tema||'')).includes(q)));
  bs=bs.slice().sort(LS==='tit'?(a,b)=>a.tit.localeCompare(b.tit):(a,b)=>((b.pos&&b.pos.t)||0)-((a.pos&&a.pos.t)||0)||String(b.add).localeCompare(String(a.add)));
  const rd=S.liv.books.filter(b=>b.txt&&b.pos).sort((a,b)=>(b.pos.t||0)-(a.pos.t||0))[0];
- const lk=window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml():'';
+ const lk=window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml('biblioteca'):'';
  return `${lk}
  ${rd&&!lk?`<div class="card"><div class="row sp"><div><p class="small" style="margin:0">Continuar lendo</p><h3 style="margin:2px 0">${esc(rd.tit)}</h3><span class="small">${rd.pos.pg?'Página '+rd.pos.pg+', ':''}${esc(rd.pos.cht||'')}, ${Math.round((rd.pos.p||0)*100)}% do livro</span></div><button class="pri" data-a="read" data-id="${esc(rd.id)}">Abrir</button></div></div>`:''}
  ${seloFala('leitura','','mini')}
@@ -809,7 +843,7 @@ async function convertBook(id){
 let R=null;const RP=Object.assign({fs:20,theme:'auto',font:'serif'},lsGet('reader')||{});if(!RP.v){if(RP.theme==='')RP.theme='auto';RP.v=2}
 async function openReader(id,jump){
  const b=S.liv.books.find(x=>x.id===id);if(!b||!b.txt)return;closeSheet();
- if(b.pre&&libLocked()){toast('Este livro abre quando a sua biblioteca for liberada.');if(location.hash!=='#biblioteca')location.hash='#biblioteca';return}
+ if(b.pre&&libLocked()){toast('Este livro abre quando o seu acesso for liberado.');if(location.hash!=='#biblioteca')location.hash='#biblioteca';return}
  const el=$('#reader');el.className=rTheme();el.innerHTML='<div class="page"><p>Abrindo o livro…</p></div>';document.body.classList.add('rd');document.body.style.overflow='hidden';
  try{if(b.pre&&!PRE)await loadPre();const p0=b.pre&&(PRE||[]).find(x=>x.id===b.pre),t=await loadText(p0?'pre:'+preKey(b,p0):b.txt.id),nt=await loadNotes(b);R={id,notes:nt||{},chs:parseBook(t),ch:(b.pos&&b.pos.ch)||0,t0:Date.now(),hasPg:/⟦\d+⟧/.test(t)};let y0=(b.pos&&b.pos.y)||0;if(jump){const j=R.chs.findIndex(x=>(x.g||'').startsWith('Livro '+jump.L+':')&&String(x.t).startsWith(jump.c+'.'));if(j>=0){R.ch=j;y0=0}}R.ch=Math.min(R.ch,R.chs.length-1);renderReader(y0)}
  catch(e){el.innerHTML='<div class="rbar"><button data-a="rclose">Voltar</button></div><div class="page"><p>Não foi possível abrir o texto deste livro. Verifique a conexão e tente de novo.</p></div>'}
@@ -1055,6 +1089,7 @@ A.obpais=b=>{OB.pais=b.dataset.id;renderOnb()};
 A.setpais=b=>{if(S.perfil.pais===b.dataset.id)return;S.perfil.pais=b.dataset.id;save('perfil');sendPerfil();render();toast('País: '+paisRot(S.perfil.pais))};
 A.obdone=()=>{Object.assign(S.perfil,{nome:OB.nome,user:OB.user,nasc:OB.nasc,santoDia:OB.santoDia||'',trava:{},santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil');if(faixa(OB.nasc)==='menor'&&!conEst().length){S.con.est=['estudo'];save('con')}sendPerfil();OB=null;renderOnb();FIRST=true;render(true);checkMedals()};
 A.obx=()=>{OB=null;renderOnb();render()};
+A.falanext=b=>{const r=cur();FALA={r,f:falaDe(r)};const n=document.createElement('div');n.innerHTML=lumenFala(r);const nb=n.firstElementChild;if(nb){b.replaceWith(nb);nb.classList.add('troca')}};
 A.mgok=b=>{const m=b.closest('.miguel');if(m){m.classList.add('sai');setTimeout(()=>m.remove(),300)}};
 A.peuser=()=>{if(!podeMudar('user'))return;PE={user:S.perfil.user||''};openSheet(peUserSheet)};
 A.peusave=async b=>{const u=($('#peu').value||'').trim().replace(/^@/,'').toLowerCase();if(u===S.perfil.user){closeSheet();return}
@@ -1298,7 +1333,8 @@ const finishBoot=()=>{if(booted)return;booted=true;lsSet('onbsempre',false);if(!
    for(const [k,s] of snaps)if(s.exists){any=true;if(!dirty.has(k)){S[k]=Object.assign(clone(DEF[k]),clone(s.data()));lsSet(k,S[k])}}
    migrate();
    db=d;uid=id;
-   const push=any?[...dirty]:keys.filter(k=>lsGet(k));dirty.clear();push.forEach(k=>save(k));
+   const conNuvem=snaps.find(([k,s])=>k==='con'&&s.exists);if(conNuvem){try{const r=d.collection('data/users/'+id).doc('con');if(r.del)r.del()}catch(e){}}
+   const push=(any?[...dirty]:keys.filter(k=>lsGet(k))).filter(k=>k!=='con');dirty.clear();push.forEach(k=>save(k));
    status('Salvo na sua conta')}}
  catch(e){status('Nuvem indisponível; usando este aparelho')}
  clearTimeout(to);
