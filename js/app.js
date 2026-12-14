@@ -590,7 +590,7 @@ V.confissao=()=>{conMigrate();
  if(CST===1)body=`<p class="small">Para haver pecado mortal são precisos três elementos: matéria grave, pleno conhecimento e consentimento deliberado (Catecismo, § 1857). <span class="tag g-grave">Matéria grave</span> <span class="tag g-depende">Pode ser grave</span> <span class="tag g-leve">Leve</span></p>
  ${conEst().length?'':'<p class="small">Dica: em Preparar, escolha seu estado de vida para ver as perguntas próprias de casados, pais, estudantes ou trabalho.</p>'}
  <div class="card" style="padding:4px 18px">${X2().sec.map(([k,nome,sub])=>{const its=X2().it.filter(x=>x[1]===k&&itVis(x)),n=its.filter(x=>S.con.marks[x[0]]).length;return `<details data-sec="${k}" ${openSec.has(k)?'open':''}><summary><span>${esc(nome)} <span class="small">${esc(sub)}</span> <span class="tag g-grave cnt">${n||''}</span></span></summary>${its.map(itRow).join('')}</details>`}).join('')}</div>
- <div class="sec"><h3>Escrever com suas palavras</h3><p class="small">${sample?'Descreva o que aconteceu. O Claude identifica, de forma objetiva, qual é o pecado e se a matéria é grave. O texto só é enviado quando você toca no botão.':'Descreva e adicione à lista.'}</p>
+ <div class="sec"><h3>Escrever com suas palavras</h3><p class="small">${sample?'Descreva o que aconteceu. O assistente identifica, de forma objetiva, qual é o pecado e se a matéria é grave. O texto só é enviado quando você toca no botão.':'Descreva e adicione à lista.'}</p>
  <textarea id="cx" placeholder="Ex.: falei mal do meu colega pelas costas e inventei parte da história" aria-label="Descrever"></textarea>
  <div class="row" style="margin-top:10px">${sample?`<button class="pri" data-a="conai" ${conBusy?'disabled':''}>${conBusy?'Analisando…':'Identificar o pecado'}</button>`:''}<button data-a="conadd">Adicionar como está</button></div>
  ${conErr?`<p class="small" style="color:var(--red)">${esc(conErr)}</p>`:''}
@@ -698,9 +698,9 @@ V.biblioteca=()=>{const q=norm(LQ.trim());let bs=S.liv.books.filter(b=>(livFil==
  <select data-c="lsort" style="width:auto" aria-label="Ordenar"><option value="rec" ${LS==='rec'?'selected':''}>Recentes</option><option value="tit" ${LS==='tit'?'selected':''}>Título</option></select></div>`:''}
  <div id="shelf">${shelfHtml(bs)}</div>
  ${S.liv.books.length?preHtml():''}
- <p class="small" style="margin-top:14px">A biblioteca do Lumen é a mesma para todos, com os livros revisados pelo Claude, e cresce aos poucos. O seu progresso, os marcadores e as citações são só seus.</p>`};
+ <p class="small" style="margin-top:14px">A biblioteca do Lumen é a mesma para todos e cresce aos poucos. O seu progresso, os marcadores e as citações são só seus.</p>`};
 const preHtml=()=>{if(!PRE)return '';const novos=PRE.filter(p=>!S.liv.books.some(b=>b.pre===p.id));if(!novos.length)return '';
- return `<div class="card pre" style="margin-top:18px"><h3 style="margin:0 0 4px">Preparados pelo Claude</h3><p class="small" style="margin:0 0 10px">${novos.length?'Revisados pelo Claude, com as páginas do livro original. Todos que usam o Lumen veem estes livros.':'Mande um PDF no chat do Claude: ele volta aqui digitalizado, revisado e com as páginas do original.'}</p>
+ return `<div class="card pre" style="margin-top:18px"><h3 style="margin:0 0 4px">Novos na biblioteca</h3><p class="small" style="margin:0 0 10px">${novos.length?'Revisados e com as páginas do livro original.':''}</p>
  ${novos.map(p=>`<div class="row" style="gap:14px;align-items:flex-start;margin-top:12px"><div class="cover" style="width:64px;flex:none;padding:0;background:${p.capa?'#5b3a1e '+cssUrl(p.capa)+' center/cover':'#7a1224'}"></div><div style="flex:1"><b>${esc(preVer(p,bookLang(null,p)).tit)}</b>${preLangs(p).length>1?` <span class="lgt">${preLangs(p).map(l=>LSG[l]||l).join(' · ')}</span>`:''}<br><span class="small">${esc(p.aut||'')}${p.paginas?', <span>'+p.paginas+' páginas</span>':''}${p.fonte?'. <span>'+esc(p.fonte)+'</span>':''}</span><br><button class="pri" style="margin-top:8px" data-a="padd" data-id="${esc(p.id)}">Colocar na estante</button></div></div>`).join('')}</div>`};
 const shelfHtml=bs=>bs.length?`<div class="shelf">${bs.map(b=>`<div class="bk"><button class="book" data-a="bopen" data-id="${esc(b.id)}" aria-label="${esc(b.tit)}"><div class="cover ${b.capa?'img':''}" style="background:${capaBg(b)}"><span class="bs"><span>${esc(STL[b.st]||'')}</span><span>${b.txt?'Livro':b.asset?'PDF':''}</span></span><span class="bt">${b.capa?'':esc(b.tit)}</span><span class="ba">${b.capa?'':esc(b.aut)}</span>${b.pos?`<span class="pg"><i style="width:${Math.round((b.pos.p||0)*100)}%"></i></span>`:''}</div></button><button class="bfi" data-a="binfo" data-id="${esc(b.id)}">${b.txt?'Ficha':'Ficha · sem texto'}</button></div>`).join('')}</div>`:`<p class="empty">${S.liv.books.length?'Nenhum livro com esse filtro.':'Sua estante ainda está vazia.'}</p>`;
 let upBusy=false,upMsg='';
@@ -718,8 +718,8 @@ const bookSheet=id=>()=>{const b=S.liv.books.find(x=>x.id===id);if(!b)return '<p
  ${b.asset?`<a href="${blob(b.asset.id)}" target="_blank" rel="noopener">Abrir arquivo original</a>`:''}${httpsOk(b.url)?`<a href="${esc(b.url)}" target="_blank" rel="noopener">Abrir link</a>`:''}</div>
  ${CONV&&CONV.id===b.id?`<p class="small">${esc(CONV.msg)}</p><div class="bar"><i style="width:${Math.round(CONV.p*100)}%"></i></div>`:''}
  ${CONVERR&&!CONV?`<p class="small" style="color:var(--red)">${esc(CONVERR)}</p>`:''}
- ${!b.asset&&!b.txt?`<p class="small">Este livro ainda não tem o texto no Lumen. Mande o PDF no chat do Claude e ele aparece em “Preparados pelo Claude”, pronto para ler.</p>`:''}
- ${(()=>{const p=preOf(b);if(!p)return '';const rv=p.rev||[];const pv=preVer(p,bookLang(b,p));return `<p class="small"><span>Preparado pelo Claude${p.paginas?': '+p.paginas+' páginas do original':''}.</span>${pv.fonte?' <span data-noi18n>'+esc(pv.fonte).replace(/\.$/,'')+'.</span>':''}</p>${rv.length?(()=>{const tot=rv.reduce((a,r)=>a+(r.n||1),0);return `<details class="rv"><summary>Revisão: ${tot} ${tot>1?'correções':'correção'}${p.ortografia==='nova'?', com a grafia atualizada':''}</summary>${rv.map(r=>`<p class="small" style="margin:6px 0"><s>${esc(r.de)}</s> → <b>${esc(r.para)}</b>${r.n>1?` <span style="opacity:.7">×${r.n}</span>`:''}${r.pag?` <span style="opacity:.7">(p. ${r.pag})</span>`:''}</p>`).join('')}<p class="small">As palavras do autor e da tradução não foram reescritas: só a grafia foi atualizada e os erros de digitalização corrigidos.</p></details>`})():''}`})()}
+ ${!b.asset&&!b.txt?`<p class="small">Este livro ainda não tem o texto no Lumen.</p>`:''}
+ ${(()=>{const p=preOf(b);if(!p)return '';const rv=p.rev||[];const pv=preVer(p,bookLang(b,p));return `<p class="small"><span>Edição do Lumen${p.paginas?': '+p.paginas+' páginas do original':''}.</span>${pv.fonte?' <span data-noi18n>'+esc(pv.fonte).replace(/\.$/,'')+'.</span>':''}</p>${rv.length?(()=>{const tot=rv.reduce((a,r)=>a+(r.n||1),0);return `<details class="rv"><summary>Revisão: ${tot} ${tot>1?'correções':'correção'}${p.ortografia==='nova'?', com a grafia atualizada':''}</summary>${rv.map(r=>`<p class="small" style="margin:6px 0"><s>${esc(r.de)}</s> → <b>${esc(r.para)}</b>${r.n>1?` <span style="opacity:.7">×${r.n}</span>`:''}${r.pag?` <span style="opacity:.7">(p. ${r.pag})</span>`:''}</p>`).join('')}<p class="small">As palavras do autor e da tradução não foram reescritas: só a grafia foi atualizada e os erros de digitalização corrigidos.</p></details>`})():''}`})()}
  ${b.min?`<p class="small">${b.min} min de leitura no Lumen${(b.marks||[]).length?', '+b.marks.length+' marcadores':''}.</p>`:''}
  <h3>Anotações</h3><textarea data-i="bnota" data-id="${esc(b.id)}" placeholder="Ideias, resumo, perguntas…" aria-label="Anotações">${esc(b.notas||'')}</textarea>
  <h3 style="margin-top:16px">Citações (${(b.cit||[]).length})</h3>${(b.cit||[]).map((c,i)=>`<div class="it"><p class="quote">${esc(c)}</p><button style="margin-top:6px" data-a="bcdel" data-id="${esc(b.id)}" data-n="${i}">Remover</button></div>`).join('')}
@@ -795,7 +795,7 @@ async function convertBook(id){
   CONV.msg='Guardando o livro…';refreshSheet();
   const up=await assets.upload(new Blob([md],{type:'text/markdown'}));
   b.txt={id:up.id,name:(b.tit||'livro')+'.md'};TXT[up.id]=md;save('liv');CONV=null;refreshSheet();toast('Livro pronto para ler');burst();
- }catch(e){CONVERR=e&&e.message==='scanned'?'Este PDF é feito de imagens de páginas (escaneado). Mande o arquivo no chat do Claude para fazer o reconhecimento de texto.':'Não foi possível transformar este PDF. Tente de novo ou envie outro arquivo.';CONV=null;refreshSheet()}
+ }catch(e){CONVERR=e&&e.message==='scanned'?'Este PDF é feito de imagens de páginas (escaneado). Ele não pode ser lido aqui.':'Não foi possível transformar este PDF. Tente de novo ou envie outro arquivo.';CONV=null;refreshSheet()}
 }
 
 /* ----- leitor ----- */
@@ -1031,10 +1031,10 @@ A.conai=async()=>{const t=$('#cx').value.trim();if(!t||!sample||conBusy)return;c
 Responda só com JSON: {"itens":[{"nome":"nome objetivo do pecado, curto","mandamento":"ex.: 8º mandamento","gravidade":"grave|depende|leve","explicacao":"uma frase curta e direta"}]}
 Se não houver pecado, devolva {"itens":[]}.
 Texto: """${t.slice(0,2000)}"""`);
-  const its=r&&Array.isArray(r.itens)?r.itens:[];if(!its.length)conErr='O Claude não identificou pecado nesse texto. Na dúvida, leve ao padre.';
+  const its=r&&Array.isArray(r.itens)?r.itens:[];if(!its.length)conErr='Não foi identificado pecado nesse texto. Na dúvida, leve ao padre.';
   its.slice(0,5).forEach(x=>{const g=['grave','depende','leve'].includes(x.gravidade)?x.gravidade:'depende';S.con.extra.push({id:uidg(),nome:String(x.nome||'Pecado').slice(0,120),mand:String(x.mandamento||'').slice(0,60),g,expl:String(x.explicacao||'').slice(0,300)})});
   if(its.length){save('con');setTimeout(()=>{const c=$('#cx');if(c)c.value=''},0)}}
- catch(e){conErr=e&&e.code==='rate_limited'?'Muitas consultas seguidas. Espere um pouco e tente de novo.':e&&e.code==='not_granted'?'A permissão para usar o Claude não foi concedida.':'Não foi possível analisar agora. Tente de novo.';if(e&&e.code==='not_granted')sample=null}
+ catch(e){conErr=e&&e.code==='rate_limited'?'Muitas consultas seguidas. Espere um pouco e tente de novo.':e&&e.code==='not_granted'?'A permissão para usar o assistente não foi concedida.':'Não foi possível analisar agora. Tente de novo.';if(e&&e.code==='not_granted')sample=null}
  conBusy=false;render()};
 A.medset=b=>{if(M.run)return;M.total=M.left=+b.dataset.id*60;render()};
 A.medgo=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
