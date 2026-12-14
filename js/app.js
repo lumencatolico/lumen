@@ -83,19 +83,13 @@ function litSeason(d0){
 
 /* ---------- aparência: modo (claro, escuro, preto) e cor principal ---------- */
 const LOOK=Object.assign({mode:'auto',acc:'vinho',style:'missal'},lsGet('look')||{});
-const STYLES={missal:['Missal','Faixa vinho, rubricas e fita'],manuscrito:['Manuscrito','Pergaminho e letras iluminadas'],minimal:['Minimalista','Branco, preto e silêncio']};
-const FONTS={manuscrito:'family=Uncial+Antiqua&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400',minimal:'family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Sans:wght@400;500;600'};
-function needFonts(st){if(!FONTS[st]||document.getElementById('fx-'+st))return;const l=document.createElement('link');l.id='fx-'+st;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+FONTS[st]+'&display=swap';document.head.appendChild(l)}
-const ACC={vinho:['Vinho','#9b1b30'],azul:['Azul mariano','#1f4f9a'],verde:['Verde','#2b6a3e'],roxo:['Roxo','#5b2a86'],liturgica:['Do tempo litúrgico','']};
-const LITACC={roxo:'roxo',rosa:'rosa',branco:'ouro',verde:'verde',vermelho:'vinho'};
+LOOK.style='missal';LOOK.acc='vinho';if(LOOK.mode==='black')LOOK.mode='dark'; // uma identidade só (dez/2026)
 const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 const effMode=()=>LOOK.mode==='auto'?(mqDark&&mqDark.matches?'dark':'light'):LOOK.mode;
 const appDark=()=>effMode()!=='light';
 function applyLook(){const de=document.documentElement;
  de.setAttribute('data-theme',effMode());
- if(!STYLES[LOOK.style])LOOK.style='missal';de.setAttribute('data-style',LOOK.style);needFonts(LOOK.style);
- const a=LOOK.acc==='liturgica'?LITACC[liturgy(agora()).c]:LOOK.acc;
- if(!a||a==='vinho')de.removeAttribute('data-accent');else de.setAttribute('data-accent',a);
+ de.setAttribute('data-style','missal');
  let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}
  m.content=getComputedStyle(de).getPropertyValue('--bg').trim()||'#fff'}
 applyLook();
@@ -227,7 +221,7 @@ function modTab(){if(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod()&&!GR
 function render(anim){ANIMNOW=!!anim;modTab();
  const r=cur(),g=groupOf(r),gi=GROUPS.indexOf(g);
  lastSub[g[0]]=r;lsSet('lastsub',lastSub);
- document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);if(LOOK.acc==='liturgica')applyLook();
+ document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);
  $('#tabs .in').innerHTML=`<span class="pill" style="transform:translateX(${gi*100}%)"></span>`+GROUPS.map(([k,n,rs])=>`<a href="#${lastSub[k]&&rs.includes(lastSub[k])?lastSub[k]:rs[0]}" class="${k===g[0]?'on':''}" ${k===g[0]?'aria-current="page"':''}>${IC[k]}<span>${n}</span></a>`).join('');
  $('#head').innerHTML=(r==='hoje'?heroHtml(anim&&FIRST):`<div class="top"><h1>${g[1]}</h1></div>${g[2].length>1?`<div class="chips">${g[2].map(x=>`<a href="#${x}" class="${x===r?'on':''}">${RN[x]}</a>`).join('')}</div>`:''}`)+lumenFala(r,anim);
 if(r==='mod'&&!(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod())){location.hash='#hoje';return}
@@ -688,17 +682,11 @@ V.criadores=()=>{const L=vids(),dep=L.filter(v=>v.st!=='visto'),vis=L.filter(v=>
  <div class="sec"><h3>Adicionar criador</h3><div class="grid2"><input id="cn" placeholder="Nome do criador" aria-label="Nome do criador"><input id="cu" placeholder="https://www.youtube.com/@…" aria-label="Link do canal"><select id="cc" aria-label="Categoria">${D.canais.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select></div><div class="row" style="margin-top:10px"><button class="pri" data-a="canadd">Adicionar criador</button></div><p class="small">Sugestões de partida. Confira cada canal antes de seguir.</p></div>`};
 
 /* ----- você ----- */
-const lookHtml=()=>{const lit=liturgy(agora());
- return `<div class="sec" id="aparencia"><h3>Aparência</h3><p class="small" style="margin:0 0 8px">Estilo</p>
- <div class="stl" role="radiogroup" aria-label="Estilo">${Object.entries(STYLES).map(([k,[n,d]])=>`<button role="radio" aria-checked="${LOOK.style===k}" data-a="look" data-k="style" data-id="${k}" class="${LOOK.style===k?'on':''}"><span class="pv pv-${k}" aria-hidden="true"><i></i><b>Aa</b><em></em></span><strong>${n}</strong><span class="small">${d}</span></button>`).join('')}</div>
- <p class="small" style="margin:14px 0 8px">Modo</p>
- <div class="seg look" role="radiogroup" aria-label="Modo">${[['auto','Automático'],['light','Claro'],['dark','Escuro'],['black','Preto']].map(([k,n])=>`<button role="radio" aria-checked="${LOOK.mode===k}" data-a="look" data-k="mode" data-id="${k}" class="${LOOK.mode===k?'on':''}"><i class="lm ${k}" aria-hidden="true"></i>${n}</button>`).join('')}</div>
- <p class="small" style="margin:4px 0 8px">Cor principal</p>
- <div class="sw" role="radiogroup" aria-label="Cor principal">${Object.entries(ACC).map(([k,[n,c]])=>`<button role="radio" aria-checked="${LOOK.acc===k}" data-a="look" data-k="acc" data-id="${k}" class="${LOOK.acc===k?'on':''}"><i style="background:${c||'conic-gradient(#5b2a86 0 25%,#e6d39a 0 50%,#2f7a46 0 75%,#b3262f 0)'}" aria-hidden="true"></i><span>${n}</span></button>`).join('')}</div>
- ${LOOK.acc==='liturgica'?`<p class="small" style="margin-top:8px"><span>Hoje:</span> <span>${esc(lit.t)}</span>.<span> A cor muda sozinha com o tempo da Igreja.</span></p>`:''}
- ${LOOK.mode==='auto'?'<p class="small" style="margin-top:8px">No automático, o Lumen fica claro ou escuro junto com o seu celular.</p>':LOOK.mode==='black'?'<p class="small" style="margin-top:8px">Fundo totalmente preto: descansa a vista à noite e gasta menos bateria em telas OLED.</p>':''}</div>`};
+const lookHtml=()=>`<div class="sec" id="aparencia"><h3>Aparência</h3>
+ <div class="seg look" role="radiogroup" aria-label="Modo">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,n])=>`<button role="radio" aria-checked="${LOOK.mode===k}" data-a="look" data-k="mode" data-id="${k}" class="${LOOK.mode===k?'on':''}"><i class="lm ${k}" aria-hidden="true"></i>${n}</button>`).join('')}</div>
+ ${LOOK.mode==='auto'?'<p class="small" style="margin-top:8px">No automático, o Lumen fica claro ou escuro junto com o seu celular.</p>':''}</div>`;
 function langHtml(){const l=D.LANG||'pt';if(!window.LUMEN_ES)return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="Idioma do app" data-noi18n><button class="on" aria-pressed="true" lang="pt">Português</button><button disabled aria-disabled="true" lang="es" style="opacity:.55">Español · em breve</button></div><p class="small" style="margin:8px 0 0">A versão em espanhol está sendo revisada com cuidado e chega em breve.</p></div>`;return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="${l==='es'?'Idioma de la app':'Idioma do app'}" data-noi18n><button data-a="lang" data-id="pt" class="${l==='pt'?'on':''}" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-a="lang" data-id="es" class="${l==='es'?'on':''}" aria-pressed="${l==='es'}" lang="es">Español</button></div><p class="small" style="margin:8px 0 0">${l==='es'?'Toda la app y los libros que tengan versión en español cambian de idioma. Tus datos no cambian.':'O app inteiro e os livros que tiverem versão em português mudam de idioma. Seus dados não mudam.'}</p></div>`}
-V.voce=()=>{needFonts('manuscrito');needFonts('minimal');const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
+V.voce=()=>{const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
  const days=16*7,start=addD(agora(),-(days-1)-agora().getDay());
  const act={},add=(d,n)=>act[d]=(act[d]||0)+n;
  for(const k in S.rot.done)add(k,S.rot.done[k].length);S.ter.log.forEach(x=>add(x.d,2));S.med.log.forEach(x=>add(x.d,1));Object.values(S.esc.lidos).forEach(d=>add(d,1));(S.ter.via||[]).forEach(d=>add(d,2));
