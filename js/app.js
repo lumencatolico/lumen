@@ -944,7 +944,7 @@ function dpWire(){const root=$('.dpick');if(!root)return;const p=dpParts();
   c.addEventListener('keydown',e=>{const i=Math.round(c.scrollTop/DPH);if(e.key==='ArrowDown'){e.preventDefault();pick(i+1,true)}if(e.key==='ArrowUp'){e.preventDefault();pick(i-1,true)}})}}
 /* ----- perfil: tudo editável aqui; usuário e data de nascimento uma vez por semana ----- */
 function perfilHtml(){const P=S.perfil,ms=mySaint(),V=Voz(P.santo);
- const trava=k=>podeMudar(k)?'':`<span class="pe-lock">Você poderá mudar de novo em ${diasFalta(k)} ${diasFalta(k)===1?'dia':'dias'}.</span>`;
+ const trava=k=>podeMudar(k)?'':k==='nasc'?`<span class="pe-lock">Já corrigida uma vez. Não pode mais ser mudada.</span>`:`<span class="pe-lock">Você poderá mudar de novo em ${diasFalta(k)} ${diasFalta(k)===1?'dia':'dias'}.</span>`;
  const nasc=P.nasc?(()=>{const [y,m,d]=P.nasc.split('-').map(Number),a=idade(P.nasc);return `${d} de <span>${MESES[m-1]}</span> de ${y} · ${a} anos`})():'';
  return `<div class="sec pe"><h3>Seu perfil</h3>
  <div class="pe-row"><label class="pe-l" for="pn">Como ${esc(V)} te chama</label><input id="pn" value="${esc(P.nome)}" data-i="pnome" placeholder="Seu nome ou apelido" maxlength="40"></div>
@@ -953,12 +953,13 @@ function perfilHtml(){const P=S.perfil,ms=mySaint(),V=Voz(P.santo);
  <div class="pe-row"><span class="pe-l">Onde você mora</span><div class="pe-flags">${PAISES.map(([c,n])=>`<button class="pe-f ${P.pais===c?'on':''}" data-a="setpais" data-id="${c}" aria-pressed="${P.pais===c}" title="${esc(n)}">${flag3d(c)}<span>${esc(n)}</span></button>`).join('')}</div>
   <p class="small" style="margin:6px 0 0">${tzAtual()?`<span>Horário ${({BR:'de Brasília',PT:'de Lisboa',ES:'de Madri',VA:'da Cidade do Vaticano'})[P.pais]}</span>: ${pad(agora().getHours())}:${pad(agora().getMinutes())}`:'<span>Horário do seu aparelho</span>'}</p></div>
  <div class="pe-row"><span class="pe-l">Santo de devoção</span><div class="pe-v"><b>${ms?esc(ms.n):'—'}</b><a class="btn" href="#santos">${ms?'Trocar':'Escolher'}</a></div></div>
- <p class="small pe-n">O nome de usuário e a data de nascimento só podem ser trocados uma vez por semana, para corrigir algum erro.</p></div>`}
+ <p class="small pe-n">O nome de usuário pode ser trocado uma vez por semana. A data de nascimento só pode ser corrigida <b>uma única vez</b>.</p></div>`}
 let PE=null;
 const peUserSheet=()=>`<h2>Seu nome de usuário</h2><p class="small">${esc(Voz(S.perfil.santo))} vai te reconhecer por ele. Letras, números, ponto ou _. De 3 a 20.</p>
  <div class="obuser pe-in"><span aria-hidden="true">@</span><input id="peu" value="${esc(PE.user)}" autocapitalize="none" spellcheck="false" maxlength="20" aria-label="Nome de usuário"></div>
  ${S.perfil.user?'<p class="small">Depois de trocar, só será possível mudar de novo daqui a uma semana.</p>':''}<p class="obmsg" id="pemsg" role="alert"></p><div class="row"><button class="pri" data-a="peusave">Salvar</button></div>`;
-const peNascSheet=()=>`<h2>Data de nascimento</h2><p class="small">Gire as rodas até a data certa. ${S.perfil.nasc?'Depois de corrigir, só será possível mudar de novo daqui a uma semana.':''}</p><div class="pe-dp">${dpHtml()}</div><p class="obmsg" id="pemsg" role="alert"></p><div class="row"><button class="pri" data-a="penasave">Salvar</button></div>`;
+const peNascSheet=()=>`<h2>Data de nascimento</h2>${S.perfil.nasc?`<div class="alerta1"><b>Atenção: esta é a sua única correção.</b><span>Depois de salvar, a data de nascimento não poderá mais ser mudada. Confira bem o dia, o mês e o ano.</span></div>`:'<p class="small">Gire as rodas até a data certa.</p>'}<div class="pe-dp">${dpHtml()}</div>
+ ${S.perfil.nasc?`<label class="chk1"><input type="checkbox" id="peok"><span>Conferi: esta é a minha data de nascimento verdadeira.</span></label>`:''}<p class="obmsg" id="pemsg" role="alert"></p><div class="row"><button class="pri" data-a="penasave">${S.perfil.nasc?'Salvar de vez':'Salvar'}</button></div>`;
 const peSay=t=>{const m=$('#pemsg');if(m)m.textContent=t};
 const idade=n=>{if(!n)return null;const b=new Date(n+'T12:00:00'),t=agora();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a};
 const faixa=n=>{const a=idade(n);return a==null?'':a<18?'menor':'maior'};
@@ -969,7 +970,7 @@ const perfilFalta=()=>!S.perfil.ok||!S.perfil.pais||!S.perfil.user||!S.perfil.na
 const voz=id=>{const s=saint(id);return s?{n:s.n,ela:ehEla(s),art:''}:{n:'o Lumen',ela:false,art:'o'}};
 const Voz=id=>{const v=voz(id);return v.n.charAt(0).toUpperCase()+v.n.slice(1)};
 const SEMANA=7*864e5;
-const podeMudar=k=>{const t=(S.perfil.trava||{})[k];return !t||Date.now()-t>=SEMANA};
+const podeMudar=k=>{if(k==='nasc')return !(S.perfil.trava||{}).nasc;const t=(S.perfil.trava||{})[k];return !t||Date.now()-t>=SEMANA};
 const diasFalta=k=>{const t=(S.perfil.trava||{})[k];return t?Math.max(1,Math.ceil((t+SEMANA-Date.now())/864e5)):0};
 const nomeRuim=n=>window.LUMEN_FILTRO&&window.LUMEN_FILTRO.ofensivo(n);
 const userRuim=u=>window.LUMEN_FILTRO&&(window.LUMEN_FILTRO.ofensivo(u)||window.LUMEN_FILTRO.reservado(u));
@@ -986,7 +987,7 @@ function renderOnb(){const el=$('#onb');DPS=null;if(!OB){el.innerHTML='';return}
  if(st===2)h=`${fala(`${esc(OB.nome||'')}${OB.nome?', ':''}agora escolha o seu nome no Lumen.`)}<h1>Seu nome de usuário</h1><div class="obuser"><span aria-hidden="true">@</span><input id="obuser" value="${esc(OB.user)}" placeholder="seu.nome" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="20" aria-label="Nome de usuário"></div><p class="obhint">Letras, números, ponto ou _. De 3 a 20. É só seu: ninguém mais pode usar.</p>
   <div class="obnote"><b>Pense bem</b><span>Depois de hoje, o nome de usuário só pode ser trocado uma vez por semana.</span></div>${msg}${foot('Continuar')}`;
  if(st===3)h=`${fala(`Quero lembrar de você no seu dia, ${esc(OB.nome||'')}.`)}<h1>Quando é o seu aniversário?</h1>${dpHtml()}
-  <div class="obnote"><b>Por que perguntamos?</b><span>O Lumen não restringe nada pela idade. Saber se você tem menos ou mais de 18 anos só ajuda o app a se adaptar a você. Por favor, informe a data verdadeira: depois, ela só pode ser corrigida uma vez por semana.</span></div>${msg}${foot('Continuar')}`;
+  <div class="obwarn"><b>Atenção: confira bem a data.</b><span>Depois de entrar, você só poderá corrigi-la <u>uma única vez</u>.</span></div><div class="obnote"><b>Por que perguntamos?</b><span>O Lumen não restringe nada pela idade. Saber se você tem menos ou mais de 18 anos só ajuda o app a se adaptar a você. Por favor, informe a data verdadeira.</span></div>${msg}${foot('Continuar')}`;
  if(st===4)h=`${fala(`E onde você mora, ${esc(OB.nome||'')}?`)}<h1>Em que país você mora?</h1><p class="small">O app usa o horário da capital do país.</p>${paisPick(OB.pais,'obpais')}${foot('Continuar',!OB.pais)}`;
  if(st===5)h=`<div class="obdone">${sel?`<div class="santinho" style="margin:22px auto 10px;width:160px">${SP(sel,'width:100px;margin:auto;animation:descend .9s both,bob 1.6s steps(2) 1s infinite')}</div>`:'<div class="obcross" aria-hidden="true"><i></i><i></i></div>'}<h1>Tudo pronto, ${esc(OB.nome||'')}.</h1>${sel?`<p class="pr"><i>${esc(sel.n)}, rogai por nós.</i></p>`:''}<p class="small"><span data-noi18n>@${esc(OB.user)}</span> · ${esc(paisRot(OB.pais))}</p><p class="small">Comece pelo dia de hoje: versículo, rotina e o terço com os mistérios do dia.</p></div><div class="foot"><button class="pri" style="width:100%" data-a="obdone">Entrar no Lumen</button></div>`;
  el.innerHTML=`<div class="ob"><div class="obtop"><span class="obmark" aria-hidden="true"><i></i><i></i></span>${dots}</div><div class="obst" style="animation:obIn .45s cubic-bezier(.2,.8,.2,1)">${h}</div></div>`;
@@ -1037,8 +1038,8 @@ A.peusave=async b=>{const u=($('#peu').value||'').trim().replace(/^@/,'').toLowe
  if(r==='taken'){peSay('Esse nome de usuário já está em uso. Escolha outro.');return}if(r==='offline'){peSay('Sem conexão para conferir. Tente de novo com internet.');return}
  const tinha=!!S.perfil.user;S.perfil.user=u;if(tinha)S.perfil.trava=Object.assign({},S.perfil.trava,{user:Date.now()});save('perfil');sendPerfil();closeSheet();render();toast('Agora você é @'+u)};
 A.penasc=()=>{if(!podeMudar('nasc'))return;PE={nasc:S.perfil.nasc||'',dp:null};DPS=PE;openSheet(peNascSheet);requestAnimationFrame(dpWire)};
-A.penasave=()=>{const dp=dpParts(),d=dp.d&&dp.m&&dp.y?dp.y+'-'+pad(dp.m)+'-'+pad(dp.d):'',a=idade(d);if(!d||a==null||a<3||a>115){peSay('Escolha o dia, o mês e o ano em que você nasceu.');return}
- if(d===S.perfil.nasc){closeSheet();return}const tinha=!!S.perfil.nasc;S.perfil.nasc=d;if(tinha)S.perfil.trava=Object.assign({},S.perfil.trava,{nasc:Date.now()});save('perfil');sendPerfil();DPS=null;closeSheet();render();toast('Data de nascimento salva')};
+A.penasave=()=>{if(S.perfil.nasc&&!($('#peok')||{}).checked){peSay('Marque que você conferiu a data antes de salvar.');return}const dp=dpParts(),d=dp.d&&dp.m&&dp.y?dp.y+'-'+pad(dp.m)+'-'+pad(dp.d):'',a=idade(d);if(!d||a==null||a<3||a>115){peSay('Escolha o dia, o mês e o ano em que você nasceu.');return}
+ if(d===S.perfil.nasc){closeSheet();return}const tinha=!!S.perfil.nasc;S.perfil.nasc=d;if(tinha)S.perfil.trava=Object.assign({},S.perfil.trava,{nasc:Date.now()});save('perfil');sendPerfil();DPS=null;closeSheet();render();toast(tinha?'Data corrigida. Ela não pode mais ser mudada.':'Data de nascimento salva')};
 A.oratab=b=>{oraTab=b.dataset.id;render()};
 A.intadd=()=>{const t=$('#ni').value.trim();if(!t){$('#ni').focus();return}S.ora.int.unshift({id:uidg(),t:t.slice(0,300),d:today(),ok:null});save('ora');render();toast('Intenção guardada')};
 A.intok=b=>{const x=S.ora.int.find(x=>x.id===b.dataset.id);if(x){x.ok=today();save('ora');render();celebrate('Graça alcançada. Deus seja louvado!')}};
