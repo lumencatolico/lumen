@@ -213,8 +213,9 @@ function falaDe(r){const seq=sequencia(),pools=[];const add=(k,w)=>{if(FALAS[k]&
  return null}
 let FALA={r:'',f:null};
 function lumenFala(r,nova){if(nova||FALA.r!==r)FALA={r,f:falaDe(r)};const f=FALA.f;if(!f)return '';
- const m=f.txt.match(/^(.*?)("[^"]+")\s*(\([^)]+\))(.*)$/);
- const corpo=m?`${esc(m[1])}<q>${esc(m[2].slice(1,-1))}</q> <cite>${esc(m[3].slice(1,-1))}</cite>${esc(m[4])}`:esc(f.txt);
+ const m=f.txt.match(/^(.*?)("[^"]+")\s*(\([^)]+\))(.*)$/);let wi=0;
+ const W=t=>esc(t).split(/(\s+)/).map(w=>w.trim()?`<span class="w" style="--i:${wi++}">${w}</span>`:w).join(''); // palavra a palavra
+ const corpo=m?`${W(m[1])}<q>${W(m[2].slice(1,-1))}</q> <cite>${W(m[3].slice(1,-1))}</cite>${W(m[4])}`:W(f.txt);
  return `<button class="lfx f-${f.k}" data-a="falanext" aria-label="Outra fala"><span class="lfx-t">${corpo}</span></button>`}
 function modTab(){if(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod()&&!GROUPS.some(g=>g[0]==='mod')){GROUPS.push(['mod','Moderador',['mod']]);RN.mod='Moderador';IC.mod='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M12 8v8M9 11h6"/></svg>'}
  document.documentElement.style.setProperty('--ntabs',GROUPS.length)}
