@@ -5,7 +5,7 @@ const [,,dataPath,spritePath]=process.argv;
 if(!dataPath){console.error('Uso: node validar_santos.js js/data.js [js/sprites.js]');process.exit(2)}
 const ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(dataPath,'utf8'),ctx);
 const D=ctx.window.AB,S=D.santos||[],err=[],warn=[];
-const ITENS=new Set(['livro','crucifixo','menino','chaves','ostensorio','caixa','vaso','fita','aura','asas','estrelas','espinho','chama','lirio','lirio_e','cruz','cruz_alta','cruz_papal','cajado','palma','espada','lanca','dragao','rosas','coracao','espadas','chamas','terco','raios','torre','prato_olhos','flechas','balanca','sol','pena','passaro','cordeiro','menino_ombro','cajado_pastor','medalhao','lua','escapulario','colmeia','harpa','estandarte','peixe','calice','concha','cruz_x','vassoura','bolsa','pao','roda','grelha','pedras','tilma']);
+const ITENS=new Set(['livro','crucifixo','menino','chaves','ostensorio','caixa','vaso','fita','aura','asas','estrelas','espinho','chama','lirio','lirio_e','cruz','cruz_alta','cruz_papal','cajado','palma','espada','lanca','dragao','rosas','coracao','espadas','chamas','terco','raios','torre','prato_olhos','flechas','balanca','sol','pena','passaro','cordeiro','menino_ombro','cajado_pastor','medalhao','lua','escapulario','colmeia','harpa','estandarte','peixe','calice','concha','cruz_x','vassoura','bolsa','pao','roda','grelha','pedras','tilma','trevo','enxada','velas']);
 const GR=new Set((D.grupos||[]).map(g=>g[0]).filter(g=>g!=='todos'));
 const ids=new Set();
 S.forEach(s=>{

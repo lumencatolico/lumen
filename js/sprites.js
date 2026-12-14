@@ -159,6 +159,9 @@ function make(s){
   if(it.has('roda')){pts([15,20,16,20,17,20,14,21,18,21,14,22,18,22,14,23,18,23,15,24,16,24,17,24,16,21,16,23,15,22,17,22],'#7a5a32');set(16,22,'#c9ced6');set(14,18,skin)}
   if(it.has('grelha')){for(const y of [19,21,23,25])row(14,18,y,'#6a6a6a');col(14,19,25,'#6a6a6a');col(18,19,25,'#6a6a6a');col(16,26,27,'#6a6a6a');set(14,17,skin)}
   if(it.has('pedras')){pts([7,16,12,17],'#8e8a84');pts([4,27,5,28,15,28,16,27],'#8e8a84')}
+  if(it.has('trevo')){pts([15,15,16,14,17,15,16,16,15,16,17,16],'#3f8a3a');col(16,17,19,'#2f6a2a');set(15,18,skin)}
+  if(it.has('enxada')){col(16,9,26,'#7a5a32');row(14,17,26,'#8e8a84');row(14,15,27,'#8e8a84');set(16,16,skin)}
+  if(it.has('velas')){pts([8,19,9,18,10,17,11,16,12,15,12,19,11,18,10,17,9,16,8,15],'#c9962a');set(8,14,'#ff8a2a');set(12,14,'#ff8a2a');set(10,20,skin)}
   if(it.has('tilma')){for(let y=13;y<=24;y++)row(8,11,y,'#e8dcc0');pts([9,16,10,16],'#2d7f7a');pts([9,17,10,17,9,18,10,18],'#d9707a');pts([8,16,11,16,8,18,11,18],GOLD)}
   /* contorno automático */
   const ol=[...Array(H)].map(()=>Array(W).fill(null));

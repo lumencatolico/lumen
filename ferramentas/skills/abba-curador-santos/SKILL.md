@@ -5,7 +5,7 @@ description: Use ao adicionar, revisar ou corrigir santos do app Abba (dados, de
 
 # Curador dos santos do Abba
 
-Os santos ficam em `js/data.js` (lista `AB.santos` e o objeto de fichas `X`) e são desenhados por `js/sprites.js` (grade 20×30, parâmetros por santo). Hoje são 90.
+Os santos ficam em `js/data.js` (lista `AB.santos` e o objeto de fichas `X`) e são desenhados por `js/sprites.js` (grade 20×30, parâmetros por santo). Hoje são 120.
 
 ## Regras de conteúdo (não negociáveis)
 
