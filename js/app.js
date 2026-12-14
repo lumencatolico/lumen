@@ -674,7 +674,11 @@ V.voce=()=>{needFonts('manuscrito');needFonts('minimal');const st=stats(),ms=myS
 const STL={quero:'Quero ler',lendo:'Lendo',estudando:'Estudando',relendo:'Relendo',pausado:'Pausado',consulta:'Consulta',lido:'Lido',abandonado:'Abandonado'};
 /* livros preparados pelo Claude: arquivos do próprio app em livros/ */
 let PRE=null;
-async function loadPre(){try{const r=await fetch('livros/index.json',{cache:'no-cache'});PRE=r.ok?await r.json():[]}catch(e){PRE=[]}if(!Array.isArray(PRE))PRE=[];return PRE}
+async function loadPre(){try{const r=await fetch('livros/index.json',{cache:'no-cache'});PRE=r.ok?await r.json():[]}catch(e){PRE=[]}if(!Array.isArray(PRE))PRE=[];syncLib();return PRE}
+let libReady=false;
+function syncLib(){if(!libReady||!PRE||!PRE.length||!S||!S.liv)return;let ch=false;PRE.forEach(p=>{let bk=S.liv.books.find(x=>x.pre===p.id)||S.liv.books.find(x=>!x.txt&&norm(x.tit)===norm(p.tit));
+ if(!bk){bk={id:uidg(),tit:p.tit,aut:p.aut||'',tema:p.tema||'',st:'quero',cit:[],add:today()};S.liv.books.push(bk);ch=true}
+ if(bk.pre!==p.id||!bk.txt||bk.capa!==(p.capa||null)){Object.assign(bk,{pre:p.id,txt:{id:'pre:'+p.id,name:p.tit},capa:p.capa||null});ch=true}});if(ch)save('liv')}
 const preOf=b=>b&&b.pre&&PRE?PRE.find(x=>x.id===b.pre):null;
 const cssUrl=u=>'url('+encodeURI(String(u)).replace(/[()'"]/g,c=>'%'+c.charCodeAt(0).toString(16))+')';
 const capaBg=b=>b.capa?`${corDe(b)} ${cssUrl(b.capa)} center/cover`:corDe(b);
@@ -685,7 +689,7 @@ let livFil='todos',LQ='',LS=lsGet('libsort')||'rec';
 V.biblioteca=()=>{const q=norm(LQ.trim());let bs=S.liv.books.filter(b=>(livFil==='todos'||b.st===livFil)&&(!q||norm(b.tit+' '+b.aut+' '+(b.tema||'')).includes(q)));
  bs=bs.slice().sort(LS==='tit'?(a,b)=>a.tit.localeCompare(b.tit):(a,b)=>((b.pos&&b.pos.t)||0)-((a.pos&&a.pos.t)||0)||String(b.add).localeCompare(String(a.add)));
  const rd=S.liv.books.filter(b=>b.txt&&b.pos).sort((a,b)=>(b.pos.t||0)-(a.pos.t||0))[0];
- return `<div class="row" style="margin-bottom:12px"><button class="pri" data-a="bnew">Adicionar livro</button>${S.liv.books.some(b=>b.tit==='Confissões')||(PRE&&PRE.length)?'':'<button data-a="bconf">Confissões (Lusosofia, grátis)</button>'}</div>
+ return `
  ${rd?`<div class="card"><div class="row sp"><div><p class="small" style="margin:0">Continuar lendo</p><h3 style="margin:2px 0">${esc(rd.tit)}</h3><span class="small">${rd.pos.pg?'Página '+rd.pos.pg+', ':''}${esc(rd.pos.cht||'')}, ${Math.round((rd.pos.p||0)*100)}% do livro</span></div><button class="pri" data-a="read" data-id="${esc(rd.id)}">Abrir</button></div></div>`:''}
  ${seloFala('leitura','','mini')}
  ${S.liv.books.length>3?`<input class="search" type="search" placeholder="Buscar por título, autor ou tema" value="${esc(LQ)}" data-i="lq" aria-label="Buscar livro">`:''}
@@ -694,8 +698,8 @@ V.biblioteca=()=>{const q=norm(LQ.trim());let bs=S.liv.books.filter(b=>(livFil==
  <select data-c="lsort" style="width:auto" aria-label="Ordenar"><option value="rec" ${LS==='rec'?'selected':''}>Recentes</option><option value="tit" ${LS==='tit'?'selected':''}>Título</option></select></div>`:''}
  <div id="shelf">${shelfHtml(bs)}</div>
  ${S.liv.books.length?preHtml():''}
- <p class="small" style="margin-top:14px">Envie um PDF e o Lumen o transforma em livro, com capítulos, marcadores e citações. Os livros da sua estante só você vê.</p>`};
-const preHtml=()=>{if(!PRE)return '';const novos=PRE.filter(p=>!S.liv.books.some(b=>b.pre===p.id));
+ <p class="small" style="margin-top:14px">A biblioteca do Lumen é a mesma para todos, com os livros revisados pelo Claude, e cresce aos poucos. O seu progresso, os marcadores e as citações são só seus.</p>`};
+const preHtml=()=>{if(!PRE)return '';const novos=PRE.filter(p=>!S.liv.books.some(b=>b.pre===p.id));if(!novos.length)return '';
  return `<div class="card pre" style="margin-top:18px"><h3 style="margin:0 0 4px">Preparados pelo Claude</h3><p class="small" style="margin:0 0 10px">${novos.length?'Revisados pelo Claude, com as páginas do livro original. Todos que usam o Lumen veem estes livros.':'Mande um PDF no chat do Claude: ele volta aqui digitalizado, revisado e com as páginas do original.'}</p>
  ${novos.map(p=>`<div class="row" style="gap:14px;align-items:flex-start;margin-top:12px"><div class="cover" style="width:64px;flex:none;padding:0;background:${p.capa?'#5b3a1e '+cssUrl(p.capa)+' center/cover':'#7a1224'}"></div><div style="flex:1"><b>${esc(preVer(p,bookLang(null,p)).tit)}</b>${preLangs(p).length>1?` <span class="lgt">${preLangs(p).map(l=>LSG[l]||l).join(' · ')}</span>`:''}<br><span class="small">${esc(p.aut||'')}${p.paginas?', <span>'+p.paginas+' páginas</span>':''}${p.fonte?'. <span>'+esc(p.fonte)+'</span>':''}</span><br><button class="pri" style="margin-top:8px" data-a="padd" data-id="${esc(p.id)}">Colocar na estante</button></div></div>`).join('')}</div>`};
 const shelfHtml=bs=>bs.length?`<div class="shelf">${bs.map(b=>`<div class="bk"><button class="book" data-a="bopen" data-id="${esc(b.id)}" aria-label="${esc(b.tit)}"><div class="cover ${b.capa?'img':''}" style="background:${capaBg(b)}"><span class="bs"><span>${esc(STL[b.st]||'')}</span><span>${b.txt?'Livro':b.asset?'PDF':''}</span></span><span class="bt">${b.capa?'':esc(b.tit)}</span><span class="ba">${b.capa?'':esc(b.aut)}</span>${b.pos?`<span class="pg"><i style="width:${Math.round((b.pos.p||0)*100)}%"></i></span>`:''}</div></button><button class="bfi" data-a="binfo" data-id="${esc(b.id)}">${b.txt?'Ficha':'Ficha · sem texto'}</button></div>`).join('')}</div>`:`<p class="empty">${S.liv.books.length?'Nenhum livro com esse filtro.':'Sua estante ainda está vazia.'}</p>`;
@@ -720,7 +724,7 @@ const bookSheet=id=>()=>{const b=S.liv.books.find(x=>x.id===id);if(!b)return '<p
  <h3>Anotações</h3><textarea data-i="bnota" data-id="${esc(b.id)}" placeholder="Ideias, resumo, perguntas…" aria-label="Anotações">${esc(b.notas||'')}</textarea>
  <h3 style="margin-top:16px">Citações (${(b.cit||[]).length})</h3>${(b.cit||[]).map((c,i)=>`<div class="it"><p class="quote">${esc(c)}</p><button style="margin-top:6px" data-a="bcdel" data-id="${esc(b.id)}" data-n="${i}">Remover</button></div>`).join('')}
  <div class="row" style="margin-top:8px"><input id="bc" style="flex:1 1 220px;width:auto" placeholder="Trecho marcante" aria-label="Nova citação"><button data-a="bcadd" data-id="${esc(b.id)}">Guardar</button></div>
- <div class="row" style="margin-top:18px"><button data-a="bdel" data-id="${esc(b.id)}">Remover da estante</button></div>`};
+ <div class="row" style="margin-top:18px">${b.pre?'':`<button data-a="bdel" data-id="${esc(b.id)}">Remover da estante</button>`}</div>`};
 
 let CQ='';
 V.citacoes=()=>{const q=norm(CQ.trim()),all=[];S.liv.books.forEach(b=>(b.cit||[]).forEach((c,i)=>all.push({b,c,i})));const f=all.filter(x=>!q||norm(x.c+' '+x.b.tit+' '+x.b.aut).includes(q));
@@ -1152,7 +1156,7 @@ render(true);
 loadPre().then(()=>{if(PRE.length&&!R)render()});
 const finishBoot=()=>{if(booted)return;booted=true;if((!S.perfil.ok||lsGet('onbsempre'))&&!OB)openOnb(!S.perfil.ok||true);checkMedals()};
 (async()=>{
- if(!(window.claude&&typeof window.claude.use==='function')){status('Modo local: os dados ficam só neste aparelho');finishBoot();return}
+ if(!(window.claude&&typeof window.claude.use==='function')){status('Modo local: os dados ficam só neste aparelho');libReady=true;syncLib();finishBoot();return}
  status('Conectando à sua conta…');
  const to=setTimeout(()=>{status('A nuvem ainda não respondeu; usando este aparelho');finishBoot()},10000);
  try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);const id=u?await u.id():null;
@@ -1167,6 +1171,7 @@ const finishBoot=()=>{if(booted)return;booted=true;if((!S.perfil.ok||lsGet('onbs
  clearTimeout(to);
  try{assets=await claude.use('assets')}catch(e){assets=null}
  try{sample=await claude.use('sample')}catch(e){sample=null}
+ libReady=true;if(PRE)syncLib();else await loadPre();
  render();finishBoot();
 })();
 window.LUMEN_APP={render:()=>render(),toast:t=>toast(t)};
