@@ -581,7 +581,9 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 /* Leitor */
 #reader:empty{display:none}
 #reader{position:fixed;inset:0;z-index:50;overflow:auto;--rb:#fffdf9;--ri:#221a16;--rub:var(--al);background:var(--rb);color:var(--ri);animation:fade .25s}
-#reader.sepia{--rb:#f4ecd8;--ri:#3b2f22}#reader.noite{--rb:#151213;--ri:#d9d0cb;--rub:var(--ald)}#reader.preto{--rb:#000;--ri:#d6cdc8;--rub:var(--ald)}
+#reader.sepia{--rb:#f4ecd8;--ri:#3b2f22}
+#reader.s-branco{--rb:#ffffff;--ri:#111111;--rub:#111111}#reader.s-preto{--rb:#000000;--ri:#ececec;--rub:#ececec}
+#reader.noite{--rb:#151213;--ri:#d9d0cb;--rub:var(--ald)}#reader.preto{--rb:#000;--ri:#d6cdc8;--rub:var(--ald)}
 .rbar{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--rb);border-bottom:1px solid rgba(128,100,90,.2);z-index:2}
 .rbar button{background:transparent;border-color:rgba(128,100,90,.3);color:var(--ri)}
 .rbar .tt{flex:1;font-size:14px;opacity:.75;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -889,6 +891,18 @@ body.lgo #view,body.lgo .tabs{opacity:.35;transition:opacity .18s}
 .tcal i.t{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--gold)}
 .thj{margin-top:14px}.thj p{display:flex;justify-content:space-between;margin:6px 0;padding:6px 0;border-bottom:1px solid var(--line)}
 .treg button.lnk{margin:0;font-size:13.5px}
+/* leitor: modelo Simples (tipo Kindle) */
+#reader .page.simples{text-wrap:wrap}
+#reader .page.simples p{text-indent:0;margin:0 0 .85em}
+#reader .page.simples p.first::first-letter{float:none;font-size:inherit;line-height:inherit;padding:0;margin:0;color:inherit;background:none;font-family:inherit;border-radius:0}
+#reader .page.simples h2{text-align:left;font-size:1.3em;margin:.4em 0 .8em}
+#reader .page.simples h3{text-align:left;font-size:1.05em;margin:1.3em 0 .5em}
+#reader .page.simples .orn{display:none}
+#reader .page.simples .opening{text-align:left;margin:.2em 0 1.2em}
+#reader .page.simples .gt,#reader .page.simples .grp{color:inherit;opacity:.6;letter-spacing:.08em;text-align:left}
+#reader .page.simples .gs{font-style:normal;font-size:1.45em;font-weight:600}
+#reader .page.simples .gi,#reader .page.simples p.q{text-align:left}
+#reader .page.simples .fn::after,#reader .page.simples .vn::before,#reader .page.simples .pn::before{color:inherit;opacity:.55}
 </style>
 
 
