@@ -149,11 +149,22 @@ async function putText(path,text,meta){const n=Math.max(1,Math.ceil(text.length/
 async function getText(path){const s=await F.getDoc(F.doc(fs,path));if(!s.exists())return null;const m=s.data();if(m.local)return {meta:m,text:null};const parts=await Promise.all([...Array(m.n||0)].map((_,i)=>F.getDoc(F.doc(fs,path+'/p/'+i))));return {meta:m,text:parts.map(p=>p.exists()?p.data().t:'').join('')}}
 async function delText(path){try{const s=await F.getDoc(F.doc(fs,path));if(s.exists()){const n=s.data().n||0;for(let i=0;i<n;i++)await F.deleteDoc(F.doc(fs,path+'/p/'+i))}await F.deleteDoc(F.doc(fs,path))}catch(e){}}
 /* livros trancados: o arquivo .enc fica no site; a chave fica no Firestore, só para quem tem acesso */
-let bookKey=null;
-async function libKey(){if(bookKey)return bookKey;const d=await F.getDoc(F.doc(fs,'livros/_chave'));if(!d.exists())return null;const raw=Uint8Array.from(atob(d.data().k),c=>c.charCodeAt(0));
- bookKey=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return bookKey}
-async function openBook(name){const r=await ofetch('livros/'+name+'.enc');if(!r.ok)return null;const key=await libKey();if(!key)return null;
- const buf=new Uint8Array(await r.arrayBuffer());const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));return new TextDecoder().decode(pt)}
+/* dois formatos: antigo (iv + texto, chave AES "k") e v2 ("LMN2" + chave do livro embrulhada com RSA + iv + texto, chave privada "p").
+   O v2 permite trancar livros novos só com a chave pública do repositório. */
+let bookKey=null,bookPriv=null,keyDoc=null;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyData(){if(keyDoc)return keyDoc;const d=await F.getDoc(F.doc(fs,'livros/_chave'));keyDoc=d.exists()?d.data():{};return keyDoc}
+async function libKey(){if(bookKey)return bookKey;const k=(await keyData()).k;if(!k)return null;
+ bookKey=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);return bookKey}
+async function libPriv(){if(bookPriv)return bookPriv;const p=(await keyData()).p;if(!p)return null;
+ bookPriv=await crypto.subtle.importKey('pkcs8',b64(p),{name:'RSA-OAEP',hash:'SHA-256'},false,['unwrapKey']);return bookPriv}
+async function openBook(name){const r=await ofetch('livros/'+name+'.enc');if(!r.ok)return null;
+ const buf=new Uint8Array(await r.arrayBuffer());
+ if(buf[0]===76&&buf[1]===77&&buf[2]===78&&buf[3]===50){const pk=await libPriv();if(!pk)return null;
+  const aes=await crypto.subtle.unwrapKey('raw',buf.slice(4,260),pk,{name:'RSA-OAEP'},{name:'AES-GCM'},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(260,272)},aes,buf.slice(272));return new TextDecoder().decode(pt)}
+ const key=await libKey();if(!key)return null;
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));return new TextDecoder().decode(pt)}
 const quick=p=>Promise.race([p,new Promise(r=>setTimeout(r,1500))]); // gravação offline: fica na fila e sobe quando voltar a internet
 
 /* ---------- o que o app pede (mesma interface da nuvem do Claude) ---------- */
@@ -402,7 +413,8 @@ async function doImport(f){const m=document.getElementById('lpm'),say=t=>{if(m)m
  try{say('Importando seus dados…');
   for(const k of KEYS){if(k==='con'&&j.dados.con&&typeof j.dados.con==='object'){localStorage.setItem('abba-con',JSON.stringify(j.dados.con));continue}if(j.dados[k]&&typeof j.dados[k]==='object'){await F.setDoc(F.doc(fs,`users/${me.uid}/data/${k}`),{j:JSON.stringify(j.dados[k]),t:Date.now()});localStorage.setItem('abba-'+k,JSON.stringify(j.dados[k]))}}
   const arq=j.arquivos||{};for(const id of Object.keys(arq)){const a=arq[id];if(a&&typeof a.text==='string')await putText(`users/${me.uid}/arquivos/${id}`,a.text,{type:a.type||'text/markdown',name:a.name||''})}
-  if(isMod&&typeof j.chave==='string'&&j.chave.length>20){await F.setDoc(F.doc(fs,'livros/_chave'),{k:j.chave});bookKey=null}
+  if(isMod&&typeof j.chave==='string'&&j.chave.length>20){await F.setDoc(F.doc(fs,'livros/_chave'),{k:j.chave},{merge:true});bookKey=null;keyDoc=null}
+  if(isMod&&typeof j.chavePrivada==='string'&&j.chavePrivada.length>200){await F.setDoc(F.doc(fs,'livros/_chave'),{p:j.chavePrivada},{merge:true});bookPriv=null;keyDoc=null}
   const liv=j.livros||{};if(isMod){for(const fn of Object.keys(liv)){if(!/^[\w.-]+\.(md|json)$/.test(fn)||fn==='index.json')continue;say(T('Enviando livro')+' '+fn+'…');await putText('livros/'+fn,String(liv[fn]),{})}}
   say('Pronto. Abrindo o app com os dados importados…');setTimeout(()=>location.reload(),900)}
  catch(e){say('A importação parou no meio ('+((e&&e.code)||'erro')+'). Verifique a conexão e tente de novo.')}}

@@ -1,5 +1,386 @@
 [
  {
+  "id": "catecismo-maior-de-sao-pio-x",
+  "tit": "Catecismo Maior de São Pio X",
+  "aut": "São Pio X",
+  "tema": "Catecismo",
+  "fonte": "Terceiro Catecismo da Doutrina Cristã (1908), com cerca de mil perguntas e respostas",
+  "arquivo": "livros/catecismo-maior-de-sao-pio-x.md",
+  "notas": null,
+  "capa": "livros/catecismo-maior-de-sao-pio-x.jpg",
+  "paginas": 139,
+  "data": "2026-12-14",
+  "ortografia": "nova",
+  "rev": [
+   {
+    "tipo": "erro",
+    "de": "espaço antes de ! ? ; :",
+    "para": "pontuação junta à palavra",
+    "n": 48
+   },
+   {
+    "tipo": "erro",
+    "de": "ponto no lugar de vírgula",
+    "para": "vírgula",
+    "n": 17
+   },
+   {
+    "tipo": "erro",
+    "de": "vírgula colada na palavra seguinte",
+    "para": "espaço depois da vírgula",
+    "n": 6
+   },
+   {
+    "tipo": "erro",
+    "de": "frequenternente",
+    "para": "frequentemente",
+    "n": 2
+   },
+   {
+    "tipo": "erro",
+    "de": "Nas tuas ordens meditarei; não me esquec…",
+    "para": "Nas tuas ordens meditarei; não me esquec…",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "lima vez",
+    "para": "uma vez",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "Dou trina",
+    "para": "Doutrina",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "doi mortos",
+    "para": "dos mortos",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "su i ação",
+    "para": "sua ação",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "eis revela",
+    "para": "os revela",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "O Como sabemos",
+    "para": "Como sabemos",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "Não rei temos rei",
+    "para": "Não temos rei",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "entregoulho",
+    "para": "entregou-lho",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "Ecelésiam",
+    "para": "Ecclésiam",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "In nonime",
+    "para": "In nomine",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "Spitiui",
+    "para": "Spiritui",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "Per signun",
+    "para": "Per signum",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "fiIii",
+    "para": "filii",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "fructun",
+    "para": "fructum",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "pricípio",
+    "para": "princípio",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "Dóminùm",
+    "para": "Dóminum",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "Colossences",
+    "para": "Colossenses",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "PadreNosso",
+    "para": "Padre-Nosso",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "invocamoLo",
+    "para": "invocamo-Lo",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "toda da ti eternidade",
+    "para": "toda a eternidade",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "esperando ti redenção",
+    "para": "esperando a redenção",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "significam ti posse",
+    "para": "significam a posse",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "reconhecer ti justiça",
+    "para": "reconhecer a justiça",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "e ti daqueles",
+    "para": "e a daqueles",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "que ti Igreja",
+    "para": "que a Igreja",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "porque ti jurisdição",
+    "para": "porque a jurisdição",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "porque ti ensinou",
+    "para": "porque a ensinou",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "sobre ti nossa",
+    "para": "sobre a nossa",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "dizendo ti Deus",
+    "para": "dizendo a Deus",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "contra ti pureza",
+    "para": "contra a pureza",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "para ti.A glória",
+    "para": "para ti. A glória",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "3) qual",
+    "para": "3) O qual",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "i . E",
+    "para": "i E",
+    "n": 1
+   },
+   {
+    "tipo": "erro",
+    "de": "o . o",
+    "para": "o o",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "freqüência",
+    "para": "frequência",
+    "n": 13
+   },
+   {
+    "tipo": "orto",
+    "de": "freqüentemente",
+    "para": "frequentemente",
+    "n": 8
+   },
+   {
+    "tipo": "orto",
+    "de": "Galiléia",
+    "para": "Galileia",
+    "n": 7
+   },
+   {
+    "tipo": "orto",
+    "de": "Judéia",
+    "para": "Judeia",
+    "n": 4
+   },
+   {
+    "tipo": "orto",
+    "de": "crêem",
+    "para": "creem",
+    "n": 4
+   },
+   {
+    "tipo": "orto",
+    "de": "iniqüidade",
+    "para": "iniquidade",
+    "n": 3
+   },
+   {
+    "tipo": "orto",
+    "de": "vêem",
+    "para": "veem",
+    "n": 2
+   },
+   {
+    "tipo": "orto",
+    "de": "tranqüila",
+    "para": "tranquila",
+    "n": 2
+   },
+   {
+    "tipo": "orto",
+    "de": "Cesaréia",
+    "para": "Cesareia",
+    "n": 2
+   },
+   {
+    "tipo": "orto",
+    "de": "freqüenternente",
+    "para": "frequenternente",
+    "n": 2
+   },
+   {
+    "tipo": "orto",
+    "de": "freqüentes",
+    "para": "frequentes",
+    "n": 2
+   },
+   {
+    "tipo": "orto",
+    "de": "assembléia",
+    "para": "assembleia",
+    "n": 2
+   },
+   {
+    "tipo": "orto",
+    "de": "dêem",
+    "para": "deem",
+    "n": 2
+   },
+   {
+    "tipo": "orto",
+    "de": "heróica",
+    "para": "heroica",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "cinqüenta",
+    "para": "cinquenta",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "freqüentar",
+    "para": "frequentar",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "freqüentavam",
+    "para": "frequentavam",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "eqüidade",
+    "para": "equidade",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "conseqüência",
+    "para": "consequência",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "consangüinidade",
+    "para": "consanguinidade",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "lêem",
+    "para": "leem",
+    "n": 1
+   },
+   {
+    "tipo": "orto",
+    "de": "freqüente",
+    "para": "frequente",
+    "n": 1
+   }
+  ]
+ },
+ {
   "id": "spe-salvi",
   "tit": "Spe salvi",
   "aut": "Bento XVI",

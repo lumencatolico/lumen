@@ -58,7 +58,15 @@ Faça o commit na branch `main`. O GitHub Pages publica sozinho em 1 ou 2 minuto
 
 ## Como adicionar um livro
 
-1. Rode `ferramentas/livros/processar.py` no PDF (veja `ferramentas/skills/abba-digitalizar-livro/SKILL.md`).
-2. Cifre o `.md` e o `.notas.json` com `OUT=livros node ferramentas/livros/cifrar.js CHAVE.txt arquivo.md arquivo.notas.json`. **Nunca** faça commit do texto aberto nem da chave.
-3. Coloque a capa `.jpg` e os `.enc` em `livros/`, acrescente o livro em `livros/index.json` e faça o commit. O livro aparece para todos sozinho.
-4. A chave (base64 de 32 bytes) está no arquivo de importação que o Pedro guardou (`"chave"`). Sem ela: gere uma nova, cifre de novo todos os livros e mande ao Pedro um arquivo `{"tipo":"lumen-dados","v":1,"dados":{},"chave":"..."}` para ele importar (Você > Conta > Importar dados).
+Tudo automático, sem segredo nenhum: o Pedro manda o PDF no chat e o Claude faz o resto.
+
+1. Rode `ferramentas/livros/processar.py` no PDF (veja `ferramentas/skills/abba-digitalizar-livro/SKILL.md`) e confira o relatório (estrutura, páginas, correções).
+2. Tranque o texto com a chave pública do repositório: `OUT=livros node ferramentas/livros/cifrar2.js arquivo.md [arquivo.notas.json]`. Deixe o `.md` aberto **fora** do repositório: nunca faça commit do texto aberto.
+3. Coloque a capa `.jpg` e os `.enc` em `livros/`, acrescente o livro em `livros/index.json` (o `processar.py` já faz isso se receber o `index.json` atual na pasta de saída), troque a versão em `sw.js` e faça o commit. O livro aparece para todos sozinho.
+
+### Como funciona o cadeado
+
+- `livros/chave-publica.json` (RSA-OAEP) só tranca. Fica no repositório de propósito.
+- A chave privada que abre fica só no Firestore (`livros/_chave`, campo `p`), legível por quem tem a biblioteca liberada. O Pedro a importou uma vez (Você › Conta › Importar dados, arquivo com `"chavePrivada"`).
+- Formato `.enc` v2: `LMN2` + chave AES do livro embrulhada com RSA (256 bytes) + iv (12) + texto AES-GCM.
+- Os livros antigos (Confissões, Spe salvi) ainda usam o formato antigo, com a chave AES do campo `k`. Os dois formatos funcionam juntos. `cifrar.js` é o script antigo: não use mais.
