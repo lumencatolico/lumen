@@ -240,7 +240,7 @@ const TQ=[];let tBusy=false;
 function toast(t){if(TQ[TQ.length-1]===t)return;TQ.push(t);if(!tBusy)nextToast()}
 function nextToast(){const e=$('#toast'),t=TQ.shift();if(!t){tBusy=false;return}tBusy=true;e.textContent=t;e.classList.add('on');setTimeout(()=>{e.classList.remove('on');setTimeout(nextToast,320)},2400)}
 function celebrate(t){burst();const ms=mySaint()||saint('fatima'),el=document.createElement('div');el.className='stoast';el.setAttribute('role','status');el.innerHTML=SP(ms,'width:54px')+'<p></p>';el.querySelector('p').textContent=t;document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),3200);setTimeout(()=>el.remove(),3700)}
-function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=document.createElement('div');b.className='burst';
+function burst(){window.SOM&&SOM('feito');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=document.createElement('div');b.className='burst';
  b.innerHTML=[...Array(26)].map((_,i)=>{const a=Math.random()*Math.PI*2,r=90+Math.random()*130;return `<i style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;background:${['#e3b33c','#9b1b30','#f4e2a1','#ffffff'][i%4]}"></i>`}).join('');
  document.body.appendChild(b);setTimeout(()=>b.remove(),1300)}
 let armed=null;
@@ -684,7 +684,12 @@ V.criadores=()=>{const L=vids(),dep=L.filter(v=>v.st!=='visto'),vis=L.filter(v=>
 /* ----- você ----- */
 const lookHtml=()=>`<div class="sec" id="aparencia"><h3>Aparência</h3>
  <div class="seg look" role="radiogroup" aria-label="Modo">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,n])=>`<button role="radio" aria-checked="${LOOK.mode===k}" data-a="look" data-k="mode" data-id="${k}" class="${LOOK.mode===k?'on':''}"><i class="lm ${k}" aria-hidden="true"></i>${n}</button>`).join('')}</div>
- ${LOOK.mode==='auto'?'<p class="small" style="margin-top:8px">No automático, o Lumen fica claro ou escuro junto com o seu celular.</p>':''}</div>`;
+ ${LOOK.mode==='auto'?'<p class="small" style="margin-top:8px">No automático, o Lumen fica claro ou escuro junto com o seu celular.</p>':''}
+ <p class="small" style="margin:14px 0 8px">Sons</p>
+ <div class="seg" role="radiogroup" aria-label="Sons">${[['1','Ligados'],['0','Desligados']].map(([k,n])=>`<button role="radio" aria-checked="${sonsOn()===(k==='1')}" data-a="sons" data-id="${k}" class="${sonsOn()===(k==='1')?'on':''}">${n}</button>`).join('')}</div>
+ <p class="small" style="margin-top:8px">Cliques leves, as contas do terço e a troca de capítulo. Na Confissão e na Meditação o app fica sempre em silêncio.</p></div>`;
+const sonsOn=()=>lsRaw('lumen-sons')!=='0';
+function lsRaw(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function langHtml(){const l=D.LANG||'pt';if(!window.LUMEN_ES)return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="Idioma do app" data-noi18n><button class="on" aria-pressed="true" lang="pt">Português</button><button disabled aria-disabled="true" lang="es" style="opacity:.55">Español · em breve</button></div><p class="small" style="margin:8px 0 0">A versão em espanhol está sendo revisada com cuidado e chega em breve.</p></div>`;return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="${l==='es'?'Idioma de la app':'Idioma do app'}" data-noi18n><button data-a="lang" data-id="pt" class="${l==='pt'?'on':''}" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-a="lang" data-id="es" class="${l==='es'?'on':''}" aria-pressed="${l==='es'}" lang="es">Español</button></div><p class="small" style="margin:8px 0 0">${l==='es'?'Toda la app y los libros que tengan versión en español cambian de idioma. Tus datos no cambian.':'O app inteiro e os livros que tiverem versão em português mudam de idioma. Seus dados não mudam.'}</p></div>`}
 V.voce=()=>{const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
  const days=16*7,start=addD(agora(),-(days-1)-agora().getDay());
@@ -1102,7 +1107,7 @@ A.intdel=b=>{if(!confirmOnce(b))return;S.ora.int=S.ora.int.filter(x=>x.id!==b.da
 A.diaadd=()=>{const t=$('#nd').value.trim();if(!t){$('#nd').focus();return}S.dia.list.unshift({id:uidg(),t:t.slice(0,6000),d:today()});save('dia');render();toast('Guardado no diário')};
 A.diadel=b=>{if(!confirmOnce(b))return;S.dia.list=S.dia.list.filter(x=>x.id!==b.dataset.id);save('dia');render()};
 const terSave=()=>{T.d=today();lsSet('terco-run',T)};
-A.ternext=()=>{if(T.step>=terSteps().length)return;T.step++;T.started=true;terSave();render();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+A.ternext=()=>{if(T.step>=terSteps().length)return;T.step++;{const st=terSteps()[T.step-1];window.SOM&&SOM(st&&/^Conta 10\b/.test(st.t)?'dezena':'conta')}T.started=true;terSave();render();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 A.terprev=()=>{T.step=Math.max(0,T.step-1);terSave();render()};
 A.terreset=()=>{T=Object.assign({},T,{step:0,started:true});terSave();render()};
 A.terback=()=>{T=Object.assign({},T,{pick:true,step:0,started:false});terSave();render()};
@@ -1245,7 +1250,7 @@ A.bdel=async b=>{if(!confirmOnce(b))return;const bk=S.liv.books.find(x=>x.id===b
  if(bk&&assets){const ids=[...new Set([bk.asset&&bk.asset.id,bk.txt&&bk.txt.id].filter(Boolean))];for(const id of ids){try{await assets.delete(id)}catch(e){}}}
  S.liv.books=S.liv.books.filter(x=>x.id!==b.dataset.id);save('liv');closeSheet();render()};
 A.rclose=()=>closeReader();
-A.rch=b=>{const n=+b.dataset.id;R.dir=n>R.ch?1:-1;R.ch=n;closeSheet();renderReader(0);rProg()};
+A.rch=b=>{const n=+b.dataset.id;window.SOM&&SOM('pagina');R.dir=n>R.ch?1:-1;R.ch=n;closeSheet();renderReader(0);rProg()};
 A.rtoc=()=>openSheet(tocSheet);
 A.rsrch=()=>{const q=norm((($('#rsq')||{}).value||'').trim());if(!R)return;if(q.length<3){RS=null;refreshSheet();return}const r=[];let more=false;
  R.chs.forEach((c,i)=>c.p.forEach((p,j)=>{const t=typeof p==='string'?p:p&&p.q;if(!t)return;const u=unpg(t),k=norm(u).indexOf(q);if(k<0)return;if(r.length>=60){more=true;return}r.push({i,j,t:chTitle(c),s:u.slice(Math.max(0,k-50),k+q.length+70)})}));
@@ -1258,6 +1263,7 @@ A.raa=()=>openSheet(aaSheet);
 A.rfs=b=>{RP.fs=Math.max(15,Math.min(30,RP.fs+ +b.dataset.id));lsSet('reader',RP);const p=$('#reader .page');if(p)p.style.setProperty('--fs',RP.fs+'px');refreshSheet()};
 A.missaok=b=>{const l=S.perfil.missa||[];if(!l.includes(today()))l.push(today());S.perfil.missa=l.slice(-400);save('perfil');burst&&burst();toast('Missa de hoje marcada. Deus seja louvado!');render()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-evg]')){lsSet('evg',today());autoHabit(/evangelho|b[ií]blia|escritura/i,'Evangelho do dia');setTimeout(render,400)}});
+A.sons=b=>{try{localStorage.setItem('lumen-sons',b.dataset.id)}catch(e){}if(b.dataset.id==='1')window.SOM&&SOM('toque');render()};
 A.look=b=>{LOOK[b.dataset.k]=b.dataset.id;lsSet('look',LOOK);applyLook();const y=window.scrollY;render();window.scrollTo(0,y)};
 A.rth=b=>{RP.theme=b.dataset.id;lsSet('reader',RP);$('#reader').className=rTheme();refreshSheet()};
 A.rmod=b=>{RP.mod=b.dataset.id;lsSet('reader',RP);$('#reader').className=rTheme();const p=$('#reader .page');if(p)p.classList.toggle('simples',RP.mod==='simples');refreshSheet()};
