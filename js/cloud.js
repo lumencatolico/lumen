@@ -167,13 +167,14 @@ async function start(){
 /* ---------- uso do app: quando e por quanto tempo (o moderador vê no painel) ---------- */
 const aparelho=()=>{const ua=navigator.userAgent;return /iphone|ipad|ipod/i.test(ua)?'iPhone':/android/i.test(ua)?'Android':'Computador'};
 const instalado=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
-let usoRef=null,usoAcc=0,usoSince=0;
+let usoRef=null,usoAcc=0,usoSince=0,PERF={};
+const PAIS={BR:'Brasil',ES:'Espanha',PT:'Portugal',AO:'Angola',MZ:'Moçambique',CV:'Cabo Verde',AR:'Argentina',BO:'Bolívia',CL:'Chile',CO:'Colômbia',EC:'Equador',MX:'México',PY:'Paraguai',PE:'Peru',UY:'Uruguai',VE:'Venezuela',US:'Estados Unidos',IT:'Itália',FR:'França',DE:'Alemanha',GB:'Reino Unido',CH:'Suíça',OUTRO:'Outro país'};
 const usoTake=()=>{if(usoSince){const n=Date.now();usoAcc+=Math.min(300,(n-usoSince)/1000);usoSince=n}};
 function usoFlush(saindo){if(!usoRef)return;usoTake();const sec=Math.floor(usoAcc);usoAcc-=sec;const d={ultimo:F.serverTimestamp(),ativo:!saindo&&document.visibilityState==='visible'};
  if(sec>0){d.seg=F.increment(sec);d.dias={[dia()]:F.increment(sec)}}
  F.setDoc(usoRef,d,{merge:true}).catch(()=>{})}
 async function startUso(){if(usoRef||!me)return;usoRef=F.doc(fs,'uso/'+me.uid);
- const base={email:myMail(),nome:me.displayName||'',aparelho:aparelho(),instalado:instalado(),ultimo:F.serverTimestamp(),ativo:true};
+ const base={...PERF,email:myMail(),nome:me.displayName||'',aparelho:aparelho(),instalado:instalado(),ultimo:F.serverTimestamp(),ativo:true};
  try{const s=await timeout(F.getDoc(usoRef),4000);const v=s.exists()?s.data():null;
   if(!v||!v.desde)base.desde=F.serverTimestamp();
   if(v&&v.dias){const lim=dia(new Date(Date.now()-60*864e5));const old=Object.keys(v.dias).filter(k=>k<lim);if(old.length){base.dias={};old.forEach(k=>base.dias[k]=F.deleteField())}}}catch(e){}
@@ -200,8 +201,8 @@ function lockHtml(){if(libAccess||isMod)return '';
  return `<div class="liblock"><h3>${esc('Biblioteca trancada')}</h3>${body}</div>`}
 async function pedir(b){if(pedido||libAccess)return;if(b){b.disabled=true;b.textContent=T('Enviando…')}
  const em=myMail();
- try{await timeout(F.setDoc(F.doc(fs,'pedidos/'+em),{email:em,nome:me.displayName||'',uid:me.uid,status:'pendente',quando:F.serverTimestamp()}),8000);
-  pedido={status:'pendente'};window.LUMEN_APP&&window.LUMEN_APP.render();aviso('pedido')}
+ try{await timeout(F.setDoc(F.doc(fs,'pedidos/'+em),{email:em,nome:me.displayName||'',uid:me.uid,pais:PERF.pais||'',status:'pendente',quando:F.serverTimestamp()}),8000);
+  pedido={status:'pendente'};window.LUMEN_APP&&window.LUMEN_APP.render();aviso('pedido',{pais:PAIS[PERF.pais]||''})}
  catch(e){if(b){b.disabled=false;b.textContent=T('Pedir acesso')}window.LUMEN_APP&&window.LUMEN_APP.toast(T('Não foi possível enviar o pedido agora. Verifique a conexão e tente de novo.'))}}
 
 /* ---------- painel do moderador ---------- */
@@ -238,13 +239,14 @@ function drawMod(){const el=document.getElementById('lmod');if(!el)return;const 
  if(msg)h+=`<p class="small"><b>${esc(T(msg))}</b></p>`;
  if(fc){const ja=lib.has(foco);h+=`<div class="foco"><b>${esc(fc.nome||foco)}</b><div class="small">${esc(foco)}</div>${ja?`<p>${esc(T('Já tem a biblioteca liberada.'))}</p>`:`<p>${esc(T('Pediu acesso à biblioteca.'))}</p><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(foco)}" data-n="${esc(fc.nome||'')}">${esc(T('Aprovar'))}</button>${fc.status==='pendente'?`<button data-lp="recusar" data-e="${esc(foco)}">${esc(T('Recusar'))}</button>`:''}</div>`}</div>`}
  if(regrasVelhas)h+=`<div class="alerta"><b>${esc(T('Falta um passo: atualizar as regras do Firebase.'))}</b><p class="small">${esc(T('Sem isso, quem não tem a biblioteca liberada não consegue guardar os dados nem pedir acesso, e o painel não mostra o uso.'))}</p><div class="row"><button class="pri" data-lp="cpregras">${esc(T('Copiar regras'))}</button><a class="btn" href="https://console.firebase.google.com/project/${esc(CFG.projectId)}/firestore/databases/-default-/rules" target="_blank" rel="noopener">${esc(T('Abrir o Firebase'))}</a></div></div>`;
- h+=`<h3>${esc(T('Pedidos de acesso'))} (${pend.length})</h3>`+(pend.length?pend.map(x=>`<div class="ps"><div class="nm">${esc(x.nome||x.email)}</div><div class="ml">${esc(x.email)}</div><div class="ds">${esc(T('Pediu'))} ${esc(quando(ms(x.quando)).replace('online agora','agora'))}</div><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-n="${esc(x.nome||'')}">${esc(T('Aprovar'))}</button><button data-lp="recusar" data-e="${esc(x.email)}">${esc(T('Recusar'))}</button></div></div>`).join(''):`<p class="small">${esc(T('Nenhum pedido esperando.'))}</p>`);
+ h+=`<h3>${esc(T('Pedidos de acesso'))} (${pend.length})</h3>`+(pend.length?pend.map(x=>`<div class="ps"><div class="nm">${esc(x.nome||x.email)}</div><div class="ml">${esc(x.email)}</div><div class="ds">${esc(T('Pediu'))} ${esc(quando(ms(x.quando)).replace('online agora','agora'))}${x.pais?' · '+esc(PAIS[x.pais]||x.pais):''}</div><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-n="${esc(x.nome||'')}">${esc(T('Aprovar'))}</button><button data-lp="recusar" data-e="${esc(x.email)}">${esc(T('Recusar'))}</button></div></div>`).join(''):`<p class="small">${esc(T('Nenhum pedido esperando.'))}</p>`);
  h+=`<h3>${esc(T('Resumo'))}</h3><div class="tiles">${[[pess.size,'contas'],[acesso.length,'com biblioteca'],[online,'online agora'],[hoje,'usaram hoje'],[sem,'usaram em 7 dias'],[dur(t7).replace('menos de 1 min','<1 min'),'de uso em 7 dias']].map(([n,l])=>`<div class="tile"><b>${esc(String(n))}</b><span>${esc(T(l))}</span></div>`).join('')}</div>`;
+{const pc={};uso.forEach(x=>{const k=PAIS[x.pais]||'sem país';pc[k]=(pc[k]||0)+1});const ord=Object.entries(pc).sort((a,b)=>b[1]-a[1]);if(ord.length)h+=`<p class="small" style="margin-top:10px">${esc(T('Países'))}: ${ord.map(([k,n])=>esc(k)+' '+n).join(' · ')}</p>`}
  h+=`<h3>${esc(T('Minutos de uso por dia'))}</h3><div class="bars" role="img" aria-label="${esc(T('Minutos de uso por dia, últimos 14 dias'))}">${tot.map((v,i)=>`<i class="${v?'':'z'}" style="height:${v?Math.max(4,Math.round(v/mx*100)):2}%" title="${esc(d14[i].slice(8)+'/'+d14[i].slice(5,7)+': '+dur(v))}"></i>`).join('')}</div><div class="bx"><span>${esc(d14[0].slice(8)+'/'+d14[0].slice(5,7))}</span><span>${esc(T('hoje'))}: ${esc(dur(tot[13]))}</span></div>`;
  h+=`<h3>${esc(T('Pessoas'))} (${L.length})</h3>`+L.map(x=>{const e=String(x.email||'').toLowerCase(),ac=lib.get(e),pd=ped.get(e),ul=ms(x.ultimo);
   const tags=[ac&&ac.mod?['on','moderador']:ac?['on','biblioteca liberada']:pd&&pd.status==='pendente'?['wait','pediu acesso']:pd&&pd.status==='recusado'?['','pedido recusado']:['','sem biblioteca']];
   if(on(x))tags.push(['on','online agora']);
-  const det=x.seg!=null?`${esc(on(x)?T('Usando agora'):T('Último uso')+': '+quando(ul).replace('online agora','agora'))}<br>${esc(T('7 dias'))}: ${esc(dur(s7(x)))} · ${esc(T('total'))}: ${esc(dur(x.seg))}${x.desde?'<br>'+esc(T('Desde'))+' '+esc(data(ms(x.desde))):''}${x.aparelho?' · '+esc(x.aparelho)+(x.instalado?' ('+esc(T('instalado'))+')':''):''}`:esc(T('Ainda não abriu o app.'));
+  const det=x.seg!=null?`${esc(on(x)?T('Usando agora'):T('Último uso')+': '+quando(ul).replace('online agora','agora'))}<br>${esc(T('7 dias'))}: ${esc(dur(s7(x)))} · ${esc(T('total'))}: ${esc(dur(x.seg))}${x.desde?'<br>'+esc(T('Desde'))+' '+esc(data(ms(x.desde))):''}${x.pais?' · '+esc(PAIS[x.pais]||x.pais):''}${x.aparelho?' · '+esc(x.aparelho)+(x.instalado?' ('+esc(T('instalado'))+')':''):''}`:esc(T('Ainda não abriu o app.'));
   const bt=ac&&ac.mod?'':ac?`<button data-lp="tirar" data-e="${esc(e)}">${esc(T('Tirar biblioteca'))}</button>`:`<button data-lp="aprovar" data-e="${esc(e)}" data-n="${esc(x.nome||'')}">${esc(T('Liberar biblioteca'))}</button>`;
   return `<div class="ps"><div class="nm">${esc(x.nome||e)}</div>${x.nome?`<div class="ml">${esc(e)}</div>`:''}<div>${tags.map(([c,t])=>`<span class="tag ${c}">${esc(T(t))}</span>`).join('')}</div><div class="ds">${det}</div>${bt?`<div class="row">${bt}</div>`:''}</div>`}).join('');
  h+=`<details><summary>${esc(T('Liberar por e-mail'))}</summary><p class="small">${esc(T('Para quem ainda não pediu. Use o e-mail da conta Google da pessoa.'))}</p><div class="row"><input type="email" id="lpe" placeholder="email@gmail.com" aria-label="${esc(T('E-mail da pessoa'))}" autocomplete="off"><button class="pri" data-lp="add">${esc(T('Liberar'))}</button></div></details>`;
@@ -302,6 +304,7 @@ async function pact(k,b){const toast=t=>window.LUMEN_APP&&window.LUMEN_APP.toast
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 window.LUMEN={
  libOk:()=>libAccess||isMod,
+ perfil:o=>{Object.assign(PERF,o);if(usoRef)F.setDoc(usoRef,o,{merge:true}).catch(()=>{})},
  lockHtml,
  voceHtml:()=>me?`<div class="sec lacct"><h3>${esc('Conta')}</h3><p class="small">${esc('Conectado como')} <b data-noi18n>${esc(me.email)}</b>${isMod?' · '+esc('moderador'):''}</p>
   <div class="row">${isMod?`<button class="${PEND?'pri':''}" data-a="lumen" data-id="painel">${esc('Painel do moderador')}${PEND?' ('+PEND+')':''}</button>`:''}<button data-a="lumen" data-id="instalar">Instalar no celular</button><button data-a="lumen" data-id="importar">Importar dados</button><button data-a="lumen" data-id="exportar">Baixar cópia dos meus dados</button><button data-a="lumen" data-id="sair">Sair da conta</button></div>

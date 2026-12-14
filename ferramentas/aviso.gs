@@ -15,7 +15,7 @@ function doPost(e) {
       if (!uma('p:' + u.email, 21600) || !cota()) return saida({ ok: true, repetido: true });
       var nome = u.displayName || u.email;
       MailApp.sendEmail({ to: DONO, subject: 'Lumen: ' + nome + ' pediu acesso à biblioteca', htmlBody:
-        '<p><b>' + h(nome) + '</b> (' + h(u.email) + ') pediu acesso à biblioteca do Lumen.</p>' +
+        '<p><b>' + h(nome) + '</b> (' + h(u.email) + ')' + (q.pais ? ', de ' + h(q.pais) + ',' : '') + ' pediu acesso à biblioteca do Lumen.</p>' +
         botao(APP + '#aprovar=' + encodeURIComponent(u.email), 'Aprovar') +
         '<p style="color:#777">Ou abra o Lumen: Você, Painel do moderador.</p>' });
       MailApp.sendEmail({ to: u.email, subject: es ? 'Lumen: recibimos tu solicitud' : 'Lumen: recebemos seu pedido', htmlBody: es

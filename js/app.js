@@ -666,6 +666,7 @@ V.voce=()=>{needFonts('manuscrito');needFonts('minimal');const st=stats(),ms=myS
  <div class="sec"><h3>Conquistas <span class="small">${have.size} de ${MEDALS.length}</span></h3><div class="medals">${MEDALS.map(([id,n,dsc,gl])=>`<div class="medal ${have.has(id)?'on':'off'}">${medalSvg(gl,have.has(id))}<b>${esc(n)}</b><br><span class="small">${esc(dsc)}</span></div>`).join('')}</div></div>
  ${langHtml()}${lookHtml()}
  <div class="sec"><h3>Ajustes</h3><label class="small" for="pn">Seu nome</label><input id="pn" value="${esc(S.perfil.nome)}" data-i="pnome" placeholder="Como quer ser chamado">
+ <label class="small" for="pp" style="display:block;margin-top:12px">Seu país</label><select id="pp" data-c="ppais" aria-label="Seu país"><option value="">Escolha…</option>${PAISES.map(([c,n])=>`<option value="${c}" ${S.perfil.pais===c?'selected':''}>${esc(n)}</option>`).join('')}</select>
  <div class="row" style="margin-top:12px"><button data-a="rotedit">Editar rotina</button><button data-a="export">Copiar meus dados</button><button data-a="onbnovo">Começar como novo usuário</button></div>
  <label class="chk ns" style="margin-top:8px"><input type="checkbox" data-c="onbsempre" ${lsGet('onbsempre')?'checked':''}><span class="box">${IC.check}</span><span class="t">Abrir sempre pelas boas-vindas<br><span class="small">Para ver o app como quem entra pela primeira vez. Seus dados continuam guardados.</span></span></label>
  <p class="small" style="margin-top:12px">Seus dados ficam numa área privada da sua conta. Se você compartilhar o app, cada pessoa terá a própria área.</p></div>${window.LUMEN?window.LUMEN.voceHtml():''}`};
@@ -700,6 +701,7 @@ V.biblioteca=()=>{const q=norm(LQ.trim());let bs=S.liv.books.filter(b=>(livFil==
  <select data-c="lsort" style="width:auto" aria-label="Ordenar"><option value="rec" ${LS==='rec'?'selected':''}>Recentes</option><option value="tit" ${LS==='tit'?'selected':''}>Título</option></select></div>`:''}
  <div id="shelf">${shelfHtml(bs)}</div>
  ${S.liv.books.length?preHtml():''}
+ ${D.LANG==='es'&&S.liv.books.some(b=>b.pre)?'<div class="card" style="margin-top:14px"><b>Libros en español: en revisión</b><p class="small" style="margin:4px 0 0">La versión en español de cada libro se abre cuando esté revisada. Por ahora, los libros se leen en portugués.</p></div>':''}
  <p class="small" style="margin-top:14px">A biblioteca do Lumen é a mesma para todos e cresce aos poucos. O seu progresso, os marcadores e as citações são só seus.</p>`};
 const preHtml=()=>{if(!PRE)return '';const novos=PRE.filter(p=>!S.liv.books.some(b=>b.pre===p.id));if(!novos.length)return '';
  return `<div class="card pre" style="margin-top:18px"><h3 style="margin:0 0 4px">Novos na biblioteca</h3><p class="small" style="margin:0 0 10px">${novos.length?'Revisados e com as páginas do livro original.':''}</p>
@@ -835,7 +837,7 @@ const aaSheet=()=>{const b=S.liv.books.find(x=>x.id===R.id),p0=b.pre&&(PRE||[]).
  <div class="aa-row"><span class="aa-l">Letra</span><div class="aa-two" role="radiogroup" aria-label="Letra">${[['serif','Clássica','EB Garamond,Georgia,serif'],['sans','Moderna','Source Sans 3,sans-serif']].map(([k,n,f])=>`<button role="radio" aria-checked="${RP.font===k}" data-a="rfont" data-id="${k}" class="${RP.font===k?'on':''}" style="font-family:${f}">${n}</button>`).join('')}</div></div>
  <div class="aa-row"><span class="aa-l">Linhas</span><div class="aa-two" role="radiogroup" aria-label="Espaço entre linhas">${[['n','Normal'],['a','Mais espaço']].map(([k,n])=>`<button role="radio" aria-checked="${(RP.lh||'n')===k}" data-a="rlh" data-id="${k}" class="${(RP.lh||'n')===k?'on':''}">${n}</button>`).join('')}</div></div>
  <div class="aa-row col"><span class="aa-l">Fundo</span><div class="aa-th" role="radiogroup" aria-label="Fundo da página">${TH.map(([k,n,c1,c2])=>`<button role="radio" aria-checked="${RP.theme===k}" data-a="rth" data-id="${k}" class="${RP.theme===k?'on':''}"><i style="background:${c2?`linear-gradient(135deg,${c1} 50%,${c2} 50%)`:c1}"></i>${n}</button>`).join('')}</div></div>
- ${ls.length>1?`<div class="aa-row"><span class="aa-l">Idioma</span><div class="aa-two" data-noi18n>${ls.map(l=>`<button data-a="rlang" data-id="${l}" class="${l===cl?'on':''}" aria-pressed="${l===cl}" lang="${l}">${LN[l]||l}</button>`).join('')}</div></div>`:''}
+ ${p0?`<div class="aa-row"><span class="aa-l">Idioma</span><div class="aa-two" data-noi18n>${ls.map(l=>`<button data-a="rlang" data-id="${l}" class="${l===cl?'on':''}" aria-pressed="${l===cl}" lang="${l}">${LN[l]||l}</button>`).join('')}${ls.includes('es')?'':`<button disabled aria-disabled="true" lang="es" title="${D.LANG==='es'?'En revisión':'Em revisão'}" style="opacity:.55">Español · ${D.LANG==='es'?'en revisión':'em revisão'}</button>`}</div></div>`:''}
  <h2 style="margin-top:18px">Estudo</h2>
  <div class="aa-list"><button data-a="rmark">${mkd?'Atualizar o marcador':'Marcar esta página'}</button>
  <button data-a="rinfo">Ficha do livro, anotações e citações</button>
@@ -902,13 +904,20 @@ const rotSheet=()=>`<h2>Sua rotina</h2>${S.rot.habits.map(x=>`<div class="row" s
 
 /* ----- boas-vindas ----- */
 let OB=null;
-function openOnb(novo){OB=novo?{step:0,nome:'',santo:null,novo:true}:{step:0,nome:S.perfil.nome||'',santo:S.perfil.santo};SQ='';SF='todos';renderOnb()}
+const PAISES=[['BR','Brasil'],['ES','Espanha'],['PT','Portugal'],['AO','Angola'],['MZ','Moçambique'],['CV','Cabo Verde'],['AR','Argentina'],['BO','Bolívia'],['CL','Chile'],['CO','Colômbia'],['EC','Equador'],['MX','México'],['PY','Paraguai'],['PE','Peru'],['UY','Uruguai'],['VE','Venezuela'],['US','Estados Unidos'],['IT','Itália'],['FR','França'],['DE','Alemanha'],['GB','Reino Unido'],['CH','Suíça'],['OUTRO','Outro país']];
+const paisNome=c=>(PAISES.find(x=>x[0]===c)||[,''])[1];
+const paisPick=(cur,act)=>`<div class="row" style="gap:10px;margin:14px 0">${['BR','ES'].map(c=>`<button class="${cur===c?'pri':''}" style="flex:1;min-height:52px" data-a="${act}" data-id="${c}" aria-pressed="${cur===c}">${esc(paisNome(c))}</button>`).join('')}</div>
+ <label class="small" for="pais-o">Outro país</label><select id="pais-o" data-c="${act}" aria-label="Outro país"><option value="">Escolha…</option>${PAISES.filter(x=>x[0]!=='BR'&&x[0]!=='ES').map(([c,n])=>`<option value="${c}" ${cur===c?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+function sendPais(){if(S.perfil.pais&&window.LUMEN&&window.LUMEN.perfil)window.LUMEN.perfil({pais:S.perfil.pais})}
+const paisSheet=()=>`<h2>De que país você é?</h2><p class="small">Ajuda a equipe do Lumen a preparar os livros e avisos certos para você. Dá para trocar depois em Você.</p>${paisPick(S.perfil.pais,'setpais')}`;
+function openOnb(novo){OB=novo?{step:0,nome:'',santo:null,pais:S.perfil.pais||(D.LANG==='es'?'ES':''),novo:true}:{step:0,nome:S.perfil.nome||'',santo:S.perfil.santo,pais:S.perfil.pais||''};SQ='';SF='todos';renderOnb()}
 function renderOnb(){const el=$('#onb');if(!OB){el.innerHTML='';return}const st=OB.step,sel=saint(OB.santo);
- const dots=`<div class="dots" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div>`;let h='';
+ const dots=`<div class="dots" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div>`;let h='';
  if(st===0)h=`<p class="logo"><span>Lumen</span></p><div class="parade">${['fatima','jose','antonio','aparecida','miguel'].map((k,i)=>SP(saint(k),`animation-delay:${i*.12}s,${1+i*.2}s`)).join('')}</div><h2 style="text-align:center">Luz para rezar, confessar e estudar.</h2><p style="text-align:center" class="small">Terço, Via-Sacra, novenas, exame de consciência, meditação, Escrituras e sua biblioteca. Tudo numa área só sua.</p><div class="foot"><button class="pri" style="width:100%" data-a="obn">Começar</button></div>`;
  if(st===1)h=`<h1>Como podemos te chamar?</h1><p class="small">Aparece na saudação de cada dia.</p><input id="obname" value="${esc(OB.nome)}" placeholder="Seu nome" autocomplete="given-name" aria-label="Seu nome"><div class="foot"><button class="pri" style="width:100%" data-a="obn">Continuar</button><button style="width:100%;margin-top:8px;border:0;background:none" data-a="obb">Voltar</button></div>`;
- if(st===2)h=`<h1>Seu santo de devoção</h1><p class="small">Ele te acompanha no topo do app. Você pode trocar quando quiser.</p>${saintFilters()}<div class="sgrid" id="sg">${saintGrid(OB.santo,'obpick')}</div><div class="foot"><button class="pri" style="width:100%" data-a="obn">${sel?'Continuar com '+esc(sel.n):'Escolher depois'}</button><button style="width:100%;margin-top:8px;border:0;background:none" data-a="obb">Voltar</button></div>`;
- if(st===3)h=`<div style="text-align:center">${sel?`<div class="santinho" style="margin:26px auto 10px;width:160px">${SP(sel,'width:100px;margin:auto;animation:descend .9s both,bob 1.6s steps(2) 1s infinite')}</div>`:''}<h1>Tudo pronto${OB.nome?', '+esc(OB.nome):''}.</h1>${sel?`<p class="pr"><i>${esc(sel.n)}, rogai por nós.</i></p>`:''}<p class="small">Comece pelo dia de hoje: versículo, rotina e o terço com os mistérios do dia.</p></div><div class="foot"><button class="pri" style="width:100%" data-a="obdone">Entrar</button></div>`;
+ if(st===2)h=`<h1>De que país você é?</h1><p class="small">Ajuda a equipe do Lumen a preparar os livros e avisos certos para você.</p>${paisPick(OB.pais,'obpais')}<div class="foot"><button class="pri" style="width:100%" data-a="obn" ${OB.pais?'':'disabled'}>Continuar</button><button style="width:100%;margin-top:8px;border:0;background:none" data-a="obb">Voltar</button></div>`;
+ if(st===3)h=`<h1>Seu santo de devoção</h1><p class="small">Ele te acompanha no topo do app. Você pode trocar quando quiser.</p>${saintFilters()}<div class="sgrid" id="sg">${saintGrid(OB.santo,'obpick')}</div><div class="foot"><button class="pri" style="width:100%" data-a="obn">${sel?'Continuar com '+esc(sel.n):'Escolher depois'}</button><button style="width:100%;margin-top:8px;border:0;background:none" data-a="obb">Voltar</button></div>`;
+ if(st===4)h=`<div style="text-align:center">${sel?`<div class="santinho" style="margin:26px auto 10px;width:160px">${SP(sel,'width:100px;margin:auto;animation:descend .9s both,bob 1.6s steps(2) 1s infinite')}</div>`:''}<h1>Tudo pronto${OB.nome?', '+esc(OB.nome):''}.</h1>${sel?`<p class="pr"><i>${esc(sel.n)}, rogai por nós.</i></p>`:''}<p class="small">Comece pelo dia de hoje: versículo, rotina e o terço com os mistérios do dia.</p></div><div class="foot"><button class="pri" style="width:100%" data-a="obdone">Entrar</button></div>`;
  el.innerHTML=`<div class="ob">${S.perfil.ok?'<button class="obx" data-a="obx" aria-label="Fechar as boas-vindas">Fechar</button>':''}${dots}<div style="animation:fade .35s">${h}</div></div>`;
  const f=st===1?$('#obname'):null;if(f)setTimeout(()=>f.focus(),60);
 }
@@ -934,7 +943,9 @@ A.sf=b=>{SF=b.dataset.id;if(OB)renderOnb();else render()};
 A.obpick=b=>{OB.santo=b.dataset.id;$$('#sg .sc').forEach(e=>{e.classList.toggle('sel',e.dataset.id===OB.santo);e.setAttribute('aria-pressed',e.dataset.id===OB.santo)});const f=$('.ob .foot .pri');if(f)f.textContent='Continuar com '+saint(OB.santo).n};
 A.obn=()=>{if(OB.step===1)OB.nome=($('#obname').value||'').trim().slice(0,40);OB.step++;renderOnb();$('#onb').scrollTop=0};
 A.obb=()=>{OB.step--;renderOnb()};
-A.obdone=()=>{Object.assign(S.perfil,{nome:OB.nome,santo:OB.santo||S.perfil.santo,ok:true,desde:S.perfil.desde||today()});save('perfil');OB=null;renderOnb();FIRST=true;render(true);checkMedals()};
+A.obpais=b=>{OB.pais=b.dataset.id;renderOnb()};
+A.setpais=b=>{S.perfil.pais=b.dataset.id;save('perfil');sendPais();closeSheet();render();toast('País: '+paisNome(S.perfil.pais))};
+A.obdone=()=>{Object.assign(S.perfil,{nome:OB.nome,santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil');sendPais();OB=null;renderOnb();FIRST=true;render(true);checkMedals()};
 A.onb=()=>openOnb();A.onbnovo=()=>openOnb(true);A.obx=()=>{OB=null;renderOnb();render()};
 A.oratab=b=>{oraTab=b.dataset.id;render()};
 A.intadd=()=>{const t=$('#ni').value.trim();if(!t){$('#ni').focus();return}S.ora.int.unshift({id:uidg(),t:t.slice(0,300),d:today(),ok:null});save('ora');render();toast('Intenção guardada')};
@@ -1129,6 +1140,7 @@ document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.datase
  if(c==='cpenok'){S.con.penOk=el.checked;save('con');if(el.checked){burst();toast('Penitência cumprida')}}
  if(c==='bst'){const bk=S.liv.books.find(x=>x.id===el.dataset.id);if(bk){bk.st=el.value;if(el.value==='lido')bk.fim=today();save('liv');render()}}
  if(c==='lsort'){LS=el.value;lsSet('libsort',LS);render()}
+ if((c==='obpais'||c==='setpais'||c==='ppais')&&el.value){if(c==='obpais'){OB.pais=el.value;renderOnb()}else{S.perfil.pais=el.value;save('perfil');sendPais();if(c==='setpais')closeSheet();render();toast('País: '+paisNome(S.perfil.pais))}}
  if(c==='onbsempre'){lsSet('onbsempre',el.checked);toast(el.checked?'O Lumen vai abrir pelas boas-vindas':'O Lumen vai abrir direto no Hoje')}
  if(c==='revk'&&REV&&REV.list[+el.dataset.id])REV.list[+el.dataset.id].ok=el.checked;
 });
@@ -1157,7 +1169,7 @@ window.addEventListener('pagehide',()=>{if(R)rProg(true)});
 /* ---------- início ---------- */
 render(true);
 loadPre().then(()=>{if(PRE.length&&!R)render()});
-const finishBoot=()=>{if(booted)return;booted=true;if((!S.perfil.ok||lsGet('onbsempre'))&&!OB)openOnb(!S.perfil.ok||true);checkMedals()};
+const finishBoot=()=>{if(booted)return;booted=true;if((!S.perfil.ok||lsGet('onbsempre'))&&!OB)openOnb(!S.perfil.ok||true);else if(S.perfil.ok&&!S.perfil.pais)setTimeout(()=>{if(!OB&&!SH)openSheet(paisSheet)},900);sendPais();checkMedals()};
 (async()=>{
  if(!(window.claude&&typeof window.claude.use==='function')){status('Modo local: os dados ficam só neste aparelho');libReady=true;syncLib();finishBoot();return}
  status('Conectando à sua conta…');
