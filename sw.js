@@ -1,5 +1,5 @@
 /* Lumen: funciona sem internet. Guarda o app no aparelho e serve os arquivos enviados só neste aparelho. */
-const V='lumen-v7';
+const V='lumen-v8';
 const CORE=['./','index.html','manifest.webmanifest','js/config.js','js/cloud.js','js/app.js','js/data.js','js/exame.js','js/selo.js','js/es.js','js/sprites.js','livros/index.json','livros/confissoes.jpg','livros/spe-salvi.jpg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const CDN=['www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
