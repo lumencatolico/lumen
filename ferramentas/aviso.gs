@@ -1,4 +1,5 @@
 // Lumen: avisos por e-mail. Usa o Gmail de quem publica este script (o moderador).
+// Só o moderador recebe e-mails, e eles mostram apenas o @nome de usuário de quem pediu acesso.
 var DONO = 'SEU_EMAIL';
 var APP = 'ENDERECO_DO_APP';
 var CHAVE = 'CHAVE_FIREBASE';
@@ -13,27 +14,16 @@ function doPost(e) {
     var es = q.lang === 'es';
     if (q.acao === 'pedido') {
       if (!uma('p:' + u.email, 21600) || !cota()) return saida({ ok: true, repetido: true });
-      var nome = u.displayName || u.email;
-      MailApp.sendEmail({ to: DONO, subject: 'Lumen: ' + nome + ' pediu acesso', htmlBody:
-        '<p><b>' + h(nome) + '</b> (' + h(u.email) + ')' + (q.pais ? ', de ' + h(q.pais) + ',' : '') + ' pediu acesso à Biblioteca e à Confissão do Lumen.</p>' +
-        botao(APP + '#aprovar=' + encodeURIComponent(u.email), 'Aprovar') +
+      var nome = u.displayName || '';
+      var arroba = q.user ? '@' + String(q.user).replace(/[^a-z0-9._]/g, '') : 'Uma pessoa sem nome de usuário';
+      MailApp.sendEmail({ to: DONO, subject: 'Lumen: ' + arroba + ' pediu acesso', htmlBody:
+        '<p><b>' + h(arroba) + '</b> pediu acesso à Biblioteca e à Confissão do Lumen.</p>' +
+        botao(APP + '#aprovar=u:' + encodeURIComponent(u.localId), 'Aprovar') +
         '<p style="color:#777">Ou abra o Lumen: Você, Painel do moderador.</p>' });
-      MailApp.sendEmail({ to: u.email, subject: es ? 'Lumen: recibimos tu solicitud' : 'Lumen: recebemos seu pedido', htmlBody: es
-        ? '<p>Hola, ' + h(primeiro(nome)) + '.</p><p>Recibimos tu solicitud de acceso a la Biblioteca y la Confesión del Lumen. La respuesta llega en menos de 24 horas.</p>'
-        : '<p>Olá, ' + h(primeiro(nome)) + '.</p><p>Recebemos seu pedido de acesso à Biblioteca e à Confissão do Lumen. A resposta chega em até 24 horas.</p>' });
       return saida({ ok: true });
     }
     if (u.email !== DONO) return saida({ ok: false, erro: 'dono' });
-    if (q.acao === 'liberado') {
-      var para = String(q.email || '').toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(para)) return saida({ ok: false, erro: 'email' });
-      var n = primeiro(q.nome || '');
-      MailApp.sendEmail({ to: para, subject: es ? 'Lumen: tu acceso está liberado' : 'Lumen: seu acesso foi liberado', htmlBody: (es
-        ? '<p>Hola' + (n ? ', ' + h(n) : '') + '.</p><p>Tu acceso a la Biblioteca y la Confesión del Lumen fue aprobado.</p>'
-        : '<p>Olá' + (n ? ', ' + h(n) : '') + '.</p><p>Seu acesso à Biblioteca e à Confissão do Lumen foi aprovado. Já está tudo aberto para você.</p>') +
-        botao(APP, es ? 'Abrir el Lumen' : 'Abrir o Lumen') });
-      return saida({ ok: true });
-    }
+    // A pessoa aprovada é avisada dentro do app. Nenhum e-mail é enviado a ela: o endereço dela não passa pelo seu Gmail.
     if (q.acao === 'teste') {
       MailApp.sendEmail({ to: DONO, subject: 'Lumen: teste dos avisos', htmlBody: '<p>Os avisos por e-mail do Lumen estão funcionando.</p>' });
       return saida({ ok: true });

@@ -212,7 +212,7 @@ function sameDevice(u){const last=localStorage.getItem('lumen-uid');if(last&&las
 function bootApp(){if(booted)return;booted=true;INTRO.then(()=>{const sl=document.getElementById('lslot');if(!appOk&&sl)sl.innerHTML=`<p>${esc(T('Abrindo…'))}</p>`});const c=caps();window.claude={use:async k=>c[k]||null};hookFetch();
  const s=document.createElement('script');s.src='js/app.js';s.onload=()=>{appOk=true;hideGate();afterBoot()};s.onerror=()=>show(`<p class="err">${esc(T('Não foi possível abrir o app. Verifique a conexão e tente de novo.'))}</p>`);document.body.appendChild(s)}
 function afterBoot(){startUso();
- if(APROV||MODH){setTimeout(()=>{if(isMod)modPanel('',APROV?decodeURIComponent(APROV).toLowerCase():'');else window.LUMEN_APP&&window.LUMEN_APP.toast(T('Este link é só para o moderador.'))},700);return}
+ if(APROV||MODH){setTimeout(()=>{if(isMod)modPanel('',APROV?decodeURIComponent(APROV):'');else window.LUMEN_APP&&window.LUMEN_APP.toast(T('Este link é só para o moderador.'))},700);return}
  if(isMod)setTimeout(async()=>{const l=await pendentes();if(l.length&&window.LUMEN_APP){window.LUMEN_APP.toast(l.length===1?T('1 pedido de acesso esperando você. Veja em Você.'):T('Pedidos de acesso esperando você:')+' '+l.length);window.LUMEN_APP.render()}},1500)}
 
 async function start(){
@@ -236,6 +236,7 @@ async function start(){
 const aparelho=()=>{const ua=navigator.userAgent;return /iphone|ipad|ipod/i.test(ua)?'iPhone':/android/i.test(ua)?'Android':'Computador'};
 const instalado=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
 let usoRef=null,usoAcc=0,usoSince=0,PERF={};
+async function hashMail(e){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lumen:'+String(e||'').toLowerCase()));return [...new Uint8Array(b)].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('')}
 const PAIS={"BR": "Brasil", "ES": "Espanha", "PT": "Portugal", "AO": "Angola", "MZ": "Moçambique", "CV": "Cabo Verde", "GW": "Guiné-Bissau", "ST": "São Tomé e Príncipe", "TL": "Timor-Leste", "AR": "Argentina", "BO": "Bolívia", "CL": "Chile", "CO": "Colômbia", "CR": "Costa Rica", "CU": "Cuba", "DO": "República Dominicana", "EC": "Equador", "SV": "El Salvador", "GT": "Guatemala", "HN": "Honduras", "MX": "México", "NI": "Nicarágua", "PA": "Panamá", "PY": "Paraguai", "PE": "Peru", "PR": "Porto Rico", "UY": "Uruguai", "VE": "Venezuela", "US": "Estados Unidos", "CA": "Canadá", "IT": "Itália", "FR": "França", "DE": "Alemanha", "GB": "Reino Unido", "IE": "Irlanda", "BE": "Bélgica", "CH": "Suíça", "LU": "Luxemburgo", "PL": "Polônia", "PH": "Filipinas", "JP": "Japão", "AU": "Austrália", "VA": "Vaticano", "OUTRO": "Outro país"};
 const bandeira=c=>c&&c.length===2?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'🌍';
 const paisRot=c=>c?bandeira(c)+' '+(PAIS[c]||c):'';
@@ -244,7 +245,7 @@ function usoFlush(saindo){if(!usoRef)return;usoTake();const sec=Math.floor(usoAc
  if(sec>0){d.seg=F.increment(sec);d.dias={[dia()]:F.increment(sec)}}
  F.setDoc(usoRef,d,{merge:true}).catch(()=>{})}
 async function startUso(){if(usoRef||!me)return;usoRef=F.doc(fs,'uso/'+me.uid);
- const base={...PERF,email:myMail(),nome:me.displayName||'',aparelho:aparelho(),instalado:instalado(),ultimo:F.serverTimestamp(),ativo:true};
+ const base={h:await hashMail(myMail()),ultimo:F.serverTimestamp(),ativo:true,email:F.deleteField(),nome:F.deleteField(),aparelho:F.deleteField(),instalado:F.deleteField(),pais:F.deleteField(),faixa:F.deleteField()};if(PERF.user)base.user=PERF.user;
  try{const s=await timeout(F.getDoc(usoRef),4000);const v=s.exists()?s.data():null;
   if(!v||!v.desde)base.desde=F.serverTimestamp();
   if(v&&v.dias){const lim=dia(new Date(Date.now()-60*864e5));const old=Object.keys(v.dias).filter(k=>k<lim);if(old.length){base.dias={};old.forEach(k=>base.dias[k]=F.deleteField())}}}catch(e){}
@@ -281,8 +282,8 @@ function esperaLiga(){clearInterval(espT);const el=document.getElementById('espf
  espT=setInterval(()=>{const e=document.getElementById('espfala');if(!e){clearInterval(espT);return}e.classList.add('sai');setTimeout(()=>{e.textContent=T(falaEspera());e.classList.remove('sai')},450)},6500)}
 async function pedir(b){if(pedido||libAccess)return;if(b){b.disabled=true;b.textContent=T('Enviando…')}
  const em=myMail();
- try{await timeout(F.setDoc(F.doc(fs,'pedidos/'+em),{email:em,nome:me.displayName||'',uid:me.uid,pais:PERF.pais||'',status:'pendente',quando:F.serverTimestamp()}),8000);
-  pedido={status:'pendente',t:Date.now()};window.LUMEN_APP&&window.LUMEN_APP.render();aviso('pedido',{pais:PAIS[PERF.pais]||''})}
+ try{await timeout(F.setDoc(F.doc(fs,'pedidos/'+em),{email:em,uid:me.uid,user:PERF.user||'',status:'pendente',quando:F.serverTimestamp()}),8000);
+  pedido={status:'pendente',t:Date.now()};window.LUMEN_APP&&window.LUMEN_APP.render();aviso('pedido',{user:PERF.user||''})}
  catch(e){if(b){b.disabled=false;b.textContent=T('Pedir acesso')}window.LUMEN_APP&&window.LUMEN_APP.toast(T('Não foi possível enviar o pedido agora. Verifique a conexão e tente de novo.'))}}
 
 /* ---------- painel do moderador ---------- */
@@ -303,39 +304,40 @@ async function modPanel(msg,foco){panel(`<h2>${esc(T('Painel do moderador'))}</h
  const regrasVelhas=[u,p,c,nm].some(x=>x.status==='rejected'&&/permission/.test((x.reason&&x.reason.code)||''));
  if(c.status==='fulfilled')AVISO=c.value.exists()&&c.value.data().aviso||'';
  MOD={uso:u.status==='fulfilled'?u.value:[],acesso:a.status==='fulfilled'?a.value:[],pedidos:p.status==='fulfilled'?p.value:[],regrasVelhas,foco,msg};
+ for(const x of [...MOD.acesso,...MOD.pedidos])x.h=await hashMail(x.email);for(const x of MOD.uso)if(!x.h&&x.email)x.h=await hashMail(x.email);
  if(a.status==='rejected'){document.getElementById('lmod').innerHTML=`<p class="err">${esc(T('Não foi possível carregar o painel. Verifique a conexão.'))}</p>`;return}
  drawMod();fetchTextos()}
 function drawMod(){const el=document.getElementById('lmod');if(!el)return;const {uso,acesso,pedidos,regrasVelhas,foco,msg}=MOD,now=Date.now();
+ /* o painel mostra só: @usuário, se tem acesso e o tempo de uso na semana. Nada de e-mail, nome, país ou idade. */
  const pend=pedidos.filter(x=>x.status==='pendente').sort((x,y)=>ms(y.quando)-ms(x.quando));PEND=pend.length;
- const lib=new Map(acesso.map(x=>[String(x.email).toLowerCase(),x])),ped=new Map(pedidos.map(x=>[String(x.email).toLowerCase(),x]));
- const pess=new Map();uso.forEach(x=>pess.set(String(x.email||x.id).toLowerCase(),x));acesso.forEach(x=>{const e=String(x.email).toLowerCase();if(!pess.has(e))pess.set(e,{email:e,nome:x.nome||''})});
- const L=[...pess.values()].sort((x,y)=>ms(y.ultimo)-ms(x.ultimo));
+ const lib=new Map(acesso.map(x=>[x.h,x])),ped=new Map(pedidos.map(x=>[x.h,x]));
+ const arroba=x=>x&&x.user?'@'+x.user:null;
+ const pess=new Map();uso.forEach(x=>pess.set(x.h||x.id,x));acesso.forEach(x=>{if(!pess.has(x.h))pess.set(x.h,{h:x.h,user:x.user||'',convite:true})});
  const d7=[...Array(7)].map((_,i)=>dia(new Date(now-i*864e5))),d14=[...Array(14)].map((_,i)=>dia(new Date(now-(13-i)*864e5)));
  const s7=x=>d7.reduce((t,k)=>t+((x.dias||{})[k]||0),0);
- const on=x=>x.ativo!==false&&now-ms(x.ultimo)<180e3,online=uso.filter(on).length,hoje=uso.filter(x=>(x.dias||{})[dia()]>0).length,sem=uso.filter(x=>s7(x)>0).length,t7=uso.reduce((t,x)=>t+s7(x),0);
+ const L=[...pess.values()].sort((x,y)=>s7(y)-s7(x));
+ const t7=uso.reduce((t,x)=>t+s7(x),0);
  const tot=d14.map(k=>uso.reduce((t,x)=>t+((x.dias||{})[k]||0),0)),mx=Math.max(1,...tot);
- const fc=foco&&(ped.get(foco)||{email:foco});
+ const fc=foco?(foco.startsWith('u:')?pedidos.find(x=>x.uid===foco.slice(2)):pedidos.find(x=>String(x.email).toLowerCase()===foco.toLowerCase()))||null:null;
+ const quem=x=>esc(arroba(x)||T('sem nome de usuário ainda'));
  let h='';
  if(msg)h+=`<p class="small"><b>${esc(T(msg))}</b></p>`;
- if(fc){const ja=lib.has(foco);h+=`<div class="foco"><b>${esc(fc.nome||foco)}</b><div class="small">${esc(foco)}</div>${ja?`<p>${esc(T('Já tem a Biblioteca e a Confissão liberadas.'))}</p>`:`<p>${esc(T('Pediu acesso à Biblioteca e à Confissão.'))}</p><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(foco)}" data-n="${esc(fc.nome||'')}">${esc(T('Aprovar'))}</button>${fc.status==='pendente'?`<button data-lp="recusar" data-e="${esc(foco)}">${esc(T('Recusar'))}</button>`:''}</div>`}</div>`}
+ if(foco){h+=fc?`<div class="foco"><b data-noi18n>${quem(fc)}</b>${lib.has(fc.h)?`<p>${esc(T('Já tem a Biblioteca e a Confissão liberadas.'))}</p>`:`<p>${esc(T('Pediu acesso à Biblioteca e à Confissão.'))}</p><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(fc.email)}" data-u="${esc(fc.user||'')}">${esc(T('Aprovar'))}</button>${fc.status==='pendente'?`<button data-lp="recusar" data-e="${esc(fc.email)}">${esc(T('Recusar'))}</button>`:''}</div>`}</div>`:`<div class="foco"><p>${esc(T('Esse pedido já foi resolvido.'))}</p></div>`}
  if(regrasVelhas)h+=`<div class="alerta"><b>${esc(T('Falta um passo: atualizar as regras do Firebase.'))}</b><p class="small">${esc(T('As regras mudaram com as novidades do app. Sem atualizar, o nome de usuário pode se repetir e alguns recursos novos não funcionam.'))}</p><div class="row"><button class="pri" data-lp="cpregras">${esc(T('Copiar regras'))}</button><a class="btn" href="https://console.firebase.google.com/project/${esc(CFG.projectId)}/firestore/databases/-default-/rules" target="_blank" rel="noopener">${esc(T('Abrir o Firebase'))}</a></div></div>`;
- h+=`<h3>${esc(T('Pedidos de acesso'))} (${pend.length})</h3>`+(pend.length?pend.map(x=>`<div class="ps"><div class="nm">${esc(x.nome||x.email)}</div><div class="ml">${esc(x.email)}</div><div class="ds">${esc(T('Pediu'))} ${esc(quando(ms(x.quando)).replace('online agora','agora'))}${x.pais?' · '+esc(paisRot(x.pais)):''}</div><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-n="${esc(x.nome||'')}">${esc(T('Aprovar'))}</button><button data-lp="recusar" data-e="${esc(x.email)}">${esc(T('Recusar'))}</button></div></div>`).join(''):`<p class="small">${esc(T('Nenhum pedido esperando.'))}</p>`);
- h+=`<h3>${esc(T('Resumo'))}</h3><div class="tiles">${[[pess.size,'contas'],[uso.filter(x=>x.faixa==='menor').length,'menores de 18'],[acesso.length,'liberados'],[online,'online agora'],[hoje,'usaram hoje'],[dur(t7).replace('menos de 1 min','<1 min'),'de uso em 7 dias']].map(([n,l])=>`<div class="tile"><b>${esc(String(n))}</b><span>${esc(T(l))}</span></div>`).join('')}</div>`;
-{const pc={};uso.forEach(x=>{const k=x.pais?paisRot(x.pais):'sem país';pc[k]=(pc[k]||0)+1});const ord=Object.entries(pc).sort((a,b)=>b[1]-a[1]);if(ord.length)h+=`<p class="small" style="margin-top:10px">${esc(T('Países'))}: ${ord.map(([k,n])=>esc(k)+' '+n).join(' · ')}</p>`}
+ h+=`<h3>${esc(T('Pedidos de acesso'))} (${pend.length})</h3>`+(pend.length?pend.map(x=>`<div class="ps"><div class="nm" data-noi18n>${quem(x)}</div><div class="ds">${esc(T('Pediu'))} ${esc(quando(ms(x.quando)).replace('online agora','agora'))}</div><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-u="${esc(x.user||'')}">${esc(T('Aprovar'))}</button><button data-lp="recusar" data-e="${esc(x.email)}">${esc(T('Recusar'))}</button></div></div>`).join(''):`<p class="small">${esc(T('Nenhum pedido esperando.'))}</p>`);
+ h+=`<h3>${esc(T('Resumo'))}</h3><div class="tiles">${[[pess.size,'contas'],[acesso.length,'com acesso'],[dur(t7).replace('menos de 1 min','<1 min'),'de uso na semana']].map(([n,l])=>`<div class="tile"><b>${esc(String(n))}</b><span>${esc(T(l))}</span></div>`).join('')}</div>`;
  h+=`<h3>${esc(T('Minutos de uso por dia'))}</h3><div class="bars" role="img" aria-label="${esc(T('Minutos de uso por dia, últimos 14 dias'))}">${tot.map((v,i)=>`<i class="${v?'':'z'}" style="height:${v?Math.max(4,Math.round(v/mx*100)):2}%" title="${esc(d14[i].slice(8)+'/'+d14[i].slice(5,7)+': '+dur(v))}"></i>`).join('')}</div><div class="bx"><span>${esc(d14[0].slice(8)+'/'+d14[0].slice(5,7))}</span><span>${esc(T('hoje'))}: ${esc(dur(tot[13]))}</span></div>`;
- h+=`<h3>${esc(T('Pessoas'))} (${L.length})</h3>`+L.map(x=>{const e=String(x.email||'').toLowerCase(),ac=lib.get(e),pd=ped.get(e),ul=ms(x.ultimo);
-  const tags=[ac&&ac.mod?['on','moderador']:ac?['on','liberado']:pd&&pd.status==='pendente'?['wait','pediu acesso']:pd&&pd.status==='recusado'?['','pedido recusado']:['','sem acesso']];
-  if(x.faixa==='menor')tags.push(['wait','menor de 18']);
-  if(on(x))tags.push(['on','online agora']);
-  const det=x.seg!=null?`${esc(on(x)?T('Usando agora'):T('Último uso')+': '+quando(ul).replace('online agora','agora'))}<br>${esc(T('7 dias'))}: ${esc(dur(s7(x)))} · ${esc(T('total'))}: ${esc(dur(x.seg))}${x.desde?'<br>'+esc(T('Desde'))+' '+esc(data(ms(x.desde))):''}${x.pais?' · '+esc(paisRot(x.pais)):''}${x.aparelho?' · '+esc(x.aparelho)+(x.instalado?' ('+esc(T('instalado'))+')':''):''}`:esc(T('Ainda não abriu o app.'));
-  const bt=ac&&ac.mod?'':ac?`<button data-lp="tirar" data-e="${esc(e)}">${esc(T('Tirar acesso'))}</button>`:`<button data-lp="aprovar" data-e="${esc(e)}" data-n="${esc(x.nome||'')}">${esc(T('Liberar acesso'))}</button>`;
-  return `<div class="ps"><div class="nm">${esc(x.nome||e)}${x.user?` <span class="small" style="font-weight:400" data-noi18n>@${esc(x.user)}</span>`:''}</div>${x.nome?`<div class="ml">${esc(e)}</div>`:''}<div>${tags.map(([c,t])=>`<span class="tag ${c}">${esc(T(t))}</span>`).join('')}</div><div class="ds">${det}</div>${bt?`<div class="row">${bt}</div>`:''}</div>`}).join('');
+ h+=`<h3>${esc(T('Pessoas'))} (${L.length})</h3>`+L.map(x=>{const ac=lib.get(x.h),pd=ped.get(x.h),em=(ac&&ac.email)||(pd&&pd.email)||'';
+  const tag=ac&&ac.mod?['on','moderador']:ac?['on','com acesso']:pd&&pd.status==='pendente'?['wait','pediu acesso']:['','sem acesso'];
+  const nome=x.convite&&!x.user?esc(T('convite por e-mail (ainda não entrou)')):quem(x);
+  const bt=ac&&ac.mod?'':ac?`<button data-lp="tirar" data-e="${esc(em)}">${esc(T('Tirar acesso'))}</button>`:em?`<button data-lp="aprovar" data-e="${esc(em)}" data-u="${esc(x.user||'')}">${esc(T('Liberar acesso'))}</button>`:'';
+  return `<div class="ps"><div class="nm" data-noi18n>${nome}</div><div><span class="tag ${tag[0]}">${esc(T(tag[1]))}</span></div><div class="ds">${esc(T('Esta semana'))}: ${esc(dur(s7(x)))}</div>${bt?`<div class="row">${bt}</div>`:''}</div>`}).join('');
  h+=`<details><summary>${esc(T('Liberar por e-mail'))}</summary><p class="small">${esc(T('Para quem ainda não pediu. Use o e-mail da conta Google da pessoa.'))}</p><div class="row"><input type="email" id="lpe" placeholder="email@gmail.com" aria-label="${esc(T('E-mail da pessoa'))}" autocomplete="off"><button class="pri" data-lp="add">${esc(T('Liberar'))}</button></div></details>`;
- h+=`<details ${AVISO?'':'open'}><summary>${esc(T('Avisos no seu Gmail'))}: ${esc(T(AVISO?'ligados':'desligados'))}</summary><p class="small">${esc(T('Quando alguém pede acesso, chega um e-mail para você com o botão Aprovar. A pessoa também recebe um e-mail quando você aprova.'))}</p>
+ h+=`<details ${AVISO?'':'open'}><summary>${esc(T('Avisos no seu Gmail'))}: ${esc(T(AVISO?'ligados':'desligados'))}</summary><p class="small">${esc(T('Quando alguém pede acesso, chega um e-mail para você com o @nome de usuário e o botão Aprovar. A pessoa é avisada dentro do app, sem e-mail.'))}</p>
   <div class="row"><input type="url" id="lpurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(AVISO||'')}" aria-label="${esc(T('Endereço do aviso'))}"><button class="pri" data-lp="seturl">${esc(T('Salvar'))}</button></div>
   <div class="row" style="margin-top:8px"><button data-lp="cpgs">${esc(T('Copiar código do aviso'))}</button><a class="btn" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">${esc(T('Abrir o Apps Script'))}</a>${AVISO?`<button data-lp="teste">${esc(T('Enviar e-mail de teste'))}</button>`:''}</div><p id="lpav" class="small"></p></details>`;
  h+=`<details><summary>${esc(T('Regras do Firebase'))}</summary><p class="small">${esc(T('Se o app pedir, copie as regras e cole no Firebase, em Firestore, Regras. Depois toque em Publicar.'))}</p><div class="row"><button data-lp="cpregras">${esc(T('Copiar regras'))}</button><a class="btn" href="https://console.firebase.google.com/project/${esc(CFG.projectId)}/firestore/databases/-default-/rules" target="_blank" rel="noopener">${esc(T('Abrir o Firebase'))}</a></div></details>`;
- h+=`<p class="small" style="margin-top:16px">${esc(T('O painel mostra só quando e por quanto tempo cada pessoa usa o app. O que ela reza, confessa ou anota continua só dela.'))}</p>`;
+ h+=`<p class="small" style="margin-top:16px">${esc(T('O painel mostra só o nome de usuário, se a pessoa tem acesso e o tempo de uso na semana. E-mail, nome, idade e tudo o que ela reza, estuda ou confessa continuam só dela.'))}</p>`;
  el.innerHTML=h;bindLp(el);if(fc){const f=el.querySelector('.foco');if(f)f.scrollIntoView({block:'center'})}}
 let TXT={};
 async function fetchTextos(){const base=location.origin+location.pathname.replace(/index\.html$/,'');
@@ -363,12 +365,12 @@ async function doExport(){try{const dados={};try{const c=localStorage.getItem('a
  const bl=new Blob([JSON.stringify({tipo:'lumen-dados',v:1,data:new Date().toISOString(),email:me.email,dados,arquivos})],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='lumen-meus-dados-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
  catch(e){window.LUMEN_APP&&window.LUMEN_APP.toast(T('Não foi possível gerar a cópia. Verifique a conexão.'))}}
-async function aprovar(e,nome){await F.setDoc(F.doc(fs,'acesso/'+e),{mod:false,email:e,nome:nome||'',add:dia()});
+async function aprovar(e,user){await F.setDoc(F.doc(fs,'acesso/'+e),{mod:false,email:e,user:user||'',add:dia()});
  try{await F.deleteDoc(F.doc(fs,'pedidos/'+e))}catch(x){}
- return aviso('liberado',{email:e,nome:nome||''})}
+ return false}
 async function pact(k,b){const toast=t=>window.LUMEN_APP&&window.LUMEN_APP.toast(T(t)),say=t=>{const p=document.getElementById('lpav');if(p)p.textContent=T(t)};
  if(k==='close')return closePanel();
- if(k==='aprovar'){const e=b.dataset.e;b.disabled=true;try{const r=await aprovar(e,b.dataset.n);MOD.foco='';await modPanel(r?'Aprovado. A pessoa recebeu um e-mail avisando.':'Aprovado. A Biblioteca e a Confissão já abrem para essa pessoa.')}catch(x){b.disabled=false;toast('Não foi possível aprovar. Verifique a conexão.')}return}
+ if(k==='aprovar'){const e=b.dataset.e;b.disabled=true;try{const r=await aprovar(e,b.dataset.u);MOD.foco='';await modPanel(r?'Aprovado. A pessoa recebeu um e-mail avisando.':'Aprovado. A Biblioteca e a Confissão já abrem para essa pessoa.')}catch(x){b.disabled=false;toast('Não foi possível aprovar. Verifique a conexão.')}return}
  if(k==='recusar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar recusa');return}try{await F.updateDoc(F.doc(fs,'pedidos/'+e),{status:'recusado'});await modPanel('Pedido recusado.')}catch(x){toast('Não foi possível recusar. Verifique a conexão.')}return}
  if(k==='tirar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar');return}try{await F.deleteDoc(F.doc(fs,'acesso/'+e));await modPanel('Acesso retirado.')}catch(x){toast('Não foi possível retirar. Verifique a conexão.')}return}
  if(k==='add'){const e=(document.getElementById('lpe').value||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Escreva um e-mail válido.');return}
@@ -386,7 +388,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 window.LUMEN={
  libOk:()=>libAccess||isMod,
  esperaLiga,
- perfil:o=>{Object.assign(PERF,o);if(usoRef)F.setDoc(usoRef,o,{merge:true}).catch(()=>{})},
+ perfil:o=>{Object.assign(PERF,o);if(usoRef&&o.user)F.setDoc(usoRef,{user:o.user},{merge:true}).catch(()=>{})},
  conta:()=>me?{nome:me.displayName||'',email:me.email||''}:null,
  claimUser:async(u,old)=>{try{const ref=F.doc(fs,'nomes/'+u);const s=await timeout(F.getDoc(ref),6000);if(s.exists()&&s.data().uid!==me.uid)return 'taken';
    if(!s.exists())await timeout(F.setDoc(ref,{uid:me.uid,t:Date.now()}),6000);
