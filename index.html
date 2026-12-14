@@ -360,6 +360,10 @@ details[open] summary::after{transform:rotate(45deg)}
 
 <style>
 /* Boas-vindas */
+.pflag{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px!important}
+.flag3d{width:72px;height:48px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));transform:perspective(160px) rotateY(-14deg);transform-origin:left center;animation:flagw 3.2s ease-in-out infinite}
+@keyframes flagw{50%{transform:perspective(160px) rotateY(-4deg) translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.flag3d{animation:none}}
 #onb:empty{display:none}
 #onb{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto}
 .ob{max-width:620px;margin:auto;padding:28px 20px 40px;min-height:100%;display:flex;flex-direction:column}
