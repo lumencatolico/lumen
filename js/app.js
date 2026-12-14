@@ -844,7 +844,7 @@ async function convertBook(id){
 }
 
 /* ----- leitor ----- */
-let R=null;const RP=Object.assign({fs:20,theme:'auto',font:'serif'},lsGet('reader')||{});if(!RP.v){if(RP.theme==='')RP.theme='auto';RP.v=2}
+let R=null;const RP=Object.assign({fs:20,theme:'auto',font:'serif'},lsGet('reader')||{});if(!RP.v){if(RP.theme==='')RP.theme='auto';RP.v=2}if(!RP.mod)RP.mod='simples';
 async function openReader(id,jump){
  const b=S.liv.books.find(x=>x.id===id);if(!b||!b.txt)return;closeSheet();
  if(b.pre&&libLocked()){toast('Este livro abre quando o seu acesso for liberado.');if(location.hash!=='#biblioteca')location.hash='#biblioteca';return}
@@ -875,7 +875,7 @@ const aaSheet=()=>{const b=S.liv.books.find(x=>x.id===R.id),p0=b.pre&&(PRE||[]).
  const TH=[['auto','Automático','#fffdf9','#151213'],['','Claro','#fffdf9'],['sepia','Sépia','#f4ecd8'],['noite','Noite','#151213']];
  const TS=[['branco','Branco','#ffffff'],['preto','Preto','#000000']],simp=RP.mod==='simples',tsel=RP.ths||(appDark()?'preto':'branco');
  return `<h2>Leitura</h2>
- <div class="aa-row"><span class="aa-l">Modelo</span><div class="aa-two" role="radiogroup" aria-label="Modelo de leitura">${[['ornado','Ornado'],['simples','Simples']].map(([k,n])=>`<button role="radio" aria-checked="${(RP.mod||'ornado')===k}" data-a="rmod" data-id="${k}" class="${(RP.mod||'ornado')===k?'on':''}">${n}</button>`).join('')}</div></div>
+ <div class="aa-row"><span class="aa-l">Modelo</span><div class="aa-two" role="radiogroup" aria-label="Modelo de leitura">${[['ornado','Ornado'],['simples','Simples']].map(([k,n])=>`<button role="radio" aria-checked="${(RP.mod||'simples')===k}" data-a="rmod" data-id="${k}" class="${(RP.mod||'simples')===k?'on':''}">${n}</button>`).join('')}</div></div>
  <div class="aa-row"><span class="aa-l">Tamanho</span><div class="aa-sz"><button data-a="rfs" data-id="-1" aria-label="Letra menor"><span style="font-size:15px">A</span></button><b aria-live="polite">${RP.fs}</b><button data-a="rfs" data-id="1" aria-label="Letra maior"><span style="font-size:23px">A</span></button></div></div>
  <div class="aa-row"><span class="aa-l">Letra</span><div class="aa-two" role="radiogroup" aria-label="Letra">${[['serif','Clássica','EB Garamond,Georgia,serif'],['sans','Moderna','Source Sans 3,sans-serif']].map(([k,n,f])=>`<button role="radio" aria-checked="${RP.font===k}" data-a="rfont" data-id="${k}" class="${RP.font===k?'on':''}" style="font-family:${f}">${n}</button>`).join('')}</div></div>
  <div class="aa-row"><span class="aa-l">Linhas</span><div class="aa-two" role="radiogroup" aria-label="Espaço entre linhas">${[['n','Normal'],['a','Mais espaço']].map(([k,n])=>`<button role="radio" aria-checked="${(RP.lh||'n')===k}" data-a="rlh" data-id="${k}" class="${(RP.lh||'n')===k?'on':''}">${n}</button>`).join('')}</div></div>
