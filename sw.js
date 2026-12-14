@@ -1,9 +1,9 @@
 /* Lumen: funciona sem internet. Guarda o app no aparelho e serve os arquivos enviados só neste aparelho. */
-const V='lumen-v29';
-const CORE=['./','index.html','manifest.webmanifest','js/config.js','js/cloud.js','js/app.js','js/data.js','js/exame.js','js/selo.js','js/es.js','js/sprites.js','js/filtro.js','js/falas.js','js/sons.js','livros/index.json','livros/confissoes.jpg','livros/spe-salvi.jpg','livros/catecismo-maior-de-sao-pio-x.jpg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const V='lumen-v30';
+const CORE=['./','index.html','manifest.webmanifest','js/config.js','js/cloud.js','js/app.js','js/data.js','js/exame.js','js/selo.js','js/es.js','js/sprites.js','js/filtro.js','js/falas.js','livros/index.json','livros/confissoes.jpg','livros/spe-salvi.jpg','livros/catecismo-maior-de-sao-pio-x.jpg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const CDN=['www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('lumen-v')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 function idbGet(k){return new Promise(res=>{const r=indexedDB.open('lumen',1);r.onupgradeneeded=()=>r.result.createObjectStore('blobs');r.onerror=()=>res(null);r.onsuccess=()=>{try{const q=r.result.transaction('blobs').objectStore('blobs').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}}})}
 async function netFirst(req){const c=await caches.open(V);try{const r=await fetch(req.url,{cache:'no-cache',credentials:'same-origin'});if(r.ok)c.put(req,r.clone());return r}catch(e){const m=await c.match(req,{ignoreSearch:true});if(m)return m;if(req.mode==='navigate'){const i=await c.match('index.html');if(i)return i}throw e}}
 async function staleWhile(req){const c=await caches.open(V),m=await c.match(req);const f=fetch(req).then(r=>{if(r.ok||r.type==='opaque')c.put(req,r.clone());return r}).catch(()=>m);return m||f}

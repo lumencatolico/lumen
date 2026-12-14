@@ -52,13 +52,9 @@ Leia isto antes de mexer no projeto.
 
 Plano gratuito (Spark), sem Cloud Storage.
 
-## Versão de teste (próxima atualização)
+## Visual
 
-`teste/` é uma cópia completa do app com o redesenho C · Claustro (letras Newsreader e Figtree, pedra e vinho no claro, verde-noite e azul mariano no escuro), a logo nova (arco com cruz de luz), a abertura nova e sem efeitos sonoros. Endereço: https://lumencatolico.github.io/lumen/teste/ (usa o mesmo login e os mesmos dados).
-
-- Enquanto ela existir, livro novo vai para `livros/` **e** `teste/livros/`.
-- Cada versão tem o próprio cache no service worker (`lumen-v…` e `lumen-teste-v…`) e só apaga o seu.
-- Para lançar: copie o conteúdo de `teste/` para a raiz (sem o `manifest.webmanifest` de teste, que tem nome "Lumen · teste"), troque a versão em `sw.js` e apague `teste/`.
+Desde dezembro de 2026: C · Claustro. Letras Newsreader (títulos e frases) e Figtree (interface); EB Garamond só no leitor. Claro: pedra #f6f4ef, tinta #22201c, vinho #7f1d2d. Escuro: verde-noite #101614 com azul mariano #86aaf2. Logo: arco de claustro com cruz de luz (ícones em `icons/`). Abertura de ~2,5 s em `js/cloud.js`. Sem efeitos sonoros.
 
 ## Como publicar uma mudança
 

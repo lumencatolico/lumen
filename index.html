@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lumen</title>
-<meta name="theme-color" content="#9b1b30">
+<meta name="theme-color" content="#f6f4ef">
 <meta name="description" content="Rezar, confessar e estudar: terço, confissão, santos e a sua biblioteca.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
@@ -14,18 +14,18 @@
 <meta name="apple-mobile-web-app-title" content="Lumen">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Figtree:wght@400;600;700&family=EB+Garamond:ital,wght@0,500;1,500&display=swap">
 <style>
 /* VOICE: recolhido como um missal; a alegria fica nos santinhos
    IDEA: missal impresso — papel branco, tinta preta, rubrica vermelha, ouro só no sagrado; fita marcadora na cor do tempo litúrgico
    PICTURE: o santo de devoção no topo; santinhos com topo em arco; o terço em anel
-   COLOUR+TYPE: papel #fff, tinta #1c1614, rubrica #9b1b30, ouro #a67c22; EB Garamond (texto sagrado e títulos) + Source Sans 3 (interface)
+   COLOUR+TYPE: C · Claustro — pedra #f6f4ef, tinta #22201c, vinho #7f1d2d; escuro verde-noite #101614 com azul mariano #86aaf2; Newsreader (títulos e frases) + Figtree (interface); EB Garamond só no leitor
    LAYOUT: uma coluna até 760px, divisões por filetes em vez de sombras, abas embaixo, folhas que sobem */
-:root{color-scheme:light;--bg:#fff;--card:#fff;--soft:#f6f2ef;--ink:#1c1614;--mute:#6e625d;--line:#e8dfda;--al:#9b1b30;--ab:#7a1224;--ald:#ec7086;--abd:#5e0d1b;--red:var(--al);--band:var(--ab);--on:#fff;--rub:var(--red);--gold:#a67c22;--leaf:#e3b33c;--fita:#5b2a86;--safe:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#130e10;--card:#1a1416;--soft:#241c1f;--ink:#efe6e2;--mute:#a8999a;--line:#342a2d;--red:var(--ald);--band:var(--abd);--gold:#e0bd66;--on:#130e10}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#130e10;--card:#1a1416;--soft:#241c1f;--ink:#efe6e2;--mute:#a8999a;--line:#342a2d;--red:var(--ald);--band:var(--abd);--gold:#e0bd66;--on:#130e10}
-:root[data-theme=black]{color-scheme:dark;--bg:#000;--card:#0d0b0c;--soft:#171415;--ink:#f1ebe8;--mute:#a59b99;--line:#2a2527;--red:var(--ald);--band:var(--abd);--gold:#e0bd66;--on:#000}
-:root{--fh:"EB Garamond",Georgia,serif;--fv:"EB Garamond",Georgia,serif;--fn:"EB Garamond",Georgia,serif;--fb:"Source Sans 3",system-ui,sans-serif;--fl:var(--fb);--fsz:16.5px;--lap:#1f3d8a}
+:root{color-scheme:light;--bg:#f6f4ef;--card:#fffdf9;--soft:#eeebe4;--ink:#22201c;--mute:#6e6a62;--line:#e5e1d8;--al:#7f1d2d;--ab:#7f1d2d;--ald:#86aaf2;--abd:#1c2724;--red:var(--al);--band:var(--ab);--on:#fff;--rub:var(--red);--gold:#9a7a2e;--leaf:#c9a54e;--fita:#5b2a86;--safe:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.4,0,.2,1);--dq:300ms;--dm:600ms;--ds:1000ms}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#101614;--card:#17201d;--soft:#1c2724;--ink:#e9eeea;--mute:#9aa59f;--line:#243029;--red:var(--ald);--band:var(--abd);--gold:#d6b86a;--leaf:#86aaf2;--on:#0c1424}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101614;--card:#17201d;--soft:#1c2724;--ink:#e9eeea;--mute:#9aa59f;--line:#243029;--red:var(--ald);--band:var(--abd);--gold:#d6b86a;--leaf:#86aaf2;--on:#0c1424}
+:root[data-theme=black]{color-scheme:dark;--bg:#101614;--card:#17201d;--soft:#1c2724;--ink:#e9eeea;--mute:#9aa59f;--line:#243029;--red:var(--ald);--band:var(--abd);--gold:#d6b86a;--leaf:#86aaf2;--on:#0c1424}
+:root{--fh:"Newsreader",Georgia,serif;--fv:"Newsreader",Georgia,serif;--fn:"Newsreader",Georgia,serif;--fb:"Figtree",system-ui,sans-serif;--fl:var(--fb);--fsz:16.5px;--lap:#1f3d8a}
 *{box-sizing:border-box;min-width:0}
 /* avisos da Igreja */
 .avisos{display:flex;flex-direction:column;gap:10px;margin:18px 0 4px}
@@ -558,7 +558,7 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 .rbar button{background:transparent;border-color:rgba(128,100,90,.3);color:var(--ri)}
 .rbar .tt{flex:1;font-size:14px;opacity:.75;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .page{position:relative;max-width:640px;margin:auto;padding:30px 22px 90px;font-family:"EB Garamond",Georgia,serif;font-size:var(--fs,20px);line-height:var(--lh,1.65);hyphens:none;-webkit-hyphens:none;text-align:left;overflow-wrap:normal;word-break:normal;text-wrap:pretty}
-.page.sans{font-family:"Source Sans 3",sans-serif;font-size:calc(var(--fs,20px) - 2px)}
+.page.sans{font-family:"Figtree",sans-serif;font-size:calc(var(--fs,20px) - 2px)}
 .page h2{font-size:1.6em;text-align:center;margin:.6em 0 .2em}
 .page .orn{text-align:center;color:#b08a3a;margin:0 0 1.2em;letter-spacing:.5em}
 .page p{margin:0;text-indent:1.4em}
@@ -566,7 +566,7 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 .page p.first::first-letter{float:left;font-size:3.3em;line-height:.85;padding:.06em .08em 0 0;color:var(--rub)}
 .page h3{font-size:1.15em;text-align:center;margin:1.4em 0 .6em}
 .page p{position:relative}.pn{position:absolute;right:-20px;width:18px;text-align:center;line-height:1;pointer-events:none}
-.pn::before{content:attr(data-p);font:600 11px/1 "Source Sans 3",sans-serif;color:#b08a3a;letter-spacing:0}
+.pn::before{content:attr(data-p);font:600 11px/1 "Figtree",sans-serif;color:#b08a3a;letter-spacing:0}
 .page .opening{text-align:center;margin:.4em 0 1.6em}
 .page .gt{font-size:.8em;letter-spacing:.32em;text-transform:uppercase;color:var(--rub);text-indent:0;margin:0 0 .2em}
 .page .gs{font-size:1.9em;line-height:1.15;text-indent:0;margin:0 0 .5em;font-style:italic}
@@ -576,17 +576,17 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 .page .grp + h2{margin-top:.15em}
 .page em{font-style:italic}
 .fn{cursor:pointer;text-decoration:none;vertical-align:super;line-height:0;padding:12px 6px 12px 7px;margin:0 -6px;-webkit-tap-highlight-color:transparent}
-.fn::after{content:attr(data-n);font:700 .55em/1 "Source Sans 3",sans-serif;color:var(--rub);text-indent:0}
+.fn::after{content:attr(data-n);font:700 .55em/1 "Figtree",sans-serif;color:var(--rub);text-indent:0}
 .fn:focus-visible{outline:2px solid #b08a3a;border-radius:3px}
 .vn{position:absolute;left:-21px;width:18px;text-align:right;pointer-events:none}
-.vn::before{content:attr(data-v);font:700 11px/1 "Source Sans 3",sans-serif;color:var(--rub);opacity:.8;position:relative;top:.55em}
+.vn::before{content:attr(data-v);font:700 11px/1 "Figtree",sans-serif;color:var(--rub);opacity:.8;position:relative;top:.55em}
 .page p.hit{animation:hit 2.4s ease-out}
 @keyframes hit{0%,30%{background:rgba(227,179,60,.35)}100%{background:transparent}}
-#fnpop{position:fixed;left:12px;right:12px;bottom:14px;max-width:620px;margin:auto;z-index:70;background:#221a16;color:#f4ece4;border-radius:16px;padding:14px 16px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);transform:translateY(130%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;font:16px/1.5 "Source Sans 3",sans-serif;max-height:45vh;overflow:auto}
+#fnpop{position:fixed;left:12px;right:12px;bottom:14px;max-width:620px;margin:auto;z-index:70;background:#221a16;color:#f4ece4;border-radius:16px;padding:14px 16px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);transform:translateY(130%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;font:16px/1.5 "Figtree",sans-serif;max-height:45vh;overflow:auto}
 #fnpop.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}#fnpop p{margin:8px 0 0}#fnpop button{background:transparent;color:#f4ece4;border-color:rgba(255,255,255,.3);min-height:36px;padding:4px 12px}
 details.tg{border-bottom:1px solid var(--line)}details.tg summary{cursor:pointer;padding:12px 0;font-weight:700;font-family:var(--fh);font-size:19px}details.tg .chn{padding-left:12px}
 .rsres{max-height:42vh;overflow:auto;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;padding:0 10px}
-.rbar .rpn{font:600 13px "Source Sans 3",sans-serif;color:#b08a3a;white-space:nowrap}
+.rbar .rpn{font:600 13px "Figtree",sans-serif;color:#b08a3a;white-space:nowrap}
 .cover.img .bs{background:linear-gradient(rgba(0,0,0,.45),transparent);margin:-12px -10px 0;padding:8px 10px 14px}
 details.rv summary{cursor:pointer;font-size:14px;color:var(--red);font-weight:600;padding:6px 0}
 .page .mk{position:absolute;top:0;right:22px;width:14px;height:56px;background:var(--rub);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);animation:descend .4s}
@@ -617,7 +617,7 @@ details.rv summary{cursor:pointer;font-size:14px;color:var(--red);font-weight:60
 @keyframes jump{40%{transform:translateY(-14px) scale(1.06)}}
 .hero .who{background:none;border:0;padding:0;cursor:pointer;min-height:0}
 .bubble{position:absolute;right:calc(max(4vw,16px) + 132px);top:14px;max-width:min(58%,290px);background:#fff;color:#1c1614;border-radius:18px 18px 4px 18px;padding:12px 14px;font-family:"EB Garamond",serif;font-size:17px;line-height:1.35;box-shadow:0 10px 26px rgba(0,0,0,.28);animation:pop .3s cubic-bezier(.3,1.5,.5,1);z-index:3;text-align:left}
-.bubble p{margin:0}.bubble button{min-height:34px;padding:4px 12px;font:700 13px "Source Sans 3",sans-serif;margin-top:8px;background:var(--soft);border:0;color:var(--red)}
+.bubble p{margin:0}.bubble button{min-height:34px;padding:4px 12px;font:700 13px "Figtree",sans-serif;margin-top:8px;background:var(--soft);border:0;color:var(--red)}
 .bubble.out{opacity:0;transition:opacity .3s}
 .stoast{position:fixed;left:50%;bottom:calc(96px + var(--safe));transform:translateX(-50%);display:flex;align-items:flex-end;gap:8px;z-index:96;animation:up .45s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
 .stoast p{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px 14px 14px 4px;margin:0 0 22px;font-weight:600;max-width:250px}
@@ -791,6 +791,92 @@ body.lgo #view,body.lgo .tabs{opacity:.35;transition:opacity .18s}
 #reader .page.simples .gs{font-style:normal;font-size:1.45em;font-weight:600}
 #reader .page.simples .gi,#reader .page.simples p.q{text-align:left}
 #reader .page.simples .fn::after,#reader .page.simples .vn::before,#reader .page.simples .pn::before{color:inherit;opacity:.55}
+
+/* ===== C · Claustro (redesenho dez/2026): pedra e silêncio, uma cor de destaque, movimento lento (curva .4,0,.2,1; 300/600/1000 ms) ===== */
+h1,h2{font-family:var(--fh);font-weight:400}
+h3{font-family:var(--fh);font-weight:500}
+button{border-radius:99px;transition:transform var(--dq) var(--ease),background-color var(--dq) var(--ease),color var(--dq) var(--ease),border-color var(--dq) var(--ease)}
+button:active{transform:scale(.97)}
+.pri,button.pri,a.btn.pri{background:var(--red);border:1px solid var(--red);color:var(--on);box-shadow:none}
+.card,.aviso,.liblock{border-radius:14px;box-shadow:none}
+/* topo da tela Hoje */
+.hero{background:transparent;color:var(--ink);border-radius:0;padding:10px max(6vw,24px) 4px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;overflow:visible}
+.hero .who{position:relative;margin:0 0 4px;color:var(--ink)}
+.hero .who .px{width:72px;animation:descend var(--ds) var(--ease) both,bob 1.8s steps(2) var(--ds) infinite}
+.hero .halo{position:absolute;left:50%;top:50%;width:140px;height:140px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--leaf) 38%,transparent),transparent 68%);pointer-events:none;animation:fade var(--ds) var(--ease) both}
+.hero .d{font:600 13px var(--fb);color:var(--mute);opacity:1}
+.hero h1{color:var(--mute);font:400 24px/1.2 var(--fh);margin:2px 0 10px}
+.hero h1 .ini{font:inherit;color:inherit;float:none;padding:0;margin:0}
+.hero .lit{font:600 12.5px/1 var(--fb);color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 10px;opacity:1}
+.hero .lit i{width:7px;height:7px;box-shadow:none}
+.bubble{left:50%;right:auto;top:96px;transform:translateX(-50%);max-width:min(86%,320px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;font-family:var(--fh);box-shadow:0 14px 30px -18px rgba(0,0,0,.4);text-align:left;z-index:6}
+/* frase do Lumen: etiqueta, frase grande palavra a palavra, explicação ao tocar, ações */
+.lfx,.hero+.lfx{display:block;width:auto;border:0;border-left:0;border-radius:0;background:none;padding:22px max(6vw,26px) 14px;margin:0;text-align:center;font:inherit;color:var(--ink);cursor:default;animation:none;min-height:0;box-shadow:none;position:relative;overflow:visible}
+.lfx::after{display:none}
+.lfx-m{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 var(--fb);color:var(--mute);padding:6px 10px;border:1px solid var(--line);border-radius:99px;animation:fade var(--dm) var(--ease) both}
+.lfx-m i{width:7px;height:7px;border-radius:50%;background:var(--red)}
+.lfx-t{display:block;width:100%;background:none;border:0;border-radius:0;padding:0;margin:14px 0 0;min-height:0;font:400 clamp(25px,7.2vw,31px)/1.22 var(--fh);color:var(--ink);text-align:center;text-wrap:balance;position:relative;overflow:hidden;cursor:pointer}
+.lfx-t:active{transform:none}
+.lfx-t q{quotes:"\201C" "\201D"}
+.lfx-t cite{display:block;font:600 13px/1.3 var(--fb);color:var(--mute);margin-top:10px}
+.lfx .w{animation:falaW var(--dm) calc(.25s + var(--i)*50ms) var(--ease) both}
+.lfx-luz{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--leaf) 35%,transparent) 50%,transparent 70%);transform:translateX(-120%);animation:falaLuz2 1.6s var(--ease) 2.2s 1}
+@keyframes falaLuz2{to{transform:translateX(120%)}}
+.lfx-why{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dm) var(--ease)}
+.lfx-why>div{overflow:hidden}
+.lfx-why p{margin:0;padding-top:10px;font-size:14.5px;line-height:1.45;color:var(--mute)}
+.lfx.aberto .lfx-why{grid-template-rows:1fr}
+.lfx-a{display:flex;justify-content:center;gap:6px;margin-top:14px;animation:fade var(--dm) .9s var(--ease) both}
+.lfx-a button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:0;background:var(--soft);font:600 13px var(--fb);color:var(--ink)}
+.lfx-a button svg{width:16px;height:16px}
+.lfx-a button.on{background:var(--red);color:var(--on)}
+.lfx.troca{animation:fade var(--dm) var(--ease)}
+.lfx.f-aniver,.lfx.f-festa,.lfx.f-volta{background:radial-gradient(70% 60% at 50% 0,color-mix(in srgb,var(--leaf) 22%,transparent),transparent 70%);box-shadow:none;border-radius:0}
+.fsalva{padding:10px 0;border-bottom:1px solid var(--line)}
+.fsalva:last-child{border:0}
+/* títulos de grupo e subabas */
+.top{justify-content:center;padding:14px max(6vw,24px) 4px}
+.top h1{font:400 22px/1.2 var(--fh);color:var(--mute);margin:0}
+.chips{padding:8px max(6vw,24px) 6px;gap:6px}
+.chips a{padding:6px 12px;font:600 13px var(--fb);color:var(--mute);border:1px solid var(--line);transition:color var(--dq) var(--ease),border-color var(--dq) var(--ease)}
+.chips a.on{background:transparent;color:var(--ink);border-color:var(--ink)}
+/* abas de baixo: só a cor e um fio que desliza */
+#tabs{background:var(--bg)}
+#tabs a{color:var(--mute);font-weight:600;transition:color var(--dm) var(--ease)}
+#tabs a.on{color:var(--red)}
+#tabs a.on svg{transform:translateY(-1px)}
+#tabs .pill{top:-7px;height:2px;border-radius:0;background:var(--red);transition:transform var(--dm) var(--ease)}
+/* agora / avisos */
+.agora,.agora{border:1px solid var(--line);border-left:1px solid var(--line);box-shadow:none;background:var(--card);border-radius:14px}
+.agora span{color:var(--red)}
+/* passos da confissão e modos */
+.steps button i{height:3px}
+.steps button.on{color:var(--ink)}
+.seg.cmodo button.on{background:var(--red);border-color:var(--red);color:var(--on)}
+/* terço: anel fino, conta atual pulsando */
+.ros circle.b{stroke:var(--mute);stroke-width:1.2}
+.ros circle.b[r="7.5"]{stroke:var(--ink)}
+.ros path{stroke-width:1.4}
+.ros .b.cur{transform-box:fill-box;transform-origin:center;animation:pulsaC 2.4s var(--ease) infinite}
+@keyframes pulsaC{50%{transform:scale(1.35)}}
+/* entrada das telas: uma onda calma */
+.enter>*{animation:riseC var(--dm) var(--ease) both}
+.enter>:nth-child(2){animation-delay:70ms}.enter>:nth-child(3){animation-delay:140ms}.enter>:nth-child(4){animation-delay:210ms}.enter>:nth-child(5){animation-delay:280ms}.enter>:nth-child(6){animation-delay:350ms}.enter>:nth-child(n+7){animation-delay:400ms}
+@keyframes riseC{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lfx .w,.lfx-luz,.lfx-m,.lfx-a,.enter>*,.ros .b.cur,.hero .halo,.hero .who .px{animation:none!important}}
+
+/* C · ajustes: frases de santo e citações sem barra lateral; topo com respiro; terço do dia em lista */
+.hero{padding-top:22px}
+.fala,.quote{border-left:0;padding-left:0}
+.fala p,.quote{font-family:var(--fh);font-style:italic}
+.fala cite{color:var(--mute)}
+.sfm,.selofala .sfm{color:var(--mute);font:600 13px var(--fb)}
+.tms{display:flex;flex-direction:column;gap:0}
+.tms button{flex-direction:row;justify-content:space-between;align-items:center;min-height:56px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:12px 0}
+.tms button b{font:500 19px/1.2 var(--fh)}
+.tms button.hj{box-shadow:none;border-color:var(--line)}
+.tms button.hj span{display:inline-flex;align-items:center;gap:6px}
+.tms button.hj span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
 </style>
 
 
@@ -802,7 +888,6 @@ body.lgo #view,body.lgo .tabs{opacity:.35;transition:opacity .18s}
 <script src="js/sprites.js"></script>
 <script src="js/filtro.js"></script>
 <script src="js/falas.js"></script>
-<script src="js/sons.js"></script>
 <div id="lgate" aria-live="polite"></div>
 <script src="js/config.js"></script>
 <script type="module" src="js/cloud.js"></script>
