@@ -16,16 +16,57 @@ if(APROV||MODH)history.replaceState(null,'',location.pathname+location.search);
 /* ---------- aparência da tela de entrada ---------- */
 (function(){try{const lk=JSON.parse(localStorage.getItem('abba-look')||'{}');const m=lk.mode==='auto'||!lk.mode?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):lk.mode;document.documentElement.setAttribute('data-theme',m)}catch(e){}})();
 const st=document.createElement('style');st.textContent=`
-#lgate{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:28px 22px calc(28px + var(--safe));text-align:center;font-family:var(--fb)}
+#lgate{--e-bg:#f4f6fb;--e-ink:#141a3a;--e-lap:#1f3d8a;--e-gold:#c8961e;--e-gl:#f2d27a;--e-mute:#5b6385;--e-line:#dce0ee;position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 70% at 50% 30%,#fffdf6 0,#f4f6fb 45%,#e6ebf7 100%);color:var(--e-ink);display:flex;align-items:center;justify-content:center;padding:28px 22px calc(28px + var(--safe));text-align:center;font-family:var(--fb);overflow:hidden}
 #lgate.off{display:none}
-#lgate .lg{max-width:380px;width:100%}
-#lgate h1{font-family:var(--fh);font-weight:500;font-size:52px;color:var(--red);margin:0 0 4px;letter-spacing:.5px}
-#lgate .sun{width:120px;height:120px;margin:0 auto -14px;border-radius:50%;background:radial-gradient(circle,rgba(227,179,60,.45),rgba(227,179,60,0) 68%)}
-#lgate p{color:var(--mute);line-height:1.45;margin:10px 0}
-#lgate .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:600;margin-top:18px;cursor:pointer}
+#lgate .lg{max-width:380px;width:100%;position:relative}
+#lgate h1{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:58px;color:var(--e-lap);margin:0 0 4px;letter-spacing:.04em}
+#lgate .sun{width:120px;height:120px;margin:0 auto -14px;border-radius:50%;background:radial-gradient(circle,rgba(242,210,122,.7),rgba(242,210,122,0) 68%)}
+#lgate p{color:var(--e-mute);line-height:1.45;margin:10px 0}
+#lgate .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;border:1px solid var(--e-line);background:#fff;color:var(--e-ink);font-size:16px;font-weight:600;margin-top:18px;cursor:pointer;box-shadow:0 1px 0 #fff inset,0 8px 24px -12px rgba(31,61,138,.45)}
+#lgate .gbtn:focus-visible,#lgate button:focus-visible{outline:3px solid var(--e-gold);outline-offset:2px}
 #lgate .gbtn svg{width:20px;height:20px}
-#lgate .alt{background:none;border:0;color:var(--mute);text-decoration:underline;margin-top:14px;font-size:14px;cursor:pointer;min-height:44px}
-#lgate .err{color:var(--red)}
+#lgate .alt{background:none;border:0;color:var(--e-mute);text-decoration:underline;margin-top:14px;font-size:14px;cursor:pointer;min-height:44px}
+#lgate .err{color:#a3241c}
+/* abertura */
+#lgate .lx{position:static;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center}
+#lgate .lstage{position:relative;width:220px;height:220px;margin-bottom:-6px}
+#lgate .lhalo{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(242,210,122,.85) 0,rgba(242,210,122,.35) 26%,rgba(242,210,122,0) 60%);animation:lHalo 2.2s 1.2s cubic-bezier(.2,.8,.2,1) both}
+#lgate .lrays{position:absolute;inset:-90px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(200,150,30,.16) 0 3deg,transparent 3deg 15deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 64%);mask:radial-gradient(circle,#000 18%,transparent 64%);animation:lRaysIn 2s 1.8s ease-out both,lSpin 60s 1.8s linear infinite}
+#lgate .lspark{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;box-shadow:0 0 12px 6px #fff6d8,0 0 40px 18px rgba(242,210,122,.9);animation:lSpark 1.7s cubic-bezier(.3,.7,.2,1) both}
+#lgate .lcross{position:absolute;left:50%;top:50%;filter:drop-shadow(0 0 10px rgba(242,210,122,.95)) drop-shadow(0 0 2px #fff)}
+#lgate .lcross i{position:absolute;display:block;border-radius:3px;background:linear-gradient(90deg,#b98414,#f6dc8c 45%,#fff3c9 50%,#e3b54a 58%,#a8740e)}
+#lgate .lcross .v{width:14px;height:150px;left:-7px;top:-86px;transform-origin:50% 57%;animation:lBeamV .9s .9s cubic-bezier(.2,.9,.2,1) both}
+#lgate .lcross .h{width:104px;height:14px;left:-52px;top:-41px;background:linear-gradient(180deg,#b98414,#f6dc8c 45%,#fff3c9 50%,#e3b54a 58%,#a8740e);animation:lBeamH .8s 1.5s cubic-bezier(.2,.9,.2,1) both}
+#lgate .lname{font-size:64px;margin:0;line-height:1;display:flex;justify-content:center}
+#lgate .lname span{display:inline-block;animation:lLetter .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(3.1s + var(--i)*.09s)}
+#lgate .lrule{width:0;height:1px;margin:12px auto 4px;background:linear-gradient(90deg,transparent,var(--e-gold),transparent);animation:lRule 1s 3.7s ease-out both;width:150px}
+#lgate .ltag{font-family:"EB Garamond",Georgia,serif;font-style:italic;font-size:19px;color:var(--e-ink);margin:4px 0 0;animation:lFade .9s 4s ease-out both}
+#lgate .lsaints{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:16px 0 2px;height:70px}
+#lgate .lsaints .px{width:52px;height:auto;animation:lWalk .9s cubic-bezier(.2,.8,.2,1) both,bob 1.6s steps(2) 3.4s infinite;animation-delay:calc(2.3s + var(--i)*.16s),calc(3.4s + var(--i)*.2s)}
+#lgate .lsaints .px:nth-child(1),#lgate .lsaints .px:nth-child(2){--dx:-70px}
+#lgate .lsaints .px:nth-child(4),#lgate .lsaints .px:nth-child(5){--dx:70px}
+#lgate .lact{width:100%;animation:lRise .8s 4.6s cubic-bezier(.2,.8,.2,1) both}
+#lgate .lnote{font-size:13px}
+#lgate .llang{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;display:flex;gap:4px;z-index:3;animation:lFade .6s 4.8s both}
+#lgate .llang button,#lgate .lskip{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--e-line);background:rgba(255,255,255,.75);color:var(--e-ink);font-size:14px;cursor:pointer}
+#lgate .llang button[aria-pressed=true]{background:var(--e-lap);color:#fff;border-color:var(--e-lap)}
+#lgate .lskip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:3;animation:lOut .4s 5.6s both}
+#lgate .lx.done *,#lgate .lx.done{animation-delay:0s!important;animation-duration:.01s!important}
+#lgate .lx.done .lrays{animation:lSpin 60s linear infinite!important}
+#lgate .lx.done .lsaints .px{animation:bob 1.6s steps(2) infinite!important}
+@keyframes lSpark{0%{transform:scale(0);opacity:0}35%{transform:scale(1);opacity:1}70%{transform:scale(1.6);opacity:1}100%{transform:scale(.6);opacity:0}}
+@keyframes lBeamV{from{transform:scaleY(0);opacity:.4}to{transform:scaleY(1);opacity:1}}
+@keyframes lBeamH{from{transform:scaleX(0);opacity:.4}to{transform:scaleX(1);opacity:1}}
+@keyframes lHalo{from{transform:scale(.2);opacity:0}60%{opacity:1}to{transform:scale(1);opacity:.75}}
+@keyframes lRaysIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes lSpin{to{rotate:360deg}}
+@keyframes lLetter{from{opacity:0;transform:translateY(18px);filter:blur(8px);color:#c8961e}60%{color:#c8961e}to{opacity:1;transform:none;filter:none}}
+@keyframes lRule{from{width:0;opacity:0}to{width:150px;opacity:1}}
+@keyframes lFade{from{opacity:0}to{opacity:1}}
+@keyframes lRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes lOut{to{opacity:0;visibility:hidden}}
+@keyframes lWalk{from{opacity:0;transform:translate(var(--dx,0),40px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#lgate .lx *{animation-delay:0s!important;animation-duration:.01s!important}#lgate .lrays{animation:none!important}}
 #lpanel{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 #lpanel .in{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + var(--safe))}
 #lpanel h2{font-family:var(--fh);font-weight:500;margin:0 0 10px}
@@ -63,9 +104,18 @@ const st=document.createElement('style');st.textContent=`
 .liblock p{margin:6px 0}`;
 document.head.appendChild(st);
 const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
-function show(html){gate.className='';gate.innerHTML=`<div class="lg"><div class="sun"></div><h1>Lumen</h1>${html}</div>`}
+function show(html){gate.className='';gate.innerHTML=html.startsWith('<div class="lx')?html:`<div class="lg"><div class="sun"></div><h1>Lumen</h1>${html}</div>`}
 function hideGate(){gate.className='off';gate.innerHTML=''}
-const loginHtml=(msg)=>`<p>${esc(T('Luz para rezar, confessar e estudar.'))}</p>${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="small" style="font-size:13px">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p>`;
+const lang0=()=>{try{return JSON.parse(localStorage.getItem('abba-lang'))==='es'?'es':'pt'}catch(e){return 'pt'}};
+function saintsHtml(){try{const S=(window.AB&&window.AB.santos)||[];return ['jose','fatima','miguel','aparecida','antonio'].map((id,i)=>{const s=S.find(x=>x.id===id);return s&&window.AbbaSprite?window.AbbaSprite(s.s,'px').replace('<svg ','<svg style="--i:'+i+'" '):''}).join('')}catch(e){return ''}}
+const loginHtml=(msg)=>{const l=lang0();return `<div class="lx${msg||sessionStorage.getItem('lumen-intro')?' done':''}" id="lx">
+ <button class="lskip" data-x="skip">${esc(T('Pular'))}</button>
+ <div class="llang" role="group" aria-label="Idioma" data-noi18n><button data-l="pt" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-l="es" aria-pressed="${l==='es'}" lang="es">Español</button></div>
+ <div class="lstage" aria-hidden="true"><div class="lrays"></div><div class="lhalo"></div><div class="lspark"></div><div class="lcross"><i class="v"></i><i class="h"></i></div></div>
+ <h1 class="lname" aria-label="Lumen">${[...'Lumen'].map((c,i)=>`<span style="--i:${i}" aria-hidden="true">${c}</span>`).join('')}</h1>
+ <div class="lrule"></div><p class="ltag">${esc(T('Luz para rezar, confessar e estudar.'))}</p>
+ <div class="lsaints" aria-hidden="true">${saintsHtml()}</div>
+ <div class="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p></div></div>`};
 
 /* ---------- arquivos guardados só neste aparelho (IndexedDB) ---------- */
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lumen',1);r.onupgradeneeded=()=>r.result.createObjectStore('blobs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -127,7 +177,10 @@ async function login(){const b=document.getElementById('lgin');if(b)b.disabled=t
   if(/popup-blocked|operation-not-supported|web-storage/.test(c)){try{await A.signInWithRedirect(auth,prov);return}catch(e2){}}
   if(/popup-closed|cancelled-popup/.test(c)){show(loginHtml(''));bindLogin();return}
   show(loginHtml(/network/.test(c)?'Sem conexão. Tente de novo com internet.':/unauthorized-domain/.test(c)?'Este endereço ainda não está autorizado no Firebase.':'Não foi possível entrar. Tente de novo.'));bindLogin()}}
-function bindLogin(){const b=document.getElementById('lgin');if(b)b.onclick=login}
+function bindLogin(){const b=document.getElementById('lgin');if(b)b.onclick=login;const x=document.getElementById('lx');if(!x)return;
+ const fim=()=>{x.classList.add('done');try{sessionStorage.setItem('lumen-intro','1')}catch(e){}};
+ if(!x.classList.contains('done')){x.addEventListener('click',e=>{if(!x.classList.contains('done')&&!e.target.closest('#lgin,[data-l]'))fim()});setTimeout(()=>{try{sessionStorage.setItem('lumen-intro','1')}catch(e){}},5600)}
+ x.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.dataset.l===lang0())return;localStorage.setItem('abba-lang',JSON.stringify(b.dataset.l));try{sessionStorage.setItem('lumen-intro','1')}catch(e){}location.reload()})}
 const dia=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const myMail=()=>(me&&me.email||'').toLowerCase();
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
@@ -221,8 +274,8 @@ const quando=t=>{if(!t)return 'nunca';const d=(Date.now()-t)/1000;if(d<240)retur
 const data=t=>t?new Date(t).toLocaleDateString('pt-BR'):'';
 let MOD={};
 async function modPanel(msg,foco){panel(`<h2>${esc(T('Painel do moderador'))}</h2><div id="lmod"><p class="small">${esc(T('Carregando…'))}</p></div>`);
- const [u,a,p,c]=await Promise.allSettled([lista('uso'),lista('acesso'),lista('pedidos'),F.getDoc(F.doc(fs,'config/geral'))]);
- const regrasVelhas=[u,p,c].some(x=>x.status==='rejected'&&/permission/.test((x.reason&&x.reason.code)||''));
+ const [u,a,p,c,nm]=await Promise.allSettled([lista('uso'),lista('acesso'),lista('pedidos'),F.getDoc(F.doc(fs,'config/geral')),F.getDoc(F.doc(fs,'nomes/_teste'))]);
+ const regrasVelhas=[u,p,c,nm].some(x=>x.status==='rejected'&&/permission/.test((x.reason&&x.reason.code)||''));
  if(c.status==='fulfilled')AVISO=c.value.exists()&&c.value.data().aviso||'';
  MOD={uso:u.status==='fulfilled'?u.value:[],acesso:a.status==='fulfilled'?a.value:[],pedidos:p.status==='fulfilled'?p.value:[],regrasVelhas,foco,msg};
  if(a.status==='rejected'){document.getElementById('lmod').innerHTML=`<p class="err">${esc(T('Não foi possível carregar o painel. Verifique a conexão.'))}</p>`;return}
@@ -242,15 +295,16 @@ function drawMod(){const el=document.getElementById('lmod');if(!el)return;const 
  if(fc){const ja=lib.has(foco);h+=`<div class="foco"><b>${esc(fc.nome||foco)}</b><div class="small">${esc(foco)}</div>${ja?`<p>${esc(T('Já tem a biblioteca liberada.'))}</p>`:`<p>${esc(T('Pediu acesso à biblioteca.'))}</p><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(foco)}" data-n="${esc(fc.nome||'')}">${esc(T('Aprovar'))}</button>${fc.status==='pendente'?`<button data-lp="recusar" data-e="${esc(foco)}">${esc(T('Recusar'))}</button>`:''}</div>`}</div>`}
  if(regrasVelhas)h+=`<div class="alerta"><b>${esc(T('Falta um passo: atualizar as regras do Firebase.'))}</b><p class="small">${esc(T('Sem isso, quem não tem a biblioteca liberada não consegue guardar os dados nem pedir acesso, e o painel não mostra o uso.'))}</p><div class="row"><button class="pri" data-lp="cpregras">${esc(T('Copiar regras'))}</button><a class="btn" href="https://console.firebase.google.com/project/${esc(CFG.projectId)}/firestore/databases/-default-/rules" target="_blank" rel="noopener">${esc(T('Abrir o Firebase'))}</a></div></div>`;
  h+=`<h3>${esc(T('Pedidos de acesso'))} (${pend.length})</h3>`+(pend.length?pend.map(x=>`<div class="ps"><div class="nm">${esc(x.nome||x.email)}</div><div class="ml">${esc(x.email)}</div><div class="ds">${esc(T('Pediu'))} ${esc(quando(ms(x.quando)).replace('online agora','agora'))}${x.pais?' · '+esc(paisRot(x.pais)):''}</div><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-n="${esc(x.nome||'')}">${esc(T('Aprovar'))}</button><button data-lp="recusar" data-e="${esc(x.email)}">${esc(T('Recusar'))}</button></div></div>`).join(''):`<p class="small">${esc(T('Nenhum pedido esperando.'))}</p>`);
- h+=`<h3>${esc(T('Resumo'))}</h3><div class="tiles">${[[pess.size,'contas'],[acesso.length,'com biblioteca'],[online,'online agora'],[hoje,'usaram hoje'],[sem,'usaram em 7 dias'],[dur(t7).replace('menos de 1 min','<1 min'),'de uso em 7 dias']].map(([n,l])=>`<div class="tile"><b>${esc(String(n))}</b><span>${esc(T(l))}</span></div>`).join('')}</div>`;
+ h+=`<h3>${esc(T('Resumo'))}</h3><div class="tiles">${[[pess.size,'contas'],[uso.filter(x=>x.faixa==='menor').length,'menores de 18'],[acesso.length,'com biblioteca'],[online,'online agora'],[hoje,'usaram hoje'],[dur(t7).replace('menos de 1 min','<1 min'),'de uso em 7 dias']].map(([n,l])=>`<div class="tile"><b>${esc(String(n))}</b><span>${esc(T(l))}</span></div>`).join('')}</div>`;
 {const pc={};uso.forEach(x=>{const k=x.pais?paisRot(x.pais):'sem país';pc[k]=(pc[k]||0)+1});const ord=Object.entries(pc).sort((a,b)=>b[1]-a[1]);if(ord.length)h+=`<p class="small" style="margin-top:10px">${esc(T('Países'))}: ${ord.map(([k,n])=>esc(k)+' '+n).join(' · ')}</p>`}
  h+=`<h3>${esc(T('Minutos de uso por dia'))}</h3><div class="bars" role="img" aria-label="${esc(T('Minutos de uso por dia, últimos 14 dias'))}">${tot.map((v,i)=>`<i class="${v?'':'z'}" style="height:${v?Math.max(4,Math.round(v/mx*100)):2}%" title="${esc(d14[i].slice(8)+'/'+d14[i].slice(5,7)+': '+dur(v))}"></i>`).join('')}</div><div class="bx"><span>${esc(d14[0].slice(8)+'/'+d14[0].slice(5,7))}</span><span>${esc(T('hoje'))}: ${esc(dur(tot[13]))}</span></div>`;
  h+=`<h3>${esc(T('Pessoas'))} (${L.length})</h3>`+L.map(x=>{const e=String(x.email||'').toLowerCase(),ac=lib.get(e),pd=ped.get(e),ul=ms(x.ultimo);
   const tags=[ac&&ac.mod?['on','moderador']:ac?['on','biblioteca liberada']:pd&&pd.status==='pendente'?['wait','pediu acesso']:pd&&pd.status==='recusado'?['','pedido recusado']:['','sem biblioteca']];
+  if(x.faixa==='menor')tags.push(['wait','menor de 18']);
   if(on(x))tags.push(['on','online agora']);
   const det=x.seg!=null?`${esc(on(x)?T('Usando agora'):T('Último uso')+': '+quando(ul).replace('online agora','agora'))}<br>${esc(T('7 dias'))}: ${esc(dur(s7(x)))} · ${esc(T('total'))}: ${esc(dur(x.seg))}${x.desde?'<br>'+esc(T('Desde'))+' '+esc(data(ms(x.desde))):''}${x.pais?' · '+esc(paisRot(x.pais)):''}${x.aparelho?' · '+esc(x.aparelho)+(x.instalado?' ('+esc(T('instalado'))+')':''):''}`:esc(T('Ainda não abriu o app.'));
   const bt=ac&&ac.mod?'':ac?`<button data-lp="tirar" data-e="${esc(e)}">${esc(T('Tirar biblioteca'))}</button>`:`<button data-lp="aprovar" data-e="${esc(e)}" data-n="${esc(x.nome||'')}">${esc(T('Liberar biblioteca'))}</button>`;
-  return `<div class="ps"><div class="nm">${esc(x.nome||e)}</div>${x.nome?`<div class="ml">${esc(e)}</div>`:''}<div>${tags.map(([c,t])=>`<span class="tag ${c}">${esc(T(t))}</span>`).join('')}</div><div class="ds">${det}</div>${bt?`<div class="row">${bt}</div>`:''}</div>`}).join('');
+  return `<div class="ps"><div class="nm">${esc(x.nome||e)}${x.user?` <span class="small" style="font-weight:400" data-noi18n>@${esc(x.user)}</span>`:''}</div>${x.nome?`<div class="ml">${esc(e)}</div>`:''}<div>${tags.map(([c,t])=>`<span class="tag ${c}">${esc(T(t))}</span>`).join('')}</div><div class="ds">${det}</div>${bt?`<div class="row">${bt}</div>`:''}</div>`}).join('');
  h+=`<details><summary>${esc(T('Liberar por e-mail'))}</summary><p class="small">${esc(T('Para quem ainda não pediu. Use o e-mail da conta Google da pessoa.'))}</p><div class="row"><input type="email" id="lpe" placeholder="email@gmail.com" aria-label="${esc(T('E-mail da pessoa'))}" autocomplete="off"><button class="pri" data-lp="add">${esc(T('Liberar'))}</button></div></details>`;
  h+=`<details ${AVISO?'':'open'}><summary>${esc(T('Avisos no seu Gmail'))}: ${esc(T(AVISO?'ligados':'desligados'))}</summary><p class="small">${esc(T('Quando alguém pede acesso, chega um e-mail para você com o botão Aprovar. A pessoa também recebe um e-mail quando você aprova.'))}</p>
   <div class="row"><input type="url" id="lpurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(AVISO||'')}" aria-label="${esc(T('Endereço do aviso'))}"><button class="pri" data-lp="seturl">${esc(T('Salvar'))}</button></div>
@@ -307,6 +361,11 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 window.LUMEN={
  libOk:()=>libAccess||isMod,
  perfil:o=>{Object.assign(PERF,o);if(usoRef)F.setDoc(usoRef,o,{merge:true}).catch(()=>{})},
+ conta:()=>me?{nome:me.displayName||'',email:me.email||''}:null,
+ claimUser:async(u,old)=>{try{const ref=F.doc(fs,'nomes/'+u);const s=await timeout(F.getDoc(ref),6000);if(s.exists()&&s.data().uid!==me.uid)return 'taken';
+   if(!s.exists())await timeout(F.setDoc(ref,{uid:me.uid,t:Date.now()}),6000);
+   if(old&&old!==u)F.deleteDoc(F.doc(fs,'nomes/'+old)).catch(()=>{});return 'ok'}
+  catch(e){if(/permission/.test((e&&e.code)||''))return 'ok';return 'offline'}},
  lockHtml,
  voceHtml:()=>me?`<div class="sec lacct"><h3>${esc('Conta')}</h3><p class="small">${esc('Conectado como')} <b data-noi18n>${esc(me.email)}</b>${isMod?' · '+esc('moderador'):''}</p>
   <div class="row">${isMod?`<button class="${PEND?'pri':''}" data-a="lumen" data-id="painel">${esc('Painel do moderador')}${PEND?' ('+PEND+')':''}</button>`:''}<button data-a="lumen" data-id="instalar">Instalar no celular</button><button data-a="lumen" data-id="importar">Importar dados</button><button data-a="lumen" data-id="exportar">Baixar cópia dos meus dados</button><button data-a="lumen" data-id="sair">Sair da conta</button></div>

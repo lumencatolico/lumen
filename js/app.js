@@ -672,8 +672,8 @@ V.voce=()=>{needFonts('manuscrito');needFonts('minimal');const st=stats(),ms=myS
  ${langHtml()}${lookHtml()}
  <div class="sec"><h3>Ajustes</h3><label class="small" for="pn">Seu nome</label><input id="pn" value="${esc(S.perfil.nome)}" data-i="pnome" placeholder="Como quer ser chamado">
  <label class="small" for="pp" style="display:block;margin-top:12px">Seu país</label><select id="pp" data-c="ppais" aria-label="Seu país"><option value="">Escolha…</option>${PAISES.map(([c,n])=>`<option value="${c}" ${S.perfil.pais===c?'selected':''}>${esc(bandeira(c)+' '+n)}</option>`).join('')}</select>
- <p class="small" style="margin:6px 0 0">${tzAtual()?`<span>Horário ${({BR:'de Brasília',PT:'de Lisboa',ES:'de Madri',VA:'da Cidade do Vaticano'})[S.perfil.pais]}</span>: ${pad(agora().getHours())}:${pad(agora().getMinutes())}`:'<span>Horário do seu aparelho</span>'}</p>
- <div class="row" style="margin-top:12px"><button data-a="rotedit">Editar rotina</button><button data-a="export">Copiar meus dados</button><button data-a="onbnovo">Começar como novo usuário</button></div>
+ ${S.perfil.user?`<p class="small" style="margin:10px 0 0">Usuário: <b data-noi18n>@${esc(S.perfil.user)}</b>${S.perfil.nasc?' · <span>'+(faixa(S.perfil.nasc)==='menor'?'menor de 18 anos':'18 anos ou mais')+'</span>':''}</p>`:''}<p class="small" style="margin:6px 0 0">${tzAtual()?`<span>Horário ${({BR:'de Brasília',PT:'de Lisboa',ES:'de Madri',VA:'da Cidade do Vaticano'})[S.perfil.pais]}</span>: ${pad(agora().getHours())}:${pad(agora().getMinutes())}`:'<span>Horário do seu aparelho</span>'}</p>
+ <div class="row" style="margin-top:12px"><button data-a="rotedit">Editar rotina</button><button data-a="export">Copiar meus dados</button><button data-a="onb">Editar meus dados</button><button data-a="onbnovo">Começar como novo usuário</button></div>
  <label class="chk ns" style="margin-top:8px"><input type="checkbox" data-c="onbsempre" ${lsGet('onbsempre')?'checked':''}><span class="box">${IC.check}</span><span class="t">Abrir sempre pelas boas-vindas<br><span class="small">Para ver o app como quem entra pela primeira vez. Seus dados continuam guardados.</span></span></label>
  <p class="small" style="margin-top:12px">Seus dados ficam numa área privada da sua conta. Se você compartilhar o app, cada pessoa terá a própria área.</p></div>${window.LUMEN?window.LUMEN.voceHtml():''}`};
 
@@ -917,18 +917,28 @@ const FLAG3D={VA:'<rect width="90" height="60" fill="#fff"/><rect width="45" hei
 const flag3d=c=>FLAG3D[c]?`<svg class="flag3d" viewBox="0 0 90 60" aria-hidden="true"><defs><clipPath id="fw${c}"><path d="M0 4C15 -2 30 10 45 4S75 -2 90 4V60C75 54 60 66 45 60S15 54 0 60Z"/></clipPath><linearGradient id="fs${c}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".18" stop-color="#000" stop-opacity=".18"/><stop offset=".36" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#000" stop-opacity=".2"/><stop offset=".74" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><g clip-path="url(#fw${c})">${FLAG3D[c]}<rect width="90" height="60" fill="url(#fs${c})"/></g></svg>`:'';
 const paisNome=c=>(PAISES.find(x=>x[0]===c)||[,''])[1],paisRot=c=>c?bandeira(c)+' '+paisNome(c):'';
 const paisPick=(cur,act)=>`<div class="pgrid">${PAISES.map(([c,n])=>`<button class="pflag ${cur===c?'pri':''}" data-a="${act}" data-id="${c}" aria-pressed="${cur===c}">${flag3d(c)}<span>${esc(n)}</span></button>`).join('')}</div>`;
-function sendPais(){if(S.perfil.pais&&window.LUMEN&&window.LUMEN.perfil)window.LUMEN.perfil({pais:S.perfil.pais})}
 const paisSheet=()=>`<h2>Em que país você mora?</h2><p class="small">O app usa o horário da capital do país. Dá para trocar depois em Você.</p>${paisPick(S.perfil.pais,'setpais')}`;
-function openOnb(novo){OB=novo?{step:0,nome:'',santo:null,pais:S.perfil.pais||(D.LANG==='es'?'ES':''),novo:true}:{step:0,nome:S.perfil.nome||'',santo:S.perfil.santo,pais:S.perfil.pais||''};SQ='';SF='todos';renderOnb()}
+const idade=n=>{if(!n)return null;const b=new Date(n+'T12:00:00'),t=agora();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a};
+const faixa=n=>{const a=idade(n);return a==null?'':a<18?'menor':'maior'};
+const sugUser=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/\s+/g,'.').replace(/[^a-z0-9._]/g,'').slice(0,20);
+function sendPerfil(){if(window.LUMEN&&window.LUMEN.perfil){const o={};if(S.perfil.pais)o.pais=S.perfil.pais;if(S.perfil.user)o.user=S.perfil.user;if(S.perfil.nasc)o.faixa=faixa(S.perfil.nasc);window.LUMEN.perfil(o)}}
+const perfilFalta=()=>!S.perfil.ok||!S.perfil.pais||!S.perfil.user||!S.perfil.nasc;
+function openOnb(novo){const g=window.LUMEN&&window.LUMEN.conta?window.LUMEN.conta():null,gn=g&&g.nome?g.nome.split(' ')[0]:'';
+ const nome=novo?(gn||''):(S.perfil.nome||gn||'');
+ OB={step:0,novo:!!novo,nome,user:(novo?'':S.perfil.user)||sugUser(g&&g.nome||nome),nasc:novo?'':S.perfil.nasc||'',pais:(novo?'':S.perfil.pais)||(D.LANG==='es'?'ES':''),santo:novo?null:S.perfil.santo,msg:''};SQ='';SF='todos';renderOnb()}
 function renderOnb(){const el=$('#onb');if(!OB){el.innerHTML='';return}const st=OB.step,sel=saint(OB.santo);
- const dots=`<div class="dots" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div>`;let h='';
- if(st===0)h=`<p class="logo"><span>Lumen</span></p><div class="parade">${['fatima','jose','antonio','aparecida','miguel'].map((k,i)=>SP(saint(k),`animation-delay:${i*.12}s,${1+i*.2}s`)).join('')}</div><h2 style="text-align:center">Luz para rezar, confessar e estudar.</h2><p style="text-align:center" class="small">Terço, Via-Sacra, novenas, exame de consciência, meditação, Escrituras e sua biblioteca. Tudo numa área só sua.</p><div class="foot"><button class="pri" style="width:100%" data-a="obn">Começar</button></div>`;
- if(st===1)h=`<h1>Como podemos te chamar?</h1><p class="small">Aparece na saudação de cada dia.</p><input id="obname" value="${esc(OB.nome)}" placeholder="Seu nome" autocomplete="given-name" aria-label="Seu nome"><div class="foot"><button class="pri" style="width:100%" data-a="obn">Continuar</button><button style="width:100%;margin-top:8px;border:0;background:none" data-a="obb">Voltar</button></div>`;
- if(st===2)h=`<h1>Em que país você mora?</h1><p class="small">O app usa o horário da capital do país.</p>${paisPick(OB.pais,'obpais')}<div class="foot"><button class="pri" style="width:100%" data-a="obn" ${OB.pais?'':'disabled'}>Continuar</button><button style="width:100%;margin-top:8px;border:0;background:none" data-a="obb">Voltar</button></div>`;
- if(st===3)h=`<h1>Seu santo de devoção</h1><p class="small">Ele te acompanha no topo do app. Você pode trocar quando quiser.</p>${saintFilters()}<div class="sgrid" id="sg">${saintGrid(OB.santo,'obpick')}</div><div class="foot"><button class="pri" style="width:100%" data-a="obn">${sel?'Continuar com '+esc(sel.n):'Escolher depois'}</button><button style="width:100%;margin-top:8px;border:0;background:none" data-a="obb">Voltar</button></div>`;
- if(st===4)h=`<div style="text-align:center">${sel?`<div class="santinho" style="margin:26px auto 10px;width:160px">${SP(sel,'width:100px;margin:auto;animation:descend .9s both,bob 1.6s steps(2) 1s infinite')}</div>`:''}<h1>Tudo pronto${OB.nome?', '+esc(OB.nome):''}.</h1>${sel?`<p class="pr"><i>${esc(sel.n)}, rogai por nós.</i></p>`:''}<p class="small">Comece pelo dia de hoje: versículo, rotina e o terço com os mistérios do dia.</p></div><div class="foot"><button class="pri" style="width:100%" data-a="obdone">Entrar</button></div>`;
- el.innerHTML=`<div class="ob">${S.perfil.ok?'<button class="obx" data-a="obx" aria-label="Fechar as boas-vindas">Fechar</button>':''}${dots}<div style="animation:fade .35s">${h}</div></div>`;
- const f=st===1?$('#obname'):null;if(f)setTimeout(()=>f.focus(),60);
+ const dots=`<div class="dots" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i===st?'on':i<st?'ok':''}"></i>`).join('')}</div>`;let h='';
+ const foot=(btn,dis)=>`<div class="foot"><button class="pri" style="width:100%" data-a="obn" ${dis?'disabled':''}>${btn}</button>${st>0?'<button class="obback" data-a="obb">Voltar</button>':''}</div>`;
+ if(st===0)h=`<p class="obk">Bem-vindo ao Lumen</p><h1>Conte um pouco sobre você</h1>
+  <label class="oblab" for="obname">Seu nome</label><input id="obname" value="${esc(OB.nome)}" placeholder="Como quer ser chamado" autocomplete="given-name" maxlength="40">
+  <label class="oblab" for="obuser">Nome de usuário</label><div class="obuser"><span aria-hidden="true">@</span><input id="obuser" value="${esc(OB.user)}" placeholder="seu.nome" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="20" inputmode="text"></div><p class="obhint">Letras, números, ponto ou _. De 3 a 20.</p>
+  <label class="oblab" for="obnasc">Data de nascimento</label><input id="obnasc" type="date" value="${esc(OB.nasc)}" max="${today()}" min="1900-01-01">
+  <div class="obnote"><b>Por que perguntamos a idade?</b><span>O Lumen não restringe nada pela idade. Saber se você tem menos ou mais de 18 anos só ajuda o app a se adaptar a você. Por favor, informe a data verdadeira.</span></div>
+  <p class="obmsg" id="obmsg" role="alert">${esc(OB.msg||'')}</p>${foot('Continuar')}`;
+ if(st===1)h=`<p class="obk">Passo 2 de 4</p><h1>Em que país você mora?</h1><p class="small">O app usa o horário da capital do país.</p>${paisPick(OB.pais,'obpais')}${foot('Continuar',!OB.pais)}`;
+ if(st===2)h=`<p class="obk">Passo 3 de 4</p><h1>Seu santo de devoção</h1><p class="small">Ele te acompanha no topo do app. Você pode trocar quando quiser.</p>${saintFilters()}<div class="sgrid" id="sg">${saintGrid(OB.santo,'obpick')}</div>${foot(sel?'Continuar com '+esc(sel.n):'Escolher depois')}`;
+ if(st===3)h=`<div class="obdone">${sel?`<div class="santinho" style="margin:22px auto 10px;width:160px">${SP(sel,'width:100px;margin:auto;animation:descend .9s both,bob 1.6s steps(2) 1s infinite')}</div>`:'<div class="obcross" aria-hidden="true"><i></i><i></i></div>'}<h1>Tudo pronto${OB.nome?', '+esc(OB.nome):''}.</h1>${sel?`<p class="pr"><i>${esc(sel.n)}, rogai por nós.</i></p>`:''}<p class="small">${OB.user?'<span data-noi18n>@'+esc(OB.user)+'</span> · ':''}${esc(paisRot(OB.pais))}</p><p class="small">Comece pelo dia de hoje: versículo, rotina e o terço com os mistérios do dia.</p></div><div class="foot"><button class="pri" style="width:100%" data-a="obdone">Entrar no Lumen</button></div>`;
+ el.innerHTML=`<div class="ob">${S.perfil.ok&&!perfilFalta()?'<button class="obx" data-a="obx" aria-label="Fechar as boas-vindas">Fechar</button>':''}<div class="obtop"><span class="obmark" aria-hidden="true"><i></i><i></i></span>${dots}</div><div class="obst" style="animation:obIn .45s cubic-bezier(.2,.8,.2,1)">${h}</div></div>`;
 }
 
 /* ================= AÇÕES ================= */
@@ -950,11 +960,21 @@ A.saint=b=>openSheet(saintSheet(b.dataset.id));
 A.pick=b=>{S.perfil.santo=b.dataset.id;save('perfil');checkMedals();closeSheet();render();celebrate(saint(b.dataset.id).n+' agora é seu santo de devoção')};
 A.sf=b=>{SF=b.dataset.id;if(OB)renderOnb();else render()};
 A.obpick=b=>{OB.santo=b.dataset.id;$$('#sg .sc').forEach(e=>{e.classList.toggle('sel',e.dataset.id===OB.santo);e.setAttribute('aria-pressed',e.dataset.id===OB.santo)});const f=$('.ob .foot .pri');if(f)f.textContent='Continuar com '+saint(OB.santo).n};
-A.obn=()=>{if(OB.step===1)OB.nome=($('#obname').value||'').trim().slice(0,40);OB.step++;renderOnb();$('#onb').scrollTop=0};
+const obSay=t=>{OB.msg=t;const m=$('#obmsg');if(m)m.textContent=t};
+A.obn=async b=>{if(OB.step===0){const n=($('#obname').value||'').trim().slice(0,40),u=($('#obuser').value||'').trim().replace(/^@/,'').toLowerCase(),d=$('#obnasc').value||'';
+  Object.assign(OB,{nome:n,user:u,nasc:d});
+  if(!n){obSay('Escreva seu nome.');$('#obname').focus();return}
+  if(!/^[a-z0-9._]{3,20}$/.test(u)){obSay('O nome de usuário precisa ter de 3 a 20 letras, números, ponto ou _.');$('#obuser').focus();return}
+  const a=idade(d);if(!d||a==null||a<4||a>115){obSay('Informe sua data de nascimento.');$('#obnasc').focus();return}
+  if(u!==S.perfil.user&&window.LUMEN&&window.LUMEN.claimUser){if(b){b.disabled=true;b.textContent='Conferindo…'}const r=await window.LUMEN.claimUser(u,S.perfil.user||'');
+   if(r==='taken'){if(b){b.disabled=false;b.textContent='Continuar'}obSay('Esse nome de usuário já está em uso. Escolha outro.');$('#obuser').focus();return}
+   if(r==='offline'){if(b){b.disabled=false;b.textContent='Continuar'}obSay('Sem conexão para conferir o nome de usuário. Tente de novo com internet.');return}}
+  OB.msg=''}
+ OB.step++;renderOnb();$('#onb').scrollTop=0};
 A.obb=()=>{OB.step--;renderOnb()};
 A.obpais=b=>{OB.pais=b.dataset.id;renderOnb()};
-A.setpais=b=>{S.perfil.pais=b.dataset.id;save('perfil');sendPais();closeSheet();render();toast('País: '+paisRot(S.perfil.pais))};
-A.obdone=()=>{Object.assign(S.perfil,{nome:OB.nome,santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil');sendPais();OB=null;renderOnb();FIRST=true;render(true);checkMedals()};
+A.setpais=b=>{S.perfil.pais=b.dataset.id;save('perfil');sendPerfil();closeSheet();render();toast('País: '+paisRot(S.perfil.pais))};
+A.obdone=()=>{Object.assign(S.perfil,{nome:OB.nome,user:OB.user,nasc:OB.nasc,santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil');if(faixa(OB.nasc)==='menor'&&!conEst().length){S.con.est=['estudo'];save('con')}sendPerfil();OB=null;renderOnb();FIRST=true;render(true);checkMedals()};
 A.onb=()=>openOnb();A.onbnovo=()=>openOnb(true);A.obx=()=>{OB=null;renderOnb();render()};
 A.oratab=b=>{oraTab=b.dataset.id;render()};
 A.intadd=()=>{const t=$('#ni').value.trim();if(!t){$('#ni').focus();return}S.ora.int.unshift({id:uidg(),t:t.slice(0,300),d:today(),ok:null});save('ora');render();toast('Intenção guardada')};
@@ -1149,7 +1169,7 @@ document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.datase
  if(c==='cpenok'){S.con.penOk=el.checked;save('con');if(el.checked){burst();toast('Penitência cumprida')}}
  if(c==='bst'){const bk=S.liv.books.find(x=>x.id===el.dataset.id);if(bk){bk.st=el.value;if(el.value==='lido')bk.fim=today();save('liv');render()}}
  if(c==='lsort'){LS=el.value;lsSet('libsort',LS);render()}
- if(c==='ppais'&&el.value){S.perfil.pais=el.value;save('perfil');sendPais();render();toast('País: '+paisRot(S.perfil.pais))}
+ if(c==='ppais'&&el.value){S.perfil.pais=el.value;save('perfil');sendPerfil();render();toast('País: '+paisRot(S.perfil.pais))}
  if(c==='onbsempre'){lsSet('onbsempre',el.checked);toast(el.checked?'O Lumen vai abrir pelas boas-vindas':'O Lumen vai abrir direto no Hoje')}
  if(c==='revk'&&REV&&REV.list[+el.dataset.id])REV.list[+el.dataset.id].ok=el.checked;
 });
@@ -1178,7 +1198,7 @@ window.addEventListener('pagehide',()=>{if(R)rProg(true)});
 /* ---------- início ---------- */
 render(true);
 loadPre().then(()=>{if(PRE.length&&!R)render()});
-const finishBoot=()=>{if(booted)return;booted=true;if((!S.perfil.ok||lsGet('onbsempre'))&&!OB)openOnb(!S.perfil.ok||true);else if(S.perfil.ok&&!S.perfil.pais)setTimeout(()=>{if(!OB&&!SH)openSheet(paisSheet)},900);sendPais();checkMedals()};
+const finishBoot=()=>{if(booted)return;booted=true;if(!OB&&(!S.perfil.ok||lsGet('onbsempre')))openOnb(!S.perfil.ok);else if(!OB&&perfilFalta())openOnb(false);sendPerfil();checkMedals()};
 (async()=>{
  if(!(window.claude&&typeof window.claude.use==='function')){status('Modo local: os dados ficam só neste aparelho');libReady=true;syncLib();finishBoot();return}
  status('Conectando à sua conta…');
