@@ -18,6 +18,8 @@ if(APROV||MODH)history.replaceState(null,'',location.pathname+location.search);
 const st=document.createElement('style');st.textContent=`
 #lgate{--e-bg:#f4f6fb;--e-ink:#141a3a;--e-lap:#1f3d8a;--e-gold:#c8961e;--e-gl:#f2d27a;--e-mute:#5b6385;--e-line:#dce0ee;position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 70% at 50% 30%,#fffdf6 0,#f4f6fb 45%,#e6ebf7 100%);color:var(--e-ink);display:flex;align-items:center;justify-content:center;padding:28px 22px calc(28px + var(--safe));text-align:center;font-family:var(--fb);overflow:hidden}
 #lgate.off{display:none}
+#lgate.fade{opacity:0;transition:opacity .4s ease}
+#lgate .lslot{width:100%;min-height:20px}
 #lgate .lg{max-width:380px;width:100%;position:relative}
 #lgate h1{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:58px;color:var(--e-lap);margin:0 0 4px;letter-spacing:.04em}
 #lgate .sun{width:120px;height:120px;margin:0 auto -14px;border-radius:50%;background:radial-gradient(circle,rgba(242,210,122,.7),rgba(242,210,122,0) 68%)}
@@ -104,18 +106,29 @@ const st=document.createElement('style');st.textContent=`
 .liblock p{margin:6px 0}`;
 document.head.appendChild(st);
 const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
-function show(html){gate.className='';gate.innerHTML=html.startsWith('<div class="lx')?html:`<div class="lg"><div class="sun"></div><h1>Lumen</h1>${html}</div>`}
-function hideGate(){gate.className='off';gate.innerHTML=''}
+function show(html){if(html==null)return;gate.className='';gate.innerHTML=`<div class="lg"><div class="sun"></div><h1>Lumen</h1>${html}</div>`}
+function hideGate(){INTRO.then(()=>{gate.classList.add('fade');setTimeout(()=>{gate.className='off';gate.innerHTML=''},420)})}
 const lang0=()=>{try{return JSON.parse(localStorage.getItem('abba-lang'))==='es'?'es':'pt'}catch(e){return 'pt'}};
 function saintsHtml(){try{const S=(window.AB&&window.AB.santos)||[];return ['jose','fatima','miguel','aparecida','antonio'].map((id,i)=>{const s=S.find(x=>x.id===id);return s&&window.AbbaSprite?window.AbbaSprite(s.s,'px').replace('<svg ','<svg style="--i:'+i+'" '):''}).join('')}catch(e){return ''}}
-const loginHtml=(msg)=>{const l=lang0();return `<div class="lx${msg||sessionStorage.getItem('lumen-intro')?' done':''}" id="lx">
+const lactHtml=msg=>`<div class="lact" id="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p></div>`;
+const splashHtml=()=>`<div class="lx${sessionStorage.getItem('lumen-intro')?' done':''}" id="lx">
  <button class="lskip" data-x="skip">${esc(T('Pular'))}</button>
- <div class="llang" role="group" aria-label="Idioma" data-noi18n><button data-l="pt" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-l="es" aria-pressed="${l==='es'}" lang="es">Español</button></div>
  <div class="lstage" aria-hidden="true"><div class="lrays"></div><div class="lhalo"></div><div class="lspark"></div><div class="lcross"><i class="v"></i><i class="h"></i></div></div>
  <h1 class="lname" aria-label="Lumen">${[...'Lumen'].map((c,i)=>`<span style="--i:${i}" aria-hidden="true">${c}</span>`).join('')}</h1>
  <div class="lrule"></div><p class="ltag">${esc(T('Luz para rezar, confessar e estudar.'))}</p>
- <div class="lsaints" aria-hidden="true">${saintsHtml()}</div>
- <div class="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p></div></div>`};
+ <div class="lsaints" aria-hidden="true">${saintsHtml()}</div><div class="lslot" id="lslot"></div></div>`;
+/* abertura: toda vez que o app abre (pular com um toque). INTRO resolve quando ela termina. */
+let introFim=null,T0=0,appOk=false;const INTRO=new Promise(r=>introFim=r);
+function startSplash(){T0=performance.now();gate.className='';gate.innerHTML=splashHtml();const x=document.getElementById('lx');
+ const fim=()=>{if(!x.classList.contains('done'))x.classList.add('done');introFim()};
+ if(x.classList.contains('done')||matchMedia('(prefers-reduced-motion: reduce)').matches){x.classList.add('done');introFim();return}
+ x.addEventListener('click',e=>{if(!e.target.closest('#lgin,[data-l]'))fim()});setTimeout(fim,5600)}
+function loginHtml(msg){const x=document.getElementById('lx');const l=lang0();
+ const langs=`<div class="llang" role="group" aria-label="Idioma" data-noi18n><button data-l="pt" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-l="es" aria-pressed="${l==='es'}" lang="es">Español</button></div>`;
+ if(!x){startSplash();return loginHtml(msg)}
+ const sl=document.getElementById('lslot');sl.innerHTML=lactHtml(msg);if(!x.querySelector('.llang'))x.insertAdjacentHTML('afterbegin',langs);
+ const el=(performance.now()-T0)/1000;const a=document.getElementById('lact'),g=x.querySelector('.llang');if(a)a.style.animationDelay=Math.max(0,4.6-el)+'s';if(g)g.style.animationDelay=Math.max(0,4.8-el)+'s';
+ return null}
 
 /* ---------- arquivos guardados só neste aparelho (IndexedDB) ---------- */
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lumen',1);r.onupgradeneeded=()=>r.result.createObjectStore('blobs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -178,8 +191,6 @@ async function login(){const b=document.getElementById('lgin');if(b)b.disabled=t
   if(/popup-closed|cancelled-popup/.test(c)){show(loginHtml(''));bindLogin();return}
   show(loginHtml(/network/.test(c)?'Sem conexão. Tente de novo com internet.':/unauthorized-domain/.test(c)?'Este endereço ainda não está autorizado no Firebase.':'Não foi possível entrar. Tente de novo.'));bindLogin()}}
 function bindLogin(){const b=document.getElementById('lgin');if(b)b.onclick=login;const x=document.getElementById('lx');if(!x)return;
- const fim=()=>{x.classList.add('done');try{sessionStorage.setItem('lumen-intro','1')}catch(e){}};
- if(!x.classList.contains('done')){x.addEventListener('click',e=>{if(!x.classList.contains('done')&&!e.target.closest('#lgin,[data-l]'))fim()});setTimeout(()=>{try{sessionStorage.setItem('lumen-intro','1')}catch(e){}},5600)}
  x.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.dataset.l===lang0())return;localStorage.setItem('abba-lang',JSON.stringify(b.dataset.l));try{sessionStorage.setItem('lumen-intro','1')}catch(e){}location.reload()})}
 const dia=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const myMail=()=>(me&&me.email||'').toLowerCase();
@@ -194,15 +205,15 @@ async function checkAccess(u){const em=(u.email||'').toLowerCase(),ref=F.doc(fs,
  if(!libAccess){try{const p=await F.getDoc(F.doc(fs,'pedidos/'+em));pedido=p.exists()?p.data():null}catch(e){pedido=null}
   try{F.onSnapshot(ref,s=>{if(s.exists()&&!libAccess){libAccess=true;pedido=null;localStorage.setItem(okKey,'ok');const ap=window.LUMEN_APP;if(ap){ap.toast(T('Sua biblioteca foi liberada. Bons estudos!'));ap.render()}}},()=>{})}catch(e){}}}
 function sameDevice(u){const last=localStorage.getItem('lumen-uid');if(last&&last!==u.uid){const keep=['abba-lang','abba-look','abba-reader'];Object.keys(localStorage).filter(k=>k.startsWith('abba-')&&!keep.includes(k)).forEach(k=>localStorage.removeItem(k));idb.clear().catch(()=>{})}localStorage.setItem('lumen-uid',u.uid)}
-function bootApp(){if(booted)return;booted=true;const c=caps();window.claude={use:async k=>c[k]||null};hookFetch();
- const s=document.createElement('script');s.src='js/app.js';s.onload=()=>{hideGate();afterBoot()};s.onerror=()=>show(`<p class="err">${esc(T('Não foi possível abrir o app. Verifique a conexão e tente de novo.'))}</p>`);document.body.appendChild(s)}
+function bootApp(){if(booted)return;booted=true;INTRO.then(()=>{const sl=document.getElementById('lslot');if(!appOk&&sl)sl.innerHTML=`<p>${esc(T('Abrindo…'))}</p>`});const c=caps();window.claude={use:async k=>c[k]||null};hookFetch();
+ const s=document.createElement('script');s.src='js/app.js';s.onload=()=>{appOk=true;hideGate();afterBoot()};s.onerror=()=>show(`<p class="err">${esc(T('Não foi possível abrir o app. Verifique a conexão e tente de novo.'))}</p>`);document.body.appendChild(s)}
 function afterBoot(){startUso();
  if(APROV||MODH){setTimeout(()=>{if(isMod)modPanel('',APROV?decodeURIComponent(APROV).toLowerCase():'');else window.LUMEN_APP&&window.LUMEN_APP.toast(T('Este link é só para o moderador.'))},700);return}
  if(isMod)setTimeout(async()=>{const l=await pendentes();if(l.length&&window.LUMEN_APP){window.LUMEN_APP.toast(l.length===1?T('1 pedido de acesso esperando você. Veja em Você.'):T('Pedidos de acesso esperando você:')+' '+l.length);window.LUMEN_APP.render()}},1500)}
 
 async function start(){
  if(!CFG.apiKey){show(`<p>${esc(T('O app ainda não foi ligado ao Firebase.'))}</p>`);return}
- show(`<p>${esc(T('Abrindo…'))}</p>`);
+ startSplash();try{sessionStorage.setItem('lumen-intro','1')}catch(e){}
  try{const [ap,au,fi]=await Promise.all([import(CDN+'firebase-app.js'),import(CDN+'firebase-auth.js'),import(CDN+'firebase-firestore.js')]);A=au;F=fi;
   const app=ap.initializeApp(CFG);auth=A.getAuth(app);
   try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}}
@@ -212,7 +223,7 @@ async function start(){
  A.onAuthStateChanged(auth,async u=>{
   if(!first){if(!u||(me&&u.uid!==me.uid))location.reload();return}
   if(!u){show(loginHtml(''));bindLogin();return}
-  first=false;me=u;show(`<p>${esc(T('Abrindo…'))}</p>`);
+  first=false;me=u;
   await checkAccess(u);
   sameDevice(u);bootApp()});
 }
