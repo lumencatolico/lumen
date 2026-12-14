@@ -666,7 +666,7 @@ V.voce=()=>{needFonts('manuscrito');needFonts('minimal');const st=stats(),ms=myS
  <div class="sec"><h3>Conquistas <span class="small">${have.size} de ${MEDALS.length}</span></h3><div class="medals">${MEDALS.map(([id,n,dsc,gl])=>`<div class="medal ${have.has(id)?'on':'off'}">${medalSvg(gl,have.has(id))}<b>${esc(n)}</b><br><span class="small">${esc(dsc)}</span></div>`).join('')}</div></div>
  ${langHtml()}${lookHtml()}
  <div class="sec"><h3>Ajustes</h3><label class="small" for="pn">Seu nome</label><input id="pn" value="${esc(S.perfil.nome)}" data-i="pnome" placeholder="Como quer ser chamado">
- <label class="small" for="pp" style="display:block;margin-top:12px">Seu país</label><select id="pp" data-c="ppais" aria-label="Seu país"><option value="">Escolha…</option>${PAISES.map(([c,n])=>`<option value="${c}" ${S.perfil.pais===c?'selected':''}>${esc(n)}</option>`).join('')}</select>
+ <label class="small" for="pp" style="display:block;margin-top:12px">Seu país</label><select id="pp" data-c="ppais" aria-label="Seu país"><option value="">Escolha…</option>${PAISES.map(([c,n])=>`<option value="${c}" ${S.perfil.pais===c?'selected':''}>${esc(bandeira(c)+' '+n)}</option>`).join('')}</select>
  <div class="row" style="margin-top:12px"><button data-a="rotedit">Editar rotina</button><button data-a="export">Copiar meus dados</button><button data-a="onbnovo">Começar como novo usuário</button></div>
  <label class="chk ns" style="margin-top:8px"><input type="checkbox" data-c="onbsempre" ${lsGet('onbsempre')?'checked':''}><span class="box">${IC.check}</span><span class="t">Abrir sempre pelas boas-vindas<br><span class="small">Para ver o app como quem entra pela primeira vez. Seus dados continuam guardados.</span></span></label>
  <p class="small" style="margin-top:12px">Seus dados ficam numa área privada da sua conta. Se você compartilhar o app, cada pessoa terá a própria área.</p></div>${window.LUMEN?window.LUMEN.voceHtml():''}`};
@@ -904,10 +904,11 @@ const rotSheet=()=>`<h2>Sua rotina</h2>${S.rot.habits.map(x=>`<div class="row" s
 
 /* ----- boas-vindas ----- */
 let OB=null;
-const PAISES=[['BR','Brasil'],['ES','Espanha'],['PT','Portugal'],['AO','Angola'],['MZ','Moçambique'],['CV','Cabo Verde'],['AR','Argentina'],['BO','Bolívia'],['CL','Chile'],['CO','Colômbia'],['EC','Equador'],['MX','México'],['PY','Paraguai'],['PE','Peru'],['UY','Uruguai'],['VE','Venezuela'],['US','Estados Unidos'],['IT','Itália'],['FR','França'],['DE','Alemanha'],['GB','Reino Unido'],['CH','Suíça'],['OUTRO','Outro país']];
-const paisNome=c=>(PAISES.find(x=>x[0]===c)||[,''])[1];
-const paisPick=(cur,act)=>`<div class="row" style="gap:10px;margin:14px 0">${['BR','ES'].map(c=>`<button class="${cur===c?'pri':''}" style="flex:1;min-height:52px" data-a="${act}" data-id="${c}" aria-pressed="${cur===c}">${esc(paisNome(c))}</button>`).join('')}</div>
- <label class="small" for="pais-o">Outro país</label><select id="pais-o" data-c="${act}" aria-label="Outro país"><option value="">Escolha…</option>${PAISES.filter(x=>x[0]!=='BR'&&x[0]!=='ES').map(([c,n])=>`<option value="${c}" ${cur===c?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+const PAISES=[['BR','Brasil'],['ES','Espanha'],['PT','Portugal'],['AO','Angola'],['MZ','Moçambique'],['CV','Cabo Verde'],['GW','Guiné-Bissau'],['ST','São Tomé e Príncipe'],['TL','Timor-Leste'],['AR','Argentina'],['BO','Bolívia'],['CL','Chile'],['CO','Colômbia'],['CR','Costa Rica'],['CU','Cuba'],['DO','República Dominicana'],['EC','Equador'],['SV','El Salvador'],['GT','Guatemala'],['HN','Honduras'],['MX','México'],['NI','Nicarágua'],['PA','Panamá'],['PY','Paraguai'],['PE','Peru'],['PR','Porto Rico'],['UY','Uruguai'],['VE','Venezuela'],['US','Estados Unidos'],['CA','Canadá'],['IT','Itália'],['FR','França'],['DE','Alemanha'],['GB','Reino Unido'],['IE','Irlanda'],['BE','Bélgica'],['CH','Suíça'],['LU','Luxemburgo'],['PL','Polônia'],['PH','Filipinas'],['JP','Japão'],['AU','Austrália'],['OUTRO','Outro país']];
+const bandeira=c=>c&&c.length===2?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'🌍';
+const paisNome=c=>(PAISES.find(x=>x[0]===c)||[,''])[1],paisRot=c=>c?bandeira(c)+' '+paisNome(c):'';
+const paisPick=(cur,act)=>`<div class="row" style="gap:10px;margin:14px 0">${['BR','ES'].map(c=>`<button class="${cur===c?'pri':''}" style="flex:1;min-height:52px" data-a="${act}" data-id="${c}" aria-pressed="${cur===c}">${esc(paisRot(c))}</button>`).join('')}</div>
+ <label class="small" for="pais-o">Outro país</label><select id="pais-o" data-c="${act}" aria-label="Outro país"><option value="">Escolha…</option>${PAISES.filter(x=>x[0]!=='BR'&&x[0]!=='ES').map(([c,n])=>`<option value="${c}" ${cur===c?'selected':''}>${esc(bandeira(c)+' '+n)}</option>`).join('')}</select>`;
 function sendPais(){if(S.perfil.pais&&window.LUMEN&&window.LUMEN.perfil)window.LUMEN.perfil({pais:S.perfil.pais})}
 const paisSheet=()=>`<h2>De que país você é?</h2><p class="small">Ajuda a equipe do Lumen a preparar os livros e avisos certos para você. Dá para trocar depois em Você.</p>${paisPick(S.perfil.pais,'setpais')}`;
 function openOnb(novo){OB=novo?{step:0,nome:'',santo:null,pais:S.perfil.pais||(D.LANG==='es'?'ES':''),novo:true}:{step:0,nome:S.perfil.nome||'',santo:S.perfil.santo,pais:S.perfil.pais||''};SQ='';SF='todos';renderOnb()}
@@ -944,7 +945,7 @@ A.obpick=b=>{OB.santo=b.dataset.id;$$('#sg .sc').forEach(e=>{e.classList.toggle(
 A.obn=()=>{if(OB.step===1)OB.nome=($('#obname').value||'').trim().slice(0,40);OB.step++;renderOnb();$('#onb').scrollTop=0};
 A.obb=()=>{OB.step--;renderOnb()};
 A.obpais=b=>{OB.pais=b.dataset.id;renderOnb()};
-A.setpais=b=>{S.perfil.pais=b.dataset.id;save('perfil');sendPais();closeSheet();render();toast('País: '+paisNome(S.perfil.pais))};
+A.setpais=b=>{S.perfil.pais=b.dataset.id;save('perfil');sendPais();closeSheet();render();toast('País: '+paisRot(S.perfil.pais))};
 A.obdone=()=>{Object.assign(S.perfil,{nome:OB.nome,santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil');sendPais();OB=null;renderOnb();FIRST=true;render(true);checkMedals()};
 A.onb=()=>openOnb();A.onbnovo=()=>openOnb(true);A.obx=()=>{OB=null;renderOnb();render()};
 A.oratab=b=>{oraTab=b.dataset.id;render()};
@@ -1140,7 +1141,7 @@ document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.datase
  if(c==='cpenok'){S.con.penOk=el.checked;save('con');if(el.checked){burst();toast('Penitência cumprida')}}
  if(c==='bst'){const bk=S.liv.books.find(x=>x.id===el.dataset.id);if(bk){bk.st=el.value;if(el.value==='lido')bk.fim=today();save('liv');render()}}
  if(c==='lsort'){LS=el.value;lsSet('libsort',LS);render()}
- if((c==='obpais'||c==='setpais'||c==='ppais')&&el.value){if(c==='obpais'){OB.pais=el.value;renderOnb()}else{S.perfil.pais=el.value;save('perfil');sendPais();if(c==='setpais')closeSheet();render();toast('País: '+paisNome(S.perfil.pais))}}
+ if((c==='obpais'||c==='setpais'||c==='ppais')&&el.value){if(c==='obpais'){OB.pais=el.value;renderOnb()}else{S.perfil.pais=el.value;save('perfil');sendPais();if(c==='setpais')closeSheet();render();toast('País: '+paisRot(S.perfil.pais))}}
  if(c==='onbsempre'){lsSet('onbsempre',el.checked);toast(el.checked?'O Lumen vai abrir pelas boas-vindas':'O Lumen vai abrir direto no Hoje')}
  if(c==='revk'&&REV&&REV.list[+el.dataset.id])REV.list[+el.dataset.id].ok=el.checked;
 });
