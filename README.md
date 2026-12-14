@@ -29,7 +29,8 @@ Leia isto antes de mexer no projeto.
 | `js/config.js` | Configuração pública do Firebase |
 | `js/data.js`, `js/exame.js`, `js/selo.js`, `js/sprites.js` | Dados: santos, orações, mistérios, exame de consciência, Selo dourado, desenhos |
 | `js/es.js` | Espanhol. **Gerado**: edite `ferramentas/i18n/*.tsv` ou `es_*.js` e rode `python3 ferramentas/i18n/build.py` |
-| `livros/index.json`, `livros/*.jpg` | Lista e capas dos livros preparados (públicas). O texto (`*.md`, `*.notas.json`) fica no Firestore |
+| `livros/index.json`, `livros/*.jpg` | Lista e capas dos livros (públicas) |
+| `livros/*.md.enc`, `livros/*.notas.json.enc` | Texto dos livros, cifrado (AES-GCM). A chave fica só no Firestore (`livros/_chave`), legível por quem tem acesso |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalação e funcionamento sem internet |
 | `firestore.rules` | Regras de segurança (troque `SEU_EMAIL`) e cole no console do Firebase |
 | `ferramentas/livros/` | Scripts que transformam PDF em livro (`processar.py`) |
@@ -47,9 +48,9 @@ Plano gratuito (Spark), sem Cloud Storage.
 
 Faça o commit na branch `main`. O GitHub Pages publica sozinho em 1 ou 2 minutos. Se mudar arquivos do app, troque a versão em `sw.js` (`const V='lumen-vN'`) para os aparelhos buscarem a versão nova.
 
-## Como adicionar um livro preparado
+## Como adicionar um livro
 
 1. Rode `ferramentas/livros/processar.py` no PDF (veja `ferramentas/skills/abba-digitalizar-livro/SKILL.md`).
-2. Coloque a capa `.jpg` em `livros/` e acrescente o livro em `livros/index.json` (commit).
-3. Monte um arquivo de importação `{"tipo":"lumen-dados","v":1,"dados":{},"livros":{"nome.md":"...","nome.notas.json":"..."}}` e mande ao Pedro.
-4. Pedro abre Você > Conta > Importar dados. Como moderador, os livros entram na biblioteca de todos.
+2. Cifre o `.md` e o `.notas.json` com `OUT=livros node ferramentas/livros/cifrar.js CHAVE.txt arquivo.md arquivo.notas.json`. **Nunca** faça commit do texto aberto nem da chave.
+3. Coloque a capa `.jpg` e os `.enc` em `livros/`, acrescente o livro em `livros/index.json` e faça o commit. O livro aparece para todos sozinho.
+4. A chave (base64 de 32 bytes) está no arquivo de importação que o Pedro guardou (`"chave"`). Sem ela: gere uma nova, cifre de novo todos os livros e mande ao Pedro um arquivo `{"tipo":"lumen-dados","v":1,"dados":{},"chave":"..."}` para ele importar (Você > Conta > Importar dados).

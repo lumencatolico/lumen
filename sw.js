@@ -1,5 +1,5 @@
 /* Lumen: funciona sem internet. Guarda o app no aparelho e serve os arquivos enviados só neste aparelho. */
-const V='lumen-v5';
+const V='lumen-v6';
 const CORE=['./','index.html','manifest.webmanifest','js/config.js','js/cloud.js','js/app.js','js/data.js','js/exame.js','js/selo.js','js/es.js','js/sprites.js','livros/index.json','livros/confissoes.jpg','livros/spe-salvi.jpg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const CDN=['www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -10,6 +10,6 @@ async function staleWhile(req){const c=await caches.open(V),m=await c.match(req)
 self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);
  const bm=u.pathname.match(/\/_blob\/([^/]+)$/);
  if(bm&&u.origin===location.origin){e.respondWith(idbGet(decodeURIComponent(bm[1])).then(b=>b?new Response(b,{headers:{'Content-Type':b.type||'application/octet-stream'}}):new Response('<meta charset="utf-8"><p style="font:16px system-ui;padding:24px">Este arquivo foi enviado em outro aparelho e só existe lá.</p>',{status:404,headers:{'Content-Type':'text/html; charset=utf-8'}})));return}
- if(u.origin===location.origin){if(/\/(lib\/|livros\/.*\.jpg$|icons\/)/.test(u.pathname))e.respondWith(staleWhile(req));else e.respondWith(netFirst(req));return}
+ if(u.origin===location.origin){if(/\/(lib\/|livros\/.*\.(jpg|enc)$|icons\/)/.test(u.pathname))e.respondWith(staleWhile(req));else e.respondWith(netFirst(req));return}
  if(CDN.includes(u.hostname))e.respondWith(staleWhile(req));
 });
