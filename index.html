@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://lumencatolico.github.io/lumen/icons/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Logo do Lumen: um arco com uma cruz de luz, sobre vinho">
+<meta property="og:image:alt" content="Logo do Lumen: Cristo na cruz dentro de um arco, sobre vinho">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lumencatolico.github.io/lumen/icons/compartilhar.jpg">
@@ -343,7 +343,9 @@ details[open] summary::after{transform:rotate(45deg)}
 @keyframes flagw{50%{transform:perspective(160px) rotateY(-4deg) translateY(-1px)}}
 @media (prefers-reduced-motion:reduce){.flag3d{animation:none}}
 /* entrada clara (boas-vindas) */
-#onb{--bg:#f4f6fb;--card:#fff;--soft:#eef1f8;--ink:#141a3a;--mute:#5b6385;--line:#dce0ee;--red:#1f3d8a;--al:#1f3d8a;--on:#fff;--gold:#a87a12;--leaf:#e8bf4f;color-scheme:light;color:var(--ink);background:radial-gradient(110% 55% at 50% 0,#fffaf0 0,#f4f6fb 48%,#e8ecf8 100%)}
+#onb{--bg:#f6f4ef;--card:#fffdf9;--soft:#eeebe4;--ink:#22201c;--mute:#6e6a62;--line:#e5e1d8;--red:#7f1d2d;--al:#7f1d2d;--on:#fff;--gold:#9a7424;--leaf:#e8bf4f;color-scheme:light;color:var(--ink);background:radial-gradient(110% 55% at 50% 0,#fffaf0 0,var(--bg) 55%)}
+:root[data-theme=dark] #onb{--bg:#101614;--card:#17201d;--soft:#1c2724;--ink:#e9eeea;--mute:#9aa59f;--line:#243029;--red:#86aaf2;--al:#86aaf2;--on:#101614;--gold:#d6b86a;color-scheme:dark;background:radial-gradient(110% 55% at 50% 0,#1a2420 0,var(--bg) 55%)}
+:root[data-theme=dark] #onb .obwarn b,:root[data-theme=dark] #onb .obmsg{color:#ff9a8a}
 #onb .ob{max-width:520px;padding:22px 22px 34px}
 #onb .obtop{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 22px}
 #onb .obmark{position:relative;width:18px;height:24px;filter:drop-shadow(0 0 6px rgba(232,191,79,.9))}
@@ -353,13 +355,13 @@ details[open] summary::after{transform:rotate(45deg)}
 #onb .obk{font-size:13px;color:var(--gold);letter-spacing:.06em;margin:0 0 6px;font-weight:600}
 #onb h1{font-size:34px;color:var(--ink);margin:0 0 14px;font-weight:500}
 #onb .oblab{display:block;font-size:14px;font-weight:600;margin:16px 0 6px;color:var(--ink)}
-#onb input{background:#fff;border-color:var(--line);color:var(--ink);min-height:50px;box-shadow:0 1px 2px rgba(20,26,58,.05)}
-#onb input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(31,61,138,.18)}
-#onb .obuser{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding-left:13px}
-#onb .obuser:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(31,61,138,.18)}
+#onb input{background:var(--card);border-color:var(--line);color:var(--ink);min-height:50px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+#onb input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+#onb .obuser{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding-left:13px}
+#onb .obuser:focus-within{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
 #onb .obuser span{color:var(--mute);font-weight:600}#onb .obuser input{border:0;box-shadow:none;padding-left:4px}
 #onb .obhint{font-size:13px;color:var(--mute);margin:6px 0 0}
-#onb .dpick{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 10px 10px;box-shadow:0 1px 2px rgba(20,26,58,.05)}
+#onb .dpick{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px 10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 #onb .dsum{text-align:center;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #onb .dsum b{font-family:var(--fh);font-weight:500;font-size:26px;color:var(--ink);line-height:1.15}
 #onb .dsum .dage{font-size:14px;font-weight:600;color:var(--gold);letter-spacing:.04em}
@@ -368,14 +370,14 @@ details[open] summary::after{transform:rotate(45deg)}
 #onb .dband{position:absolute;left:0;right:0;top:92px;height:46px;border-radius:12px;background:linear-gradient(90deg,rgba(232,191,79,.18),rgba(232,191,79,.32),rgba(232,191,79,.18));border:1px solid rgba(200,150,30,.45);pointer-events:none}
 #onb .dcol{position:relative;overflow-y:auto;scroll-snap-type:y mandatory;scroll-padding-top:92px;scrollbar-width:none;overscroll-behavior:contain;border-radius:12px;outline:none}
 #onb .dcol::-webkit-scrollbar{display:none}
-#onb .dcol:focus-visible{box-shadow:0 0 0 3px rgba(31,61,138,.25)}
+#onb .dcol:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
 #onb .dpad{height:92px}
 #onb .dit{height:46px;display:flex;align-items:center;justify-content:center;scroll-snap-align:start;font-size:19px;color:var(--mute);cursor:pointer;transition:color .15s,font-size .15s;user-select:none}
 #onb .dit.on{color:var(--ink);font-size:23px;font-weight:600}
 #onb .dit[data-v="0"]{font-size:15px;font-style:italic}
 #onb .obfala{display:flex;align-items:flex-end;gap:10px;margin:0 0 12px}
 #onb .obfala .px{flex:none}
-#onb .obfala p{position:relative;margin:0 0 18px;background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;font-family:var(--fh);font-style:italic;font-size:18px;color:var(--ink);box-shadow:0 6px 18px -12px rgba(31,61,138,.5);animation:obIn .5s .1s both}
+#onb .obfala p{position:relative;margin:0 0 18px;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;font-family:var(--fh);font-style:italic;font-size:18px;color:var(--ink);box-shadow:0 6px 18px -12px color-mix(in srgb,var(--red) 50%,transparent);animation:obIn .5s .1s both}
 /* perfil editável */
 .pe .pe-row{padding:12px 0;border-bottom:1px solid var(--line)}
 .pe .pe-row:last-of-type{border-bottom:0}
@@ -412,7 +414,7 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 .chk1 input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#a3241c}
 /* cenas com santos */
 .cena{position:relative;display:flex;align-items:flex-end;gap:10px;min-height:112px;margin:4px 0 10px}
-.cena-fala{flex:1;position:relative;background:#fff;border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:10px 13px;font-size:15px;line-height:1.4;color:var(--ink);box-shadow:0 8px 20px -14px rgba(31,61,138,.6);margin-bottom:22px}
+.cena-fala{flex:1;position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:10px 13px;font-size:15px;line-height:1.4;color:var(--ink);box-shadow:0 8px 20px -14px rgba(0,0,0,.35);margin-bottom:22px}
 .cena-fala small{display:block;margin-top:6px;font-size:12px;color:var(--gold);font-weight:600;line-height:1.35}
 .cena-fala.in{animation:cfIn .35s cubic-bezier(.2,.8,.2,1)}
 .cena-t{position:relative;flex:none;width:64px;transform-origin:50% 100%;animation:ctEntra .8s .15s cubic-bezier(.2,.9,.25,1.2) both}
@@ -438,6 +440,8 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 @keyframes ctAprova{0%{transform:none}35%{transform:translateY(-18px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}100%{transform:none}}
 @keyframes cdIn{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
 .obdia{display:inline-flex;align-items:center;gap:8px;margin:6px auto 0;padding:6px 12px 6px 6px;border-radius:99px;background:#fff7dc;border:1px solid #e3c063;font-size:14px}
+:root[data-theme=dark] .cena-dia-in,:root[data-theme=dark] .obdia{background:color-mix(in srgb,var(--gold) 18%,var(--card));border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+:root[data-theme=dark] .cena-dia-in::after{opacity:.25}
 /* São Miguel */
 .miguel{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:radial-gradient(circle at 50% 36%,rgba(255,226,140,.5),rgba(255,226,140,0) 45%),#141a3a;color:#fff;text-align:center;animation:mgIn .35s ease-out both}
 .miguel.sai{animation:mgOut .35s ease-in both}
@@ -531,17 +535,17 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 @keyframes espPulsa{50%{transform:scale(1.18);opacity:.7}}
 @keyframes espBarra{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){.lfx .w,.lfx::after,.lfx,.lfx.troca,.esp-raios,.esp-luz::before,.esp-barra i{animation:none!important}}
-#onb .obnote{display:flex;flex-direction:column;gap:4px;margin:16px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#fff8e4,#fdf3d6);border:1px solid #ecd9a0;font-size:14px;line-height:1.45;color:#4a3d16}
+#onb .obnote{display:flex;flex-direction:column;gap:4px;margin:16px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);font-size:14px;line-height:1.45;color:var(--ink)}
 #onb .obmsg{color:#a3241c;min-height:1.2em;margin:10px 0 0;font-size:14px}
 #onb .obback{width:100%;margin-top:8px;border:0;background:none;color:var(--mute)}
-#onb .pri{box-shadow:0 10px 24px -12px rgba(31,61,138,.7)}
+#onb .pri{box-shadow:0 10px 24px -12px color-mix(in srgb,var(--red) 70%,transparent)}
 #onb .pri:disabled{opacity:.45;box-shadow:none}
-#onb .foot{background:linear-gradient(rgba(232,236,248,0),rgba(234,238,249,.94) 35%)}
-#onb .pflag{background:#fff;border-color:var(--line)}#onb .pflag.pri{background:#fff;color:var(--ink);border:2px solid var(--red);box-shadow:0 0 0 3px rgba(31,61,138,.15)}
+#onb .foot{background:linear-gradient(transparent,var(--bg) 35%)}
+#onb .pflag{background:var(--card);border-color:var(--line)}#onb .pflag.pri{background:var(--card);color:var(--ink);border:2px solid var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 15%,transparent)}
 #onb .obdone{text-align:center;padding-top:10px}
 #onb .obcross{position:relative;width:46px;height:64px;margin:30px auto 16px;filter:drop-shadow(0 0 12px rgba(232,191,79,.95));animation:descend .9s both}
 #onb .obcross i{position:absolute;border-radius:3px;background:linear-gradient(90deg,#b98414,#f6dc8c 50%,#b98414)}#onb .obcross i:first-child{left:18px;top:0;width:10px;height:64px}#onb .obcross i:last-child{left:0;top:16px;width:46px;height:10px}
-#onb .obx{background:#fff}
+#onb .obx{background:var(--card)}
 @keyframes obIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#onb .obst{animation:none!important}}
 #onb:empty{display:none}
@@ -852,6 +856,8 @@ button:active{transform:scale(.97)}
 .chips{padding:8px max(6vw,24px) 6px;gap:6px}
 .chips a{padding:6px 12px;font:600 13px var(--fb);color:var(--mute);border:1px solid var(--line);transition:color var(--dq) var(--ease),border-color var(--dq) var(--ease)}
 .chips a.on{background:transparent;color:var(--ink);border-color:var(--ink)}
+.chips a{min-height:40px;display:inline-flex;align-items:center}
+.seg.crt button{white-space:nowrap;padding:6px 12px}
 /* abas de baixo: só a cor e um fio que desliza */
 #tabs{background:var(--bg)}
 #tabs a{color:var(--mute);font-weight:600;transition:color var(--dm) var(--ease)}
