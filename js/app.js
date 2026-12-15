@@ -291,6 +291,8 @@ function avisosHtml(){const now=agora(),L=avisos(now),fui=(S.perfil.missa||[]).i
  if(cl!==null&&cl>=30)h+=`<div class="aviso" style="--i:${k++}"><span class="avi">${avIc('chave')}</span><div style="flex:1"><b>Faz ${cl} dias da sua última confissão</b><p>Preparar a confissão com calma ajuda a não esquecer nada.</p><a class="btn" href="#confissao">Preparar a confissão</a></div></div>`;
  if(evg)h+=`<div class="aviso evg ${lido?'lido':''}" style="--i:${L.length}"><span class="avi">${avIc('livro')}</span><div style="flex:1"><b>${lido?'Evangelho de hoje: lido':'Evangelho de hoje'}</b><p>${lido?'Que a Palavra fique com você ao longo do dia.':'Comece a manhã com as leituras da Missa do dia (Vatican News).'}</p><a class="${lido?'':'pri '}btn" href="${evgUrl(now)}" target="_blank" rel="noopener" data-evg="1">${lido?'Ler de novo':'Ler o Evangelho do dia'}</a></div></div>`;
  return h?`<div class="avisos" aria-label="Avisos da Igreja">${h}</div>`:''}
+function instalaHtml(){const L=window.LUMEN;if(!L||!L.inst||L.inst()==='instalado')return '';let f=0;try{f=+localStorage.getItem('inst-fechado')||0}catch(e){}if(Date.now()-f<3*864e5)return '';
+ return `<div class="instb" id="instb"><img src="icons/icon-192.png" alt="" width="44" height="44"><div class="tx"><b>Instale o Lumen no seu celular</b><span class="small">Abre em tela cheia, com ícone próprio, e funciona sem internet.</span></div><button class="pri" data-a="lumen" data-id="instalar">Instalar</button><button class="ix" data-a="instx" aria-label="Fechar aviso de instalação">×</button></div>`}
 V.hoje=()=>{
  const [ref,txt]=verseFor(0),hab=S.rot.habits,dn=S.rot.done[today()]||[],auto=S.rot.auto||{};
  const done=hab.filter(x=>dn.includes(x.id)).length,p=hab.length?done/hab.length:0;
@@ -298,7 +300,7 @@ V.hoje=()=>{
  const week=[...Array(7)].map((_,i)=>{const k=daysAgo(6-i),d=(S.rot.done[k]||[]).filter(id=>hab.some(x=>x.id===id)).length;return [k,hab.length?d/hab.length:0]});
  const mist=D.diaMist[agora().getDay()],lendo=S.liv.books.filter(b=>b.txt&&b.pos).sort((a,b)=>(b.pos.t||0)-(a.pos.t||0))[0]||S.liv.books.find(b=>b.st==='lendo');
  const nv=S.nov.list.filter(n=>!n.fim);
- return `${avisosHtml()}<div class="epi"><div class="orn" aria-hidden="true">✠</div><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span> <span class="small">tradução livre da Vulgata</span></div>
+ return `${instalaHtml()}${avisosHtml()}<div class="epi"><div class="orn" aria-hidden="true">✠</div><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span> <span class="small">tradução livre da Vulgata</span></div>
  ${fs?`<div class="feast"><div class="santinho">${SP(fs)}</div><div><p class="small" style="margin:0">Festa de hoje</p><h2 style="margin:2px 0 4px">${esc(fs.n)}</h2><p style="margin:0 0 6px">${esc(fs.bio)}</p><p class="small" style="margin:0"><i>${esc(fs.n)}, rogai por nós.</i></p>${f.santos.length>1?`<p class="small" style="margin:6px 0 0">Também hoje: ${f.santos.slice(1).map(x=>`<a href="#santos" data-a="saint" data-id="${x.id}">${esc(x.n)}</a>`).join(', ')}</p>`:''}${S.perfil.santo!==fs.id?`<button style="margin-top:10px" data-a="pick" data-id="${fs.id}">Escolher como meu santo</button>`:''}</div></div>`:f.extra?`<div class="feast"><div><p class="small" style="margin:0">Hoje a Igreja celebra</p><h2 style="margin:2px 0 0">${esc(f.extra)}</h2></div></div>`:''}
  ${agoraHtml(dn)}
  ${camHoje()}
@@ -1247,6 +1249,7 @@ A.badd=async()=>{const tit=$('#bt').value.trim();if(!tit){upMsg='Escreva o títu
  S.liv.books.unshift(bk);save('liv');render();CONVERR='';openSheet(bookSheet(bk.id));
  if(bk.asset&&!bk.txt)convertBook(bk.id)};
 A.conv=b=>convertBook(b.dataset.id);
+A.instx=()=>{try{localStorage.setItem('inst-fechado',Date.now())}catch(e){}const b=document.getElementById('instb');if(b)b.remove()};
 A.lumen=b=>{if(window.LUMEN)window.LUMEN.act(b.dataset.id,b)};
 A.read=b=>openReader(b.dataset.id);
 A.padd=b=>{const p=(PRE||[]).find(x=>x.id===b.dataset.id);if(!p)return;let bk=S.liv.books.find(x=>!x.txt&&norm(x.tit)===norm(p.tit));

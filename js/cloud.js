@@ -58,6 +58,9 @@ const st=document.createElement('style');st.textContent=`
 @media (max-height:600px){#lgate .lsaints{display:none}}
 #lgate .lfala{margin:6px 0 0;font-size:14px;color:var(--e-mute);font-weight:600;animation:lFade .6s 2.1s both;min-height:1.2em}
 #lgate .lnote{font-size:13px}
+#lgate .linst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;border-radius:99px;border:1.5px solid var(--e-lap);background:transparent;color:var(--e-lap);font:600 15px "Figtree",system-ui,sans-serif;cursor:pointer}
+#lgate .linst svg{width:18px;height:18px}
+#lgate .linst:active{transform:scale(.98)}
 #lgate .llang{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;display:flex;gap:4px;z-index:3;animation:lFade .5s 2.4s both}
 #lgate .llang button,#lgate .lskip{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--e-line);background:transparent;color:var(--e-ink);font-size:14px;cursor:pointer}
 #lgate .llang button[aria-pressed=true]{background:var(--e-ink);color:var(--e-bg);border-color:var(--e-ink)}
@@ -76,7 +79,7 @@ const st=document.createElement('style');st.textContent=`
 @keyframes lOut{to{opacity:0;visibility:hidden}}
 @keyframes lWalk{from{opacity:0;transform:translate(var(--dx,0),24px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#lgate .lx *{animation-delay:0s!important;animation-duration:.01s!important}#lgate .larco{stroke-dashoffset:0}}
-#lpanel{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#lpanel{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 #lpanel .in{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + var(--safe))}
 #lpanel h2{font-family:var(--fh);font-weight:500;margin:0 0 10px}
 #lpanel .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -119,7 +122,7 @@ function show(html){if(html==null)return;gate.className='';gate.innerHTML=`<div 
 function hideGate(){INTRO.then(()=>{gate.classList.add('fade');setTimeout(()=>{gate.className='off';gate.innerHTML=''},420)})}
 const lang0=()=>{try{return JSON.parse(localStorage.getItem('abba-lang'))==='es'?'es':'pt'}catch(e){return 'pt'}};
 function saintsHtml(){try{const S=(window.AB&&window.AB.santos)||[];return ['jose','fatima','miguel','aparecida','antonio'].map((id,i)=>{const s=S.find(x=>x.id===id);return s&&window.AbbaSprite?window.AbbaSprite(s.s,'px').replace('<svg ','<svg style="--i:'+i+'" '):''}).join('')}catch(e){return ''}}
-const lactHtml=msg=>{if(!msg&&sessionStorage.getItem('lumen-apagada')){sessionStorage.removeItem('lumen-apagada');msg='Sua conta foi apagada. Que Deus te acompanhe.'}return `<div class="lact" id="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p></div>`};
+const lactHtml=msg=>{if(!msg&&sessionStorage.getItem('lumen-apagada')){sessionStorage.removeItem('lumen-apagada');msg='Sua conta foi apagada. Que Deus te acompanhe.'}return `<div class="lact" id="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p>${instalado()?'':`<button class="linst" id="linst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>${esc(T('Instalar o app no celular'))}</span></button>`}</div>`};
 const splashHtml=()=>`<div class="lx${sessionStorage.getItem('lumen-intro')?' done':''}" id="lx">
  <button class="lskip" data-x="skip">${esc(T('Pular'))}</button>
  <div class="lstage" aria-hidden="true"><div class="lhalo"></div>${LOGO}</div>
@@ -131,7 +134,7 @@ let introFim=null,T0=0,appOk=false;const INTRO=new Promise(r=>introFim=r);
 function startSplash(){T0=performance.now();gate.className='';gate.innerHTML=splashHtml();const x=document.getElementById('lx');
  const fim=()=>{if(!x.classList.contains('done'))x.classList.add('done');introFim()};
  if(x.classList.contains('done')||matchMedia('(prefers-reduced-motion: reduce)').matches){x.classList.add('done');introFim();return}
- x.addEventListener('click',e=>{if(!e.target.closest('#lgin,[data-l]'))fim()});setTimeout(fim,2900)}
+ x.addEventListener('click',e=>{if(!e.target.closest('#lgin,#linst,[data-l]'))fim()});setTimeout(fim,2900)}
 function loginHtml(msg){const x=document.getElementById('lx');const l=lang0();
  const langs=`<div class="llang" role="group" aria-label="Idioma" data-noi18n><button data-l="pt" aria-pressed="${l==='pt'}" lang="pt">Português</button>${window.LUMEN_ES?`<button data-l="es" aria-pressed="${l==='es'}" lang="es">Español</button>`:`<button disabled aria-disabled="true" lang="es" style="opacity:.6">Español · em breve</button>`}</div>`;
  if(!x){startSplash();return loginHtml(msg)}
@@ -218,7 +221,7 @@ async function login(){const b=document.getElementById('lgin');if(b)b.disabled=t
   if(/popup-blocked|operation-not-supported|web-storage/.test(c)){try{await A.signInWithRedirect(auth,prov);return}catch(e2){}}
   if(/popup-closed|cancelled-popup/.test(c)){show(loginHtml(''));bindLogin();return}
   show(loginHtml(/network/.test(c)?'Sem conexão. Tente de novo com internet.':/unauthorized-domain/.test(c)?'Este endereço ainda não está autorizado no Firebase.':'Não foi possível entrar. Tente de novo.'));bindLogin()}}
-function bindLogin(){const b=document.getElementById('lgin');if(b)b.onclick=login;const x=document.getElementById('lx');if(!x)return;
+function bindLogin(){const b=document.getElementById('lgin');if(b)b.onclick=login;const bi=document.getElementById('linst');if(bi)bi.onclick=installPanel;const x=document.getElementById('lx');if(!x)return;
  x.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.dataset.l===lang0())return;localStorage.setItem('abba-lang',JSON.stringify(b.dataset.l));try{sessionStorage.setItem('lumen-intro','1')}catch(e){}location.reload()})}
 const dia=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const myMail=()=>(me&&me.email||'').toLowerCase();
@@ -406,8 +409,25 @@ async function apagarConta(b){const say=t=>{const m=document.getElementById('apg
   const cu=auth.currentUser||me;try{await A.deleteUser(cu)}catch(e){if(/recent-login/.test((e&&e.code)||'')){const prov=new A.GoogleAuthProvider();await A.reauthenticateWithPopup(cu,prov);await A.deleteUser(cu)}else throw e}
   await limpaLocal();sessionStorage.setItem('lumen-apagada','1');location.reload()}
  catch(e){b.disabled=false;b.textContent=T('Apagar para sempre');say('Não foi possível terminar ('+((e&&e.code)||'erro')+'). Verifique a conexão e tente de novo.')}}
-function installPanel(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=instalado();const guia=`<img class="lguia" src="ajuda/instalar-${ios?'iphone':'android'}.jpg" alt="${esc(T('Passo a passo para instalar o Lumen'))}"><p class="small"><a href="ajuda/instalar-android.jpg" target="_blank" rel="noopener">${esc(T('Passo a passo no Android'))}</a> · <a href="ajuda/instalar-iphone.jpg" target="_blank" rel="noopener">${esc(T('no iPhone'))}</a></p>`;
- panel(`<h2>${esc(T('Instalar no celular'))}</h2>${standalone?`<p>${esc(T('O Lumen já está instalado neste aparelho.'))}</p>`:installEvt?`<p>${esc(T('Toque no botão para colocar o Lumen na tela inicial.'))}</p><button class="pri" data-lp="install">${esc(T('Instalar o Lumen'))}</button>`:ios?`<ol><li>${esc(T('Abra este link no Safari.'))}</li><li>${esc(T('Toque em Compartilhar (o quadrado com a seta para cima).'))}</li><li>${esc(T('Escolha Adicionar à Tela de Início e toque em Adicionar.'))}</li></ol>`:`<ol><li>${esc(T('Abra este link no Chrome.'))}</li><li>${esc(T('Toque no menu de três pontos.'))}</li><li>${esc(T('Escolha Instalar app ou Adicionar à tela inicial.'))}</li></ol>`}${standalone?'':guia}<p class="small">${esc(T('Instalado, o Lumen abre em tela cheia, com ícone próprio, e funciona sem internet depois da primeira vez.'))}</p>`)}
+function instModo(){const u=navigator.userAgent||'',ios=/iphone|ipad|ipod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+ if(instalado())return 'instalado';
+ if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Line\/|Pinterest|Twitter/i.test(u))return 'inapp';
+ if(ios)return /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(u)?'ios-outro':'ios';
+ if(installEvt)return 'nativo';
+ if(/SamsungBrowser/i.test(u))return 'samsung';
+ return 'android'}
+function installPanel(){const m=instModo(),ios=/iphone|ipad|ipod/i.test(navigator.userAgent),link=location.origin+location.pathname;
+ const guia=`<img class="lguia" src="ajuda/instalar-${ios?'iphone':'android'}.jpg" alt="${esc(T('Passo a passo para instalar o Lumen'))}"><p class="small"><a href="ajuda/instalar-android.jpg" target="_blank" rel="noopener">${esc(T('Passo a passo no Android'))}</a> · <a href="ajuda/instalar-iphone.jpg" target="_blank" rel="noopener">${esc(T('no iPhone'))}</a></p>`;
+ const copiar=`<button class="pri" data-lp="cplink" data-u="${esc(link)}">${esc(T('Copiar o link'))}</button>`;
+ const corpo={
+  instalado:`<p>${esc(T('O Lumen já está instalado neste aparelho.'))}</p>`,
+  nativo:`<p>${esc(T('Toque no botão para colocar o Lumen na tela inicial.'))}</p><button class="pri" data-lp="install">${esc(T('Instalar o Lumen'))}</button>`,
+  inapp:`<p><b>${esc(T('Você está no navegador de outro app (Instagram, Facebook ou TikTok), e ele não deixa instalar.'))}</b></p><ol><li>${esc(T('Toque nos três pontinhos, no canto da tela.'))}</li><li>${esc(ios?T('Escolha Abrir no Safari.'):T('Escolha Abrir no Chrome (ou no navegador).'))}</li><li>${esc(T('Lá, volte aqui e toque em Instalar.'))}</li></ol><p class="small">${esc(T('Se não achar a opção, copie o link e cole no navegador:'))}</p>${copiar}`,
+  'ios-outro':`<p><b>${esc(T('No iPhone, só dá para instalar pelo Safari.'))}</b></p><ol><li>${esc(T('Copie o link.'))}</li><li>${esc(T('Abra o Safari e cole na barra de endereço.'))}</li><li>${esc(T('Toque em Compartilhar e em Adicionar à Tela de Início.'))}</li></ol>${copiar}`,
+  ios:`<ol><li>${esc(T('Toque em Compartilhar (o quadrado com a seta para cima). Se não aparecer, toque em ⋯ primeiro.'))}</li><li>${esc(T('Escolha Adicionar à Tela de Início e toque em Adicionar.'))}</li></ol>`,
+  samsung:`<ol><li>${esc(T('Toque no menu (as três linhas, embaixo à direita).'))}</li><li>${esc(T('Escolha Adicionar página a e depois Tela inicial.'))}</li></ol>`,
+  android:`<ol><li>${esc(T('Toque no menu de três pontos, no canto de cima.'))}</li><li>${esc(T('Escolha Instalar app ou Adicionar à tela inicial.'))}</li></ol><p class="small">${esc(T('Se a opção não aparecer, abra este link no Chrome.'))}</p>`}[m];
+ panel(`<h2>${esc(T('Instalar no celular'))}</h2>${corpo}${m==='instalado'||m==='nativo'?'':guia}<p class="small">${esc(T('Instalado, o Lumen abre em tela cheia, com ícone próprio, e funciona sem internet depois da primeira vez.'))}</p>`)}
 function importPanel(msg){panel(`<h2>${esc(T('Importar dados'))}</h2><p>${esc(T('Escolha o arquivo .json com os seus dados (por exemplo, o que veio do Lumen antigo). O que estiver no arquivo substitui o que está no app.'))}</p><input type="file" id="lpf" accept=".json,application/json" aria-label="${esc(T('Arquivo de dados'))}"><p id="lpm" class="small">${esc(T(msg||''))}</p>`);
  document.getElementById('lpf').onchange=e=>doImport(e.target.files[0])}
 async function doImport(f){const m=document.getElementById('lpm'),say=t=>{if(m)m.textContent=T(t)};if(!f)return;
@@ -447,10 +467,13 @@ async function pact(k,b){const toast=t=>window.LUMEN_APP&&window.LUMEN_APP.toast
    await modPanel(r===true?'Avisos ligados. Chegou um e-mail de teste no seu Gmail.':r===null?'Avisos salvos. Veja se chegou um e-mail de teste no seu Gmail.':'Salvo, mas o teste falhou. Confira se o Apps Script foi publicado para Qualquer pessoa.')}
   catch(x){say('Não foi possível salvar. Atualize as regras do Firebase primeiro.')}return}
  if(k==='teste'){say('Enviando…');const r=await aviso('teste');say(r===true?'Enviado. Veja o seu Gmail.':r===null?'Enviado. Veja se chegou no seu Gmail.':'O teste falhou. Confira se o Apps Script foi publicado para Qualquer pessoa.');return}
+ if(k==='cplink'){const u=b.dataset.u;try{await navigator.clipboard.writeText(u);b.textContent=T('Link copiado')}catch(e){prompt(T('Copie o link:'),u)}return}
  if(k==='install'){if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null}closePanel();return}
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+window.addEventListener('appinstalled',()=>{installEvt=null;const b=document.getElementById('instb');if(b)b.remove()});
 window.LUMEN={
+ inst:()=>instModo(),
  libOk:()=>libAccess||isMod,
  esperaLiga,
  perfil:o=>{Object.assign(PERF,o);if(TESTE)return;if(usoRef&&o.user)F.setDoc(usoRef,{user:o.user},{merge:true}).catch(()=>{})},
