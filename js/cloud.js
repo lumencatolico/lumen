@@ -249,13 +249,13 @@ function bindLogin(){const b=document.getElementById('lgin');if(b)b.onclick=logi
 const dia=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const myMail=()=>(me&&me.email||'').toLowerCase();
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
-/* todos entram; a biblioteca depende da linha em "acesso". O dono vira moderador sozinho no primeiro login. */
+/* todos entram e têm tudo liberado (Biblioteca e Confissão abertas desde 15/12/2026). O dono vira moderador sozinho no primeiro login. */
 async function checkAccess(u){const em=(u.email||'').toLowerCase(),ref=F.doc(fs,'acesso/'+em),okKey='lumen-ok-'+u.uid;
  try{const s=await F.getDoc(ref);
   if(s.exists()){isMod=!!s.data().mod;libAccess=true}
-  else{try{await timeout(F.setDoc(ref,{mod:true,email:em,add:dia()}),5000);isMod=true;libAccess=true}catch(e){isMod=false;libAccess=false}}
+  else{try{await timeout(F.setDoc(ref,{mod:true,email:em,add:dia()}),5000);isMod=true;libAccess=true}catch(e){isMod=false;libAccess=true}}
   localStorage.setItem(okKey,isMod?'mod':libAccess?'ok':'')}
- catch(e){const k=localStorage.getItem(okKey);isMod=k==='mod';libAccess=!!k}
+ catch(e){const k=localStorage.getItem(okKey);isMod=k==='mod';libAccess=true}
  if(!libAccess){try{const p=await F.getDoc(F.doc(fs,'pedidos/'+em));pedido=p.exists()?p.data():null;if(pedido)pedido.t=ms(pedido.quando)||Date.now()}catch(e){pedido=null}
   try{F.onSnapshot(ref,s=>{if(s.exists()&&!libAccess){libAccess=true;pedido=null;localStorage.setItem(okKey,'ok');const ap=window.LUMEN_APP;if(ap){ap.toast(T('Biblioteca e Confissão liberadas. Bom caminho!'));ap.render()}}},()=>{})}catch(e){}}}
 function sameDevice(u){const last=localStorage.getItem('lumen-uid');if(last&&last!==u.uid){const keep=['abba-lang','abba-look','abba-reader'];Object.keys(localStorage).filter(k=>k.startsWith('abba-')&&!keep.includes(k)).forEach(k=>localStorage.removeItem(k));idb.clear().catch(()=>{})}localStorage.setItem('lumen-uid',u.uid)}
@@ -278,7 +278,7 @@ async function start(){
   if(!first){if(!u||(me&&u.uid!==me.uid))location.reload();return}
   if(!u){show(loginHtml(''));bindLogin();return}
   first=false;me=u;
-  if(TESTE){isMod=false;libAccess=false;pedido=null;bootApp();return}
+  if(TESTE){isMod=false;libAccess=true;pedido=null;bootApp();return}
   await checkAccess(u);
   sameDevice(u);bootApp()});
 }

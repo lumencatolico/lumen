@@ -700,9 +700,9 @@ const LUMEN_URL='https://lumencatolico.github.io/lumen/';
 const conviteTxt=()=>['Oi! Quero te indicar o Lumen, um app católico.',
  'Sou o Pedro e desenvolvi o Lumen para ajudar quem tem dificuldade de viver a fé no dia a dia: rezar com constância, se preparar para a confissão e estudar a fé.',
  'No app você encontra:\n• Terço guiado, Via-Sacra, novenas e orações\n• Frases para cada momento do dia e do tempo da Igreja\n• 120 santos, com a vida e a intercessão de cada um\n• Exame de consciência e preparação para a confissão\n• Uma biblioteca católica com leitor',
- 'A Confissão e a Biblioteca abrem por pedido: são as áreas mais pessoais do app, e eu libero uma por uma. É só pedir dentro do app. É grátis e eu libero em até 24 horas.',
+ 'É tudo grátis e já vem liberado, inclusive a Confissão e a Biblioteca.',
  'Abra o link, entre com a sua conta Google e pronto:'].join('\n\n');
-const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app, quem fez e como liberar a Confissão e a Biblioteca, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button><button data-a="convguia">Enviar o passo a passo (imagens)</button></div>`;
+const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app e quem fez, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button><button data-a="convguia">Enviar o passo a passo (imagens)</button></div>`;
 V.voce=()=>{const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
  const days=16*7,start=addD(agora(),-(days-1)-agora().getDay());
  const act={},add=(d,n)=>act[d]=(act[d]||0)+n;
