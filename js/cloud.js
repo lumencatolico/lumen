@@ -79,6 +79,29 @@ const st=document.createElement('style');st.textContent=`
 @keyframes lOut{to{opacity:0;visibility:hidden}}
 @keyframes lWalk{from{opacity:0;transform:translate(var(--dx,0),24px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#lgate .lx *{animation-delay:0s!important;animation-duration:.01s!important}#lgate .larco{stroke-dashoffset:0}}
+#iosg{position:fixed;inset:0;z-index:10001;background:rgba(10,12,12,.58);display:flex;flex-direction:column;align-items:center;padding:16px;font-family:"Figtree",system-ui,sans-serif;--ig-card:#fffdf9;--ig-ink:#22201c;--ig-mute:#6e6a62;--ig-acc:#7f1d2d;--ig-gold:#e8c873;animation:igIn .3s cubic-bezier(.4,0,.2,1) both}
+:root[data-theme=dark] #iosg{--ig-card:#17201d;--ig-ink:#e9eeea;--ig-mute:#9aa59f;--ig-acc:#86aaf2}
+#iosg.bot{justify-content:flex-end;padding-bottom:6px}#iosg.top{justify-content:flex-start;padding-top:6px}
+#iosg .ig-card{width:100%;max-width:420px;background:var(--ig-card);color:var(--ig-ink);border-radius:20px;padding:18px 18px 14px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+#iosg.top .ig-card{order:2;margin-top:8px}#iosg.bot .ig-card{margin-bottom:8px}
+#iosg .ig-k{margin:0 0 10px;font:400 22px "Newsreader",Georgia,serif}
+#iosg ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#iosg li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;color:var(--ig-mute)}
+#iosg li.on{color:var(--ig-ink)}#iosg li b{color:var(--ig-ink)}
+#iosg .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--ig-acc) 14%,transparent);color:var(--ig-acc)}
+#iosg li.on .n{background:var(--ig-acc);color:var(--ig-card)}
+#iosg .ig-sh{width:18px;height:18px;vertical-align:-3px;color:var(--ig-acc)}
+#iosg .ig-b{display:flex;gap:10px;margin-top:14px}
+#iosg .ig-b button{flex:1;min-height:46px;border-radius:99px;font:600 15px "Figtree",system-ui,sans-serif;cursor:pointer}
+#iosg .ig-ok{background:var(--ig-acc);color:var(--ig-card);border:0}
+#iosg .ig-img{background:transparent;color:var(--ig-ink);border:1px solid color-mix(in srgb,var(--ig-ink) 20%,transparent)}
+#iosg button:focus-visible{outline:2px solid var(--ig-gold);outline-offset:2px}
+#iosg .ig-seta{width:40px;height:64px;color:var(--ig-gold);filter:drop-shadow(0 0 10px rgba(232,200,115,.8));animation:igBob 1.1s cubic-bezier(.4,0,.2,1) infinite alternate}
+#iosg.top .ig-seta{order:1;align-self:flex-end;margin-right:8px;transform:rotate(180deg);animation-name:igBobUp}
+@keyframes igIn{from{opacity:0}}
+@keyframes igBob{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+@keyframes igBobUp{from{transform:rotate(180deg) translateY(-6px)}to{transform:rotate(180deg) translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#iosg,#iosg .ig-seta{animation:none}}
 #lpanel{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 #lpanel .in{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + var(--safe))}
 #lpanel h2{font-family:var(--fh);font-weight:500;margin:0 0 10px}
@@ -221,7 +244,7 @@ async function login(){const b=document.getElementById('lgin');if(b)b.disabled=t
   if(/popup-blocked|operation-not-supported|web-storage/.test(c)){try{await A.signInWithRedirect(auth,prov);return}catch(e2){}}
   if(/popup-closed|cancelled-popup/.test(c)){show(loginHtml(''));bindLogin();return}
   show(loginHtml(/network/.test(c)?'Sem conexão. Tente de novo com internet.':/unauthorized-domain/.test(c)?'Este endereço ainda não está autorizado no Firebase.':'Não foi possível entrar. Tente de novo.'));bindLogin()}}
-function bindLogin(){const b=document.getElementById('lgin');if(b)b.onclick=login;const bi=document.getElementById('linst');if(bi)bi.onclick=installPanel;const x=document.getElementById('lx');if(!x)return;
+function bindLogin(){const b=document.getElementById('lgin');if(b)b.onclick=login;const bi=document.getElementById('linst');if(bi){bi.onclick=()=>installPanel();iosGuideAuto()}const x=document.getElementById('lx');if(!x)return;
  x.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.dataset.l===lang0())return;localStorage.setItem('abba-lang',JSON.stringify(b.dataset.l));try{sessionStorage.setItem('lumen-intro','1')}catch(e){}location.reload()})}
 const dia=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const myMail=()=>(me&&me.email||'').toLowerCase();
@@ -416,14 +439,27 @@ function instModo(){const u=navigator.userAgent||'',ios=/iphone|ipad|ipod/i.test
  if(installEvt)return 'nativo';
  if(/SamsungBrowser/i.test(u))return 'samsung';
  return 'android'}
-function installPanel(){const m=instModo(),ios=/iphone|ipad|ipod/i.test(navigator.userAgent),link=location.origin+location.pathname;
+function iosGuide(){const chrome=instModo()==='ios-outro';closePanel();let g=document.getElementById('iosg');if(g)g.remove();
+ g=document.createElement('div');g.id='iosg';g.className=chrome?'top':'bot';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label',T('Como instalar o Lumen no iPhone'));
+ const seta=`<div class="ig-seta" aria-hidden="true"><svg viewBox="0 0 40 64"><path d="M20 4v52M6 42l14 16 14-16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+ const share=`<svg class="ig-sh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+ g.innerHTML=`<div class="ig-card"><p class="ig-k">${esc(T('Instalar no iPhone'))}</p><ol>
+  <li class="on"><span class="n">1</span><span>${esc(T('Toque em'))} ${share} <b>${esc(T('Compartilhar'))}</b> ${esc(chrome?T('aqui em cima, ao lado do endereço.'):T('aqui embaixo, na barra do Safari. Se não aparecer, toque em ⋯ primeiro.'))}</span></li>
+  <li><span class="n">2</span><span>${esc(T('Role a lista e toque em'))} <b>${esc(T('Adicionar à Tela de Início'))}</b>.</span></li>
+  <li><span class="n">3</span><span>${esc(T('Se aparecer "Abrir como App Web", deixe ligado. Toque em'))} <b>${esc(T('Adicionar'))}</b>.</span></li></ol>
+  <div class="ig-b"><button class="ig-ok" data-ig="ok">${esc(T('Entendi'))}</button><button class="ig-img" data-ig="img">${esc(T('Ver em imagem'))}</button></div></div>${seta}`;
+ document.body.appendChild(g);try{localStorage.setItem('iosg-visto',Date.now())}catch(e){}
+ g.addEventListener('click',e=>{const b=e.target.closest('[data-ig]');if(!b&&e.target!==g)return;g.remove();if(b&&b.dataset.ig==='img')installPanel(true)});
+ const ok=g.querySelector('.ig-ok');if(ok)ok.focus()}
+function iosGuideAuto(){const m=instModo();if(m!=='ios'&&m!=='ios-outro')return;let v=0;try{v=+localStorage.getItem('iosg-visto')||0}catch(e){}if(Date.now()-v<3*864e5)return;setTimeout(()=>{if(!document.getElementById('iosg'))iosGuide()},3400)}
+function installPanel(img){const m=instModo();if(!img&&(m==='ios'||m==='ios-outro'))return iosGuide();const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),link=location.origin+location.pathname;
  const guia=`<img class="lguia" src="ajuda/instalar-${ios?'iphone':'android'}.jpg" alt="${esc(T('Passo a passo para instalar o Lumen'))}"><p class="small"><a href="ajuda/instalar-android.jpg" target="_blank" rel="noopener">${esc(T('Passo a passo no Android'))}</a> · <a href="ajuda/instalar-iphone.jpg" target="_blank" rel="noopener">${esc(T('no iPhone'))}</a></p>`;
  const copiar=`<button class="pri" data-lp="cplink" data-u="${esc(link)}">${esc(T('Copiar o link'))}</button>`;
  const corpo={
   instalado:`<p>${esc(T('O Lumen já está instalado neste aparelho.'))}</p>`,
   nativo:`<p>${esc(T('Toque no botão para colocar o Lumen na tela inicial.'))}</p><button class="pri" data-lp="install">${esc(T('Instalar o Lumen'))}</button>`,
   inapp:`<p><b>${esc(T('Você está no navegador de outro app (Instagram, Facebook ou TikTok), e ele não deixa instalar.'))}</b></p><ol><li>${esc(T('Toque nos três pontinhos, no canto da tela.'))}</li><li>${esc(ios?T('Escolha Abrir no Safari.'):T('Escolha Abrir no Chrome (ou no navegador).'))}</li><li>${esc(T('Lá, volte aqui e toque em Instalar.'))}</li></ol><p class="small">${esc(T('Se não achar a opção, copie o link e cole no navegador:'))}</p>${copiar}`,
-  'ios-outro':`<p><b>${esc(T('No iPhone, só dá para instalar pelo Safari.'))}</b></p><ol><li>${esc(T('Copie o link.'))}</li><li>${esc(T('Abra o Safari e cole na barra de endereço.'))}</li><li>${esc(T('Toque em Compartilhar e em Adicionar à Tela de Início.'))}</li></ol>${copiar}`,
+  'ios-outro':`<ol><li>${esc(T('Toque em Compartilhar (o quadrado com a seta para cima, ao lado do endereço).'))}</li><li>${esc(T('Escolha Adicionar à Tela de Início e toque em Adicionar.'))}</li></ol><p class="small">${esc(T('Se a opção não aparecer, atualize o navegador ou abra o link no Safari:'))}</p>${copiar}`,
   ios:`<ol><li>${esc(T('Toque em Compartilhar (o quadrado com a seta para cima). Se não aparecer, toque em ⋯ primeiro.'))}</li><li>${esc(T('Escolha Adicionar à Tela de Início e toque em Adicionar.'))}</li></ol>`,
   samsung:`<ol><li>${esc(T('Toque no menu (as três linhas, embaixo à direita).'))}</li><li>${esc(T('Escolha Adicionar página a e depois Tela inicial.'))}</li></ol>`,
   android:`<ol><li>${esc(T('Toque no menu de três pontos, no canto de cima.'))}</li><li>${esc(T('Escolha Instalar app ou Adicionar à tela inicial.'))}</li></ol><p class="small">${esc(T('Se a opção não aparecer, abra este link no Chrome.'))}</p>`}[m];
