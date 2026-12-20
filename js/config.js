@@ -9,3 +9,5 @@ window.LUMEN_CONFIG={
   appId:"1:322967671030:web:02d43e9663e45596b01cd7"
  }
 };
+/* Suporte: quando o WhatsApp e o e-mail do Lumen existirem, coloque aqui (WhatsApp só números, com o código do país). */
+window.LUMEN_SUPORTE={whats:'',email:''};

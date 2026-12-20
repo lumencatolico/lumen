@@ -765,7 +765,10 @@
     "para": "23/22",
     "n": 1
    }
-  ]
+  ],
+  "fora": true,
+  "link": "https://www.vatican.va/content/benedict-xvi/pt/encyclicals/documents/hf_ben-xvi_enc_20071130_spe-salvi.html",
+  "motivo": "O texto em português tem direitos da Libreria Editrice Vaticana, por isso não fica dentro do Lumen. A encíclica inteira está de graça no site do Vaticano."
  },
  {
   "id": "confissoes",
@@ -1212,6 +1215,8 @@
     "para": "Caldeia",
     "n": 1
    }
-  ]
+  ],
+  "ate": "2026-12-31",
+  "motivo": "Esta tradução pode ter direitos autorais, por isso saiu da biblioteca em 1º de janeiro. Estamos preparando uma tradução livre de direitos."
  }
 ]
