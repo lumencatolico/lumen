@@ -10,6 +10,7 @@ const gate=document.getElementById('lgate');
 const PART=250000; // caracteres por parte (cada documento do Firestore tem no máximo 1 MB)
 const KEYS=['perfil','rot','ter','ora','dia','nov','con','med','esc','liv','can','cam'];
 let APAGANDO=false;
+let ESPERA=false;
 let A,F,auth,fs,me=null,isMod=false,libAccess=false,pedido=null,PEND=0,AVISO=null,booted=false,installEvt=null;
 const TESTE=sessionStorage.getItem('lumen-teste')==='1';
 /* se o app foi fechado no meio de um teste, devolve os dados do moderador */
@@ -64,6 +65,8 @@ html.natal #lgate{--e-bg:#f6f0e2;--e-card:#fffbf1;--e-line:#e6d9bd;--e-gold:#a58
 @media (max-height:700px){#lgate .lstage{width:124px;height:124px}#lgate .lname{font-size:48px}#lgate .lsaints{height:52px;margin-top:10px}#lgate .lsaints .px{width:38px}}
 @media (max-height:600px){#lgate .lsaints{display:none}}
 #lgate .lfala{margin:6px 0 0;font-size:14px;color:var(--e-mute);font-weight:600;animation:lFade .4s 1.55s both;min-height:1.2em}
+#lgate .vnome{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--e-line);background:var(--e-card);color:var(--e-ink);font:400 16px Figtree,system-ui,sans-serif;padding:0 16px;box-sizing:border-box}
+#lgate .vnome:focus-visible{outline:2px solid var(--e-lap);outline-offset:2px}
 #lgate .lnote{font-size:13px}#lgate .lnote a{color:inherit;text-decoration:underline;display:inline-block;padding:6px 0}
 #lgate .linst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;border-radius:99px;border:1.5px solid var(--e-lap);background:transparent;color:var(--e-lap);font:600 15px "Figtree",system-ui,sans-serif;cursor:pointer}
 #lgate .linst svg{width:18px;height:18px}
@@ -348,18 +351,55 @@ const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Er
 async function checkAccess(u){const em=(u.email||'').toLowerCase(),ref=F.doc(fs,'acesso/'+em),okKey='lumen-ok-'+u.uid;
  try{const s=await F.getDoc(ref);
   if(s.exists()){isMod=!!s.data().mod;libAccess=true}
-  else{isMod=false;libAccess=true} /* não grava nada aqui: sem internet, a gravação ficava na fila e o app esperava 5 s; quem é moderador já tem a linha em acesso/ */
+  else{isMod=false;libAccess=true;if(!(await vagaOk(u,false))){ESPERA=true;return}} /* não grava nada aqui: sem internet, a gravação ficava na fila e o app esperava 5 s; quem é moderador já tem a linha em acesso/ */
   localStorage.setItem(okKey,isMod?'mod':libAccess?'ok':'')}
  catch(e){const k=localStorage.getItem(okKey);isMod=k==='mod';libAccess=true}
  if(!libAccess){try{const p=await F.getDoc(F.doc(fs,'pedidos/'+em));pedido=p.exists()?p.data():null;if(pedido)pedido.t=ms(pedido.quando)||Date.now()}catch(e){pedido=null}
   try{F.onSnapshot(ref,s=>{if(s.exists()&&!libAccess){libAccess=true;pedido=null;localStorage.setItem(okKey,'ok');const ap=window.LUMEN_APP;if(ap){ap.toast(T('Biblioteca e Confissão liberadas. Bom caminho!'));ap.render()}}},()=>{})}catch(e){}}}
+/* ---------- vagas: a partir de 1/01/2027 cada conta nova ocupa uma das vagas (config/vagas: max e usadas).
+   Quem já usava o Lumen antes (uso/uid com "desde" anterior), o moderador e quem ele liberou (acesso/) não contam.
+   As regras do Firebase garantem que "usadas" nunca passa de "max". Sem internet, sem regras novas ou sem config/vagas, ninguém fica de fora. */
+const VAGAS_DESDE=new Date(2027,0,1).getTime();
+const VAGAS_HOJE=()=>window.LUMEN_VAGAS_TESTE!==undefined?!!window.LUMEN_VAGAS_TESTE:Date.now()>=VAGAS_DESDE;
+async function vagaOk(u,temAcesso){if(isMod||temAcesso||!VAGAS_HOJE())return true;
+ const uid=u.uid,vRef=F.doc(fs,'vagas/'+uid),cRef=F.doc(fs,'config/vagas');
+ try{const us=await timeout(F.getDoc(F.doc(fs,'uso/'+uid)),5000);if(us.exists()){const d=ms(us.data().desde);if(!d||d<VAGAS_DESDE)return true}
+  const v=await timeout(F.getDoc(vRef),5000);if(v.exists())return true;
+  const c=await timeout(F.getDoc(cRef),5000);if(!c.exists())return true;
+  const {max,usadas}=c.data();if(typeof max!=='number')return true;
+  if((usadas||0)>=max)return false;
+  try{const b=F.writeBatch(fs);b.set(vRef,{quando:F.serverTimestamp()});b.update(cRef,{usadas:F.increment(1)});await timeout(b.commit(),8000);
+   F.deleteDoc(F.doc(fs,'pedidos/'+(u.email||'').toLowerCase())).catch(()=>{});return true}
+  catch(e){return !/permission/.test((e&&e.code)||'')} /* recusado = a última vaga acabou de ser ocupada */
+ }catch(e){return true}}
+async function devolveVaga(uid){try{const vRef=F.doc(fs,'vagas/'+uid),v=await F.getDoc(vRef);if(!v.exists())return;
+ const b=F.writeBatch(fs);b.delete(vRef);b.update(F.doc(fs,'config/vagas'),{usadas:F.increment(-1)});await timeout(b.commit(),8000)}catch(e){}}
+let ESPED=null;
+async function esperaTela(u,msg){const em=(u.email||'').toLowerCase();
+ if(ESPED===null){try{const p=await F.getDoc(F.doc(fs,'pedidos/'+em));ESPED=p.exists()?p.data().status:false}catch(e){ESPED=false}}
+ const sai=`<button class="alt" id="vsai">${esc(T('Sair desta conta'))}</button>`;
+if(ESPED==='recusado'){show(`<p class="ltag" style="animation:none">${esc(T('As vagas do Lumen estão esgotadas.'))}</p><p>${esc(T('Você não está mais na lista de espera. Quando abrir uma vaga, é só abrir o Lumen de novo.'))}</p><button class="gbtn" id="vtenta">${esc(T('Abrir de novo'))}</button>${sai}`)}
+ else show(ESPED?`<p class="ltag" style="animation:none">${esc(T('Você está na lista de espera.'))}</p><p>${esc(T('Quando abrir uma vaga, é só abrir o Lumen de novo e você entra direto.'))}</p>${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="vtenta">${esc(T('Abrir de novo'))}</button>${sai}`
+  :`<p class="ltag" style="animation:none">${esc(T('As vagas do Lumen estão esgotadas.'))}</p><p>${esc(T('O Lumen cresce devagar, para cuidar bem de quem já está caminhando. Entre na lista de espera e você é avisado aqui assim que abrir uma vaga.'))}</p>
+  <label class="lnote" for="vnome" style="display:block;text-align:left;margin-top:14px">${esc(T('Um nome de usuário para a lista (opcional)'))}</label><input id="vnome" class="vnome" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="maria.silva">
+  ${msg?`<p class="err" role="alert">${esc(T(msg))}</p>`:''}<button class="gbtn" id="vfila">${esc(T('Entrar na lista de espera'))}</button>${sai}`);
+ const g=id=>document.getElementById(id);
+ g('vsai').onclick=()=>A.signOut(auth).catch(()=>location.reload());
+ if(g('vtenta'))g('vtenta').onclick=()=>location.reload();
+ if(g('vfila'))g('vfila').onclick=async()=>{const b=g('vfila');let nm=(g('vnome').value||'').trim().toLowerCase().replace(/^@/,'');
+  if(nm&&(!/^[a-z0-9._]{3,20}$/.test(nm)||(window.LUMEN_FILTRO&&window.LUMEN_FILTRO.ofensivo(nm)))){esperaTela(u,'Use de 3 a 20 letras sem acento, números, ponto ou _.');return}
+  b.disabled=true;b.textContent=T('Enviando…');
+  try{await timeout(F.setDoc(F.doc(fs,'pedidos/'+em),{email:em,uid:u.uid,user:nm,status:'pendente',quando:F.serverTimestamp()}),8000);ESPED='pendente';aviso('pedido',{user:nm}).catch(()=>{});esperaTela(u)}
+  catch(e){ESPED=null;esperaTela(u,'Não foi possível entrar na lista. Confira a internet e tente de novo.')}};
+ /* se o moderador liberar, a pessoa entra sem precisar fazer nada */
+ try{F.onSnapshot(F.doc(fs,'acesso/'+em),s=>{if(s.exists())location.reload()},()=>{})}catch(e){}}
 function sameDevice(u){const last=localStorage.getItem('lumen-uid');if(last&&last!==u.uid){const keep=['abba-lang','abba-look','abba-reader'];Object.keys(localStorage).filter(k=>k.startsWith('abba-')&&!keep.includes(k)).forEach(k=>localStorage.removeItem(k));idb.clear().catch(()=>{})}localStorage.setItem('lumen-uid',u.uid)}
 function bootApp(){if(booted)return;booted=true;const lx0=document.getElementById('lx');if(lx0)lx0.classList.add('carrega');INTRO.then(()=>{const sl=document.getElementById('lslot');if(!appOk&&sl)sl.innerHTML=`<p>${esc(T('Abrindo…'))}</p>`});
  setTimeout(()=>{const sl=document.getElementById('lslot');if(!appOk&&sl&&!sl.querySelector('.lnota'))sl.insertAdjacentHTML('beforeend',`<p class="lnota">${esc(T('Está demorando mais que o normal. Confira a internet.'))}</p>`)},9000);const c=caps();window.claude={use:async k=>c[k]||null};hookFetch();
  const s=document.createElement('script');s.src='js/app.js';s.onload=()=>{appOk=true;hideGate();afterBoot()};s.onerror=()=>show(`<p class="err">${esc(T('Não foi possível abrir o app. Verifique a conexão e tente de novo.'))}</p>`);document.body.appendChild(s)}
 function afterBoot(){if(TESTE){testeBarra();return}startUso();
  if(APROV||MODH){setTimeout(()=>{if(isMod)modPanel('',APROV?decodeURIComponent(APROV):'');else window.LUMEN_APP&&window.LUMEN_APP.toast(T('Este link é só para o moderador.'))},700);return}
- if(isMod)setTimeout(async()=>{const l=await pendentes();if(l.length&&window.LUMEN_APP){window.LUMEN_APP.toast(l.length===1?T('1 pedido de acesso esperando você. Veja na aba Moderador.'):T('Pedidos de acesso esperando você:')+' '+l.length);window.LUMEN_APP.render()}},1500)}
+ if(isMod)setTimeout(async()=>{const l=await pendentes();if(l.length&&window.LUMEN_APP){window.LUMEN_APP.toast(l.length===1?T('1 pessoa na lista de espera. Veja na aba Moderador.'):T('Pessoas na lista de espera:')+' '+l.length);window.LUMEN_APP.render()}},1500)}
 
 async function start(){
  if(!CFG.apiKey){show(`<p>${esc(T('O app ainda não foi ligado ao Firebase.'))}</p>`);return}
@@ -376,7 +416,7 @@ async function start(){
   first=false;me=u;
   if(TESTE){isMod=false;libAccess=true;pedido=null;bootApp();return}
   await checkAccess(u);
-  sameDevice(u);bootApp()});
+  sameDevice(u);if(ESPERA){esperaTela(u);return}bootApp()});
 }
 
 /* ---------- uso do app: quando e por quanto tempo (o moderador vê no painel) ---------- */
@@ -451,10 +491,11 @@ let MODARGS={msg:'',foco:''},modBusy=false;
 async function modPanel(msg,foco){MODARGS={msg:msg||'',foco:foco||''};if(location.hash!=='#mod')location.hash='#mod';else modFill()}
 const modHtml=()=>`<div class="modpg"><p class="small modsub">${esc(T('Área só sua. Ninguém mais vê esta aba.'))}</p><div id="lmod"><p class="small">${esc(T('Carregando…'))}</p></div></div>`;
 async function modFill(){if(modBusy)return;modBusy=true;const {msg,foco}=MODARGS;MODARGS={msg:'',foco:''};
- try{const [u,a,p,c,nm,sd]=await Promise.allSettled([lista('uso'),lista('acesso'),lista('pedidos'),F.getDoc(F.doc(fs,'config/geral')),F.getDoc(F.doc(fs,'nomes/_teste')),lista('saidas')]);
- const regrasVelhas=[u,p,c,nm,sd].some(x=>x.status==='rejected'&&/permission/.test((x.reason&&x.reason.code)||''));
+ try{const [u,a,p,c,nm,sd,vg,vc]=await Promise.allSettled([lista('uso'),lista('acesso'),lista('pedidos'),F.getDoc(F.doc(fs,'config/geral')),F.getDoc(F.doc(fs,'nomes/_teste')),lista('saidas'),lista('vagas'),F.getDoc(F.doc(fs,'config/vagas'))]);
+ const regrasVelhas=[u,p,c,nm,sd,vg].some(x=>x.status==='rejected'&&/permission/.test((x.reason&&x.reason.code)||''));
  if(c.status==='fulfilled')AVISO=c.value.exists()&&c.value.data().aviso||'';
- MOD={uso:u.status==='fulfilled'?u.value:[],acesso:a.status==='fulfilled'?a.value:[],pedidos:p.status==='fulfilled'?p.value:[],saidas:sd.status==='fulfilled'?sd.value:[],regrasVelhas,foco,msg};
+ MOD={uso:u.status==='fulfilled'?u.value:[],acesso:a.status==='fulfilled'?a.value:[],pedidos:p.status==='fulfilled'?p.value:[],saidas:sd.status==='fulfilled'?sd.value:[],vagas:vc.status==='fulfilled'&&vc.value.exists()?vc.value.data():null,vagasN:vg.status==='fulfilled'?vg.value.length:null,regrasVelhas,foco,msg};
+ if(!MOD.vagas&&vc.status==='fulfilled'&&!regrasVelhas){try{await F.setDoc(F.doc(fs,'config/vagas'),{max:100,usadas:0});MOD.vagas={max:100,usadas:0}}catch(e){}} /* cria as 100 vagas na primeira vez que o dono abre o painel */
  for(const x of [...MOD.acesso,...MOD.pedidos])x.h=await hashMail(x.email);for(const x of MOD.uso)if(!x.h&&x.email)x.h=await hashMail(x.email);
  const el=document.getElementById('lmod');if(!el)return;
  if(a.status==='rejected'){el.innerHTML=`<p class="err">${esc(T('Não foi possível carregar. Verifique a conexão.'))}</p>`;return}
@@ -474,9 +515,10 @@ function drawMod(){const el=document.getElementById('lmod');if(!el)return;const 
  const quem=x=>esc(arroba(x)||T('sem nome de usuário ainda'));
  let h='';
  if(msg)h+=`<p class="small"><b>${esc(T(msg))}</b></p>`;
- if(foco){h+=fc?`<div class="foco"><b data-noi18n>${quem(fc)}</b>${lib.has(fc.h)?`<p>${esc(T('Já tem a Biblioteca e a Confissão liberadas.'))}</p>`:`<p>${esc(T('Pediu acesso à Biblioteca e à Confissão.'))}</p><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(fc.email)}" data-u="${esc(fc.user||'')}">${esc(T('Aprovar'))}</button>${fc.status==='pendente'?`<button data-lp="recusar" data-e="${esc(fc.email)}">${esc(T('Recusar'))}</button>`:''}</div>`}</div>`:`<div class="foco"><p>${esc(T('Esse pedido já foi resolvido.'))}</p></div>`}
+ if(foco){h+=fc?`<div class="foco"><b data-noi18n>${quem(fc)}</b>${lib.has(fc.h)?`<p>${esc(T('Já foi liberada para entrar.'))}</p>`:`<p>${esc(T('Está na lista de espera.'))}</p><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(fc.email)}" data-u="${esc(fc.user||'')}">${esc(T('Liberar'))}</button>${fc.status==='pendente'?`<button data-lp="recusar" data-e="${esc(fc.email)}">${esc(T('Tirar da lista'))}</button>`:''}</div>`}</div>`:`<div class="foco"><p>${esc(T('Esse pedido já foi resolvido.'))}</p></div>`}
  if(regrasVelhas)h+=`<div class="alerta"><b>${esc(T('Falta um passo: atualizar as regras do Firebase.'))}</b><p class="small">${esc(T('As regras mudaram com as novidades do app. Sem atualizar, o nome de usuário pode se repetir e alguns recursos novos não funcionam.'))}</p><div class="row"><button class="pri" data-lp="cpregras">${esc(T('Copiar regras'))}</button><a class="btn" href="https://console.firebase.google.com/project/${esc(CFG.projectId)}/firestore/databases/-default-/rules" target="_blank" rel="noopener">${esc(T('Abrir o Firebase'))}</a></div></div>`;
- h+=`<h3>${esc(T('Pedidos de acesso'))} (${pend.length})</h3>`+(pend.length?pend.map(x=>`<div class="ps"><div class="nm" data-noi18n>${quem(x)}</div><div class="ds">${esc(T('Pediu'))} ${esc(quando(ms(x.quando)).replace('online agora','agora'))}</div><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-u="${esc(x.user||'')}">${esc(T('Aprovar'))}</button><button data-lp="recusar" data-e="${esc(x.email)}">${esc(T('Recusar'))}</button></div></div>`).join(''):`<p class="small">${esc(T('Nenhum pedido esperando.'))}</p>`);
+ {const vg=MOD.vagas;if(vg){const us=vg.usadas||0,cheio=us>=vg.max;h+=`<h3>${esc(T('Vagas'))}</h3><div class="tiles"><div class="tile"><b>${us} ${esc(T('de'))} ${vg.max}</b><span>${esc(T(cheio?'vagas usadas · lotado':'vagas usadas'))}</span></div></div><p class="small">${esc(T(Date.now()<VAGAS_DESDE?'Começam a contar em 1º de janeiro. Quem entrou antes não ocupa vaga.':'Quem entrou antes de 1º de janeiro e quem você liberou não ocupam vaga.'))}</p><div class="row"><input type="number" id="lpvmax" min="${us}" max="100000" value="${vg.max}" aria-label="${esc(T('Número de vagas'))}" inputmode="numeric" style="max-width:120px"><button class="pri" data-lp="vagasmax">${esc(T('Mudar o número de vagas'))}</button></div>`}}
+ h+=`<h3>${esc(T('Lista de espera'))} (${pend.length})</h3>${pend.length?`<p class="small">${esc(T('Liberar deixa a pessoa entrar mesmo com as vagas cheias. Para abrir vaga para toda a lista, aumente o número de vagas: quem está esperando entra ao abrir o app.'))}</p>`:''}`+(pend.length?pend.map(x=>`<div class="ps"><div class="nm" data-noi18n>${quem(x)}</div><div class="ds">${esc(T('Pediu'))} ${esc(quando(ms(x.quando)).replace('online agora','agora'))}</div><div class="row"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-u="${esc(x.user||'')}">${esc(T('Liberar'))}</button><button data-lp="recusar" data-e="${esc(x.email)}">${esc(T('Tirar da lista'))}</button></div></div>`).join(''):`<p class="small">${esc(T('Ninguém esperando.'))}</p>`);
  const AJV=(()=>{try{return JSON.parse(localStorage.getItem('lumen-ajuda-vista')||'[]')}catch(e){return []}})();const AJ=[];uso.forEach(x=>(x.ajuda||[]).forEach(a=>{const id=(x.id||'')+':'+a.d;if(!AJV.includes(id))AJ.push({...a,id,user:a.user||x.user||''})}));AJ.sort((a,b)=>b.d-a.d);
  h+=`<h3>${esc(T('Mensagens de ajuda'))} (${AJ.length})</h3>`+(AJ.length?AJ.map(a=>`<div class="ps"><div class="nm" data-noi18n>${esc(a.user?'@'+a.user:T('sem nome de usuário ainda'))}</div><div class="ds">${esc(new Date(a.d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</div><p style="white-space:pre-wrap;margin:6px 0">${esc(a.t)}</p>${a.c?`<p class="small" data-noi18n>${esc(T('Resposta para'))}: ${esc(a.c)}</p>`:''}<div class="row"><button data-lp="ajvista" data-id="${esc(a.id)}">${esc(T('Resolvida'))}</button></div></div>`).join(''):`<p class="small">${esc(T('Nenhuma mensagem nova.'))}</p>`);
  h+=`<h3>${esc(T('Resumo'))}</h3><div class="tiles">${[[pess.size,'contas'],[acesso.length,'com acesso'],[dur(t7).replace('menos de 1 min','<1 min'),'de uso na semana']].map(([n,l])=>`<div class="tile"><b>${esc(String(n))}</b><span>${esc(T(l))}</span></div>`).join('')}</div>`;
@@ -526,6 +568,7 @@ async function apagarConta(b){const say=t=>{const m=document.getElementById('apg
   const data=await F.getDocs(F.collection(fs,`users/${uid}/data`));const dd=[];data.forEach(d=>dd.push(d.id));for(const k of dd)await F.deleteDoc(F.doc(fs,`users/${uid}/data/${k}`));
   const arq=await F.getDocs(F.collection(fs,`users/${uid}/arquivos`));const ids=[];arq.forEach(d=>ids.push(d.id));for(const id of ids)await delText(`users/${uid}/arquivos/${id}`);
   if(PERF.user)await F.deleteDoc(F.doc(fs,'nomes/'+PERF.user)).catch(()=>{});
+  await devolveVaga(uid); /* a vaga volta para quem está na lista de espera */
   await F.deleteDoc(F.doc(fs,'uso/'+uid)).catch(()=>{});await F.deleteDoc(F.doc(fs,'pedidos/'+em)).catch(()=>{});await F.deleteDoc(F.doc(fs,'acesso/'+em)).catch(()=>{});
   usoRef=null;
   /* enquanto apaga, a troca de login não recarrega a página: primeiro termina de limpar o celular */
@@ -598,7 +641,8 @@ async function pact(k,b){const toast=t=>window.LUMEN_APP&&window.LUMEN_APP.toast
  if(k==='apgo')return apagarConta(b);
  if(k==='teste-on'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Toque de novo para começar');return}return testeEntra()}
  if(k==='aprovar'){const e=b.dataset.e;b.disabled=true;try{const r=await aprovar(e,b.dataset.u);MOD.foco='';await modPanel(r?'Aprovado. A pessoa recebeu um e-mail avisando.':'Aprovado. A Biblioteca e a Confissão já abrem para essa pessoa.')}catch(x){b.disabled=false;toast('Não foi possível aprovar. Verifique a conexão.')}return}
- if(k==='recusar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar recusa');return}try{await F.updateDoc(F.doc(fs,'pedidos/'+e),{status:'recusado'});await modPanel('Pedido recusado.')}catch(x){toast('Não foi possível recusar. Verifique a conexão.')}return}
+ if(k==='vagasmax'){const n=parseInt((document.getElementById('lpvmax')||{}).value,10),us=(MOD.vagas&&MOD.vagas.usadas)||0;if(!(n>=us&&n<=100000)){toast(T('Use um número a partir de')+' '+us+'.');return}try{await F.updateDoc(F.doc(fs,'config/vagas'),{max:n});await modPanel(T('Agora são')+' '+n+' '+T('vagas.'))}catch(x){toast('Não foi possível salvar. Confira a internet.')}return}
+ if(k==='recusar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar');return}try{await F.updateDoc(F.doc(fs,'pedidos/'+e),{status:'recusado'});await modPanel('Tirado da lista de espera.')}catch(x){toast('Não foi possível. Verifique a conexão.')}return}
  if(k==='tirar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar');return}try{await F.deleteDoc(F.doc(fs,'acesso/'+e));await modPanel('Acesso retirado.')}catch(x){toast('Não foi possível retirar. Verifique a conexão.')}return}
  if(k==='add'){const e=(document.getElementById('lpe').value||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Escreva um e-mail válido.');return}
   try{await aprovar(e,'');await modPanel('Acesso liberado para '+e+'.')}catch(x){toast('Não foi possível salvar. Verifique a conexão.')}return}
