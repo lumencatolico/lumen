@@ -37,8 +37,9 @@ service cloud.firestore {
       allow delete: if dono() || (entrou() && request.auth.uid == uid);
     }
     // Nomes de usuário: um dono por nome. A pessoa cria e apaga o próprio.
+    // get: só confere um nome por vez (ninguém consegue listar todos os @usuários)
     match /nomes/{nome} {
-      allow read: if entrou();
+      allow get: if entrou();
       allow create: if entrou() && request.resource.data.uid == request.auth.uid && nome.matches('^[a-z0-9._]{3,20}$');
       allow delete: if dono() || (entrou() && resource.data.uid == request.auth.uid);
     }
@@ -49,7 +50,7 @@ service cloud.firestore {
     }
     // Configuração do app (endereço dos avisos por e-mail).
     match /config/{doc} {
-      allow read: if entrou();
+      allow get: if entrou();
       allow write: if dono();
     }
   }
