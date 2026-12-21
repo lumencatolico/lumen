@@ -1420,120 +1420,129 @@ html[data-dir]::view-transition-old(root){animation-name:vtsai}html[data-dir]::v
 @media (hover:none){.sc:hover{transform:none}.sc:hover .px{animation:none}}
 .brilho{position:fixed;inset:0;pointer-events:none;z-index:10050;background:radial-gradient(60% 40% at 50% 45%,color-mix(in srgb,var(--leaf) 38%,transparent),transparent 70%);animation:brilho .9s ease-out both}
 @keyframes brilho{0%{opacity:0;transform:scale(.96)}35%{opacity:.55}100%{opacity:0;transform:scale(1)}}
-/* Santos vivos, desenho novo (.px2): respiram, piscam e fazem o gesto só onde estão em destaque (topo do Hoje, perfil, quem fala);
-   o toque vale para todos. Nas listas ficam parados, para não pesar no celular. */
+/* Santos vivos (.px2). Só os que estão na tela (.viva, js/sprites.js) respiram, piscam, olham para o lado e repetem o seu gesto.
+   No toque, cada santo tem a sua reação (js/reacoes.js): o atributo (m-), o corpo (c-) e um efeito (x-). Movimento reduzido: tudo parado. */
 .px2{overflow:visible}
+.px2 :is(.fig,.corpo,.cab,.au,.it,.fx,.tras){transform-box:fill-box}
+.px2 :is(.fig,.corpo,.cab,.au){transform-origin:50% 100%}
+.px2 :is(.it,.tras,.fx){transform-origin:50% 50%}
+.px2:is(.m-brande,.m-acena) .it{transform-origin:50% 100%}
+.px2.m-balanca :is(.it,.fx){transform-origin:50% 0}
+.px2 .rx{pointer-events:none}
+:root:not([data-theme=dark]) .px2 .rx{filter:drop-shadow(0 0 .7px rgba(60,40,20,.6))}
+.px2 .rx .p{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+.px2.t-raio .rx .p{transform-box:view-box;transform-origin:20px 27px}
 .px2 .ha{animation:none}
-:is(.hero .who,.prof,.obfala,.cena-t,.ob .parade,.stoast) .px2 :is(.cab,.au){animation:resp 3.6s steps(1,end) var(--d,0s) infinite}
-:is(.hero .who,.prof,.obfala,.cena-t,.ob .parade,.stoast) .px2 .ol{animation:olhoA 5.2s steps(1,end) var(--d,0s) infinite}
-:is(.hero .who,.prof,.obfala,.cena-t,.ob .parade,.stoast) .px2 .fe{animation:olhoF 5.2s steps(1,end) var(--d,0s) infinite}
-:is(.hero .who,.prof,.obfala,.cena-t,.ob .parade,.stoast) .px2:is(.g-ergue,.g-abre) .it{animation:ergue 12s steps(1,end) var(--d,0s) infinite}
-:is(.hero .who,.prof,.obfala,.cena-t,.ob .parade,.stoast) .px2.g-reza :is(.cab,.au){animation:respReza 12s steps(1,end) var(--d,0s) infinite}
-:is(.hero .who,.prof,.obfala,.cena-t,.ob .parade,.stoast) .px2.g-reza .ol{animation:rezaA 12s steps(1,end) var(--d,0s) infinite}
-:is(.hero .who,.prof,.obfala,.cena-t,.ob .parade,.stoast) .px2.g-reza .fe{animation:rezaF 12s steps(1,end) var(--d,0s) infinite}
-.hero .who .px2 .ha{animation:halo 3.4s ease-in-out var(--d,0s) infinite}
-@keyframes resp{0%{transform:none}50%{transform:translateY(1px)}100%{transform:translateY(1px)}}
-@keyframes olhoA{0%{opacity:1}96%{opacity:0}99%{opacity:1}100%{opacity:1}}
-@keyframes olhoF{0%{opacity:0}96%{opacity:1}99%{opacity:0}100%{opacity:0}}
-@keyframes ergue{0%{transform:none}86%{transform:translateY(-2px)}97%{transform:none}100%{transform:none}}
-@keyframes respReza{0%{transform:none}15%{transform:translateY(1px)}30%{transform:none}45%{transform:translateY(1px)}60%{transform:none}75%{transform:translateY(1px)}100%{transform:translateY(1px)}}
-@keyframes rezaA{0%{opacity:1}41%{opacity:0}44%{opacity:1}81%{opacity:0}98%{opacity:1}100%{opacity:1}}
-@keyframes rezaF{0%{opacity:0}41%{opacity:1}44%{opacity:0}81%{opacity:1}98%{opacity:0}100%{opacity:0}}
+/* em repouso */
+.px2.viva .fig{animation:v-resp 3.4s steps(1,end) var(--d,0s) infinite}
+.px2.viva .ol{animation:v-olhoA 7.7s steps(1,end) var(--d,0s) infinite}
+.px2.viva .fe{animation:v-olhoF 7.7s steps(1,end) var(--d,0s) infinite}
+.px2.viva .ha{animation:v-ha 4.2s ease-in-out var(--d,0s) infinite}
+.px2.viva.m-reza .ol{animation:v-rezaA 9s steps(1,end) var(--d,0s) infinite}
+.px2.viva.m-reza .fe{animation:v-rezaF 9s steps(1,end) var(--d,0s) infinite}
+.px2.viva .it{animation:6s steps(1,end) var(--d,0s) infinite}
+.px2.viva:is(.m-brande,.m-balanca,.m-acena) .it{animation-timing-function:ease-in-out}
+.px2.viva.m-ergue .it{animation-name:im-ergue}.px2.viva.m-brande .it{animation-name:im-brande}.px2.viva.m-balanca .it{animation-name:im-balanca}
+.px2.viva.m-abre .it{animation-name:im-abre}.px2.viva.m-bate .it{animation-name:im-bate}.px2.viva.m-oferece .it{animation-name:im-oferece}
+.px2.viva.m-aperta .it{animation-name:im-aperta}.px2.viva.m-acena .it{animation-name:im-acena}.px2.viva.m-treme .it{animation-name:im-treme}
+.px2.viva.m-eleva .it{animation-name:im-eleva}.px2.viva.m-reza .it{animation-name:im-reza;animation-duration:9s}.px2.viva.m-escreve .it{animation-name:im-escreve;animation-duration:4.4s}
+.px2.viva.m-balanca.k-terco .it{animation:none}
+.px2.viva.m-balanca.k-terco .fx{animation:im-balanca 6s ease-in-out var(--d,0s) infinite}
+.px2.viva.k-asas .tras{animation:v-asa 4.6s ease-in-out var(--d,0s) infinite}
+.px2.viva.k-chama .fx{animation:v-chama .9s steps(1,end) infinite}
+@keyframes v-resp{0%{transform:none}50%{transform:scaleY(1.025)}}
+@keyframes v-olhoA{0%{opacity:1;transform:none}29%{opacity:0}31%{opacity:1}55%{transform:translateX(1px)}63%{transform:none}84%{opacity:0}85.5%{opacity:1}87%{opacity:0}88.5%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes v-olhoF{0%{opacity:0}29%{opacity:1}31%{opacity:0}84%{opacity:1}85.5%{opacity:0}87%{opacity:1}88.5%{opacity:0}100%{opacity:0}}
+@keyframes v-rezaA{0%{opacity:1}20%{opacity:0}22%{opacity:1}68%{opacity:0}96%{opacity:1}100%{opacity:1}}
+@keyframes v-rezaF{0%{opacity:0}20%{opacity:1}22%{opacity:0}68%{opacity:1}96%{opacity:0}100%{opacity:0}}
+@keyframes v-ha{50%{opacity:.72}}
+@keyframes v-asa{0%,62%,100%{transform:none}72%,84%{transform:scaleX(1.12)}}
+@keyframes v-chama{0%{opacity:1}50%{opacity:.78}}
+@keyframes im-ergue{0%,78%{transform:none}84%,94%{transform:translateY(-2px)}100%{transform:none}}
+@keyframes im-brande{0%,76%{transform:none}83%{transform:rotate(-9deg)}90%{transform:rotate(6deg)}96%{transform:rotate(-2deg)}100%{transform:none}}
+@keyframes im-balanca{0%,66%{transform:none}73%{transform:rotate(7deg)}80%{transform:rotate(-6deg)}87%{transform:rotate(4deg)}94%{transform:rotate(-2deg)}100%{transform:none}}
+@keyframes im-abre{0%,78%{transform:none}84%,94%{transform:translateY(-1px) scaleX(1.1)}100%{transform:none}}
+@keyframes im-bate{0%,80%{transform:none}84%{transform:translateY(-2px)}88%{transform:none}91%{transform:translateY(-1px)}94%,100%{transform:none}}
+@keyframes im-oferece{0%,76%{transform:none}83%,94%{transform:translateY(-1px) scale(1.07)}100%{transform:none}}
+@keyframes im-aperta{0%,76%{transform:none}83%,94%{transform:translateY(1px) scale(.95)}100%{transform:none}}
+@keyframes im-acena{0%,78%{transform:none}83%{transform:rotate(-9deg)}88%{transform:rotate(7deg)}93%{transform:rotate(-5deg)}97%{transform:rotate(2deg)}100%{transform:none}}
+@keyframes im-treme{0%,82%{transform:none}85%,91%,97%{transform:translateX(-1px)}88%,94%{transform:translateX(1px)}100%{transform:none}}
+@keyframes im-eleva{0%,74%{transform:none}82%,94%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes im-reza{0%,66%{transform:none}70%,94%{transform:translateY(-1px)}100%{transform:none}}
+@keyframes im-escreve{0%,40%{transform:none}46%{transform:translate(1px,0)}52%{transform:translate(0,1px)}58%{transform:translate(1px,1px)}64%{transform:translate(-1px,0)}70%,100%{transform:none}}
+/* toque: a reação de cada um (1,6 s) */
+.px2.reage{animation:none!important}
+.px2.reage .ha{animation:haBrilho 1.1s ease-out!important}
+.px2.reage .it{animation:1.6s ease-in-out both}
+.px2.reage.m-ergue .it{animation-name:rm-ergue}.px2.reage.m-brande .it{animation-name:rm-brande}.px2.reage.m-balanca .it{animation-name:rm-balanca}
+.px2.reage.m-abre .it{animation-name:rm-abre}.px2.reage.m-bate .it{animation-name:rm-bate;animation-timing-function:steps(1,end)}.px2.reage.m-oferece .it{animation-name:rm-oferece}
+.px2.reage.m-aperta .it{animation-name:rm-aperta}.px2.reage.m-acena .it{animation-name:rm-acena}.px2.reage.m-treme .it{animation-name:rm-treme;animation-timing-function:steps(1,end)}
+.px2.reage.m-eleva .it{animation-name:rm-eleva}.px2.reage.m-reza .it{animation-name:rm-reza}.px2.reage.m-escreve .it{animation-name:rm-escreve;animation-timing-function:steps(1,end)}
+.px2.reage.m-balanca.k-terco .it{animation:none}
+.px2.reage.m-balanca.k-terco .fx{animation:rm-balanca 1.6s ease-in-out both}
+.px2.reage:is(.c-inclina,.c-olhaceu,.c-curva) :is(.cab,.au){animation:1.6s steps(1,end) both}
+.px2.reage.c-inclina :is(.cab,.au){animation-name:rc-inclina}.px2.reage.c-olhaceu :is(.cab,.au){animation-name:rc-olhaceu}.px2.reage.c-curva :is(.cab,.au){animation-name:rc-curva}
+.px2.reage:is(.c-ajoelha,.c-salta,.c-levita,.c-balanco,.c-firme) .fig{animation:1.6s ease-in-out both}
+.px2.reage.c-ajoelha .fig{animation-name:rc-ajoelha}.px2.reage.c-salta .fig{animation-name:rc-salta}.px2.reage.c-levita .fig{animation-name:rc-levita}
+.px2.reage.c-balanco .fig{animation-name:rc-balanco}.px2.reage.c-firme .fig{animation-name:rc-firme;animation-timing-function:steps(1,end)}
+.px2.reage:is(.c-inclina,.c-curva,.c-olhaceu,.c-asas,.c-abraco) .fig{animation:none}
+.px2.reage.c-asas .tras{animation:rc-asas 1.6s ease-in-out both}
+.px2.reage.c-abraco .tras{animation:rc-abraco 1.6s ease-in-out both}
+.px2.reage:is(.c-inclina,.c-curva,.m-reza) .ol{animation:rc-fechaA 1.6s steps(1,end) both}
+.px2.reage:is(.c-inclina,.c-curva,.m-reza) .fe{animation:rc-fechaF 1.6s steps(1,end) both}
+.px2.reage .rx{opacity:1}
+.px2.reage .rx .p{animation:1.6s ease-out calc(var(--i,0)*.1s) both}
+.px2.reage.t-cai .rx .p{animation-name:rx-cai;animation-timing-function:linear}.px2.reage.t-sobe .rx .p{animation-name:rx-sobe}
+.px2.reage.t-pisca .rx .p{animation-name:rx-pisca}.px2.reage.t-pisca1 .rx .p{animation-name:rx-pisca}.px2.reage.t-raio .rx .p{animation-name:rx-raio}
+.px2.reage.t-luz .rx .p{animation-name:rx-luz}.px2.reage.t-lagrima .rx .p{animation-name:rx-lagrima;animation-timing-function:ease-in}
+.px2.reage.t-desce .rx .p{animation-name:rx-desce}.px2.reage.t-pousa .rx .p{animation:rx-pousa 2s ease-in-out both}
+.px2.reage.t-voa .rx .p{animation-name:rx-voa;animation-timing-function:linear}.px2.reage.t-pula .rx .p{animation-name:rx-pula;animation-timing-function:linear}
+@keyframes rm-ergue{25%,75%{transform:translateY(-4px)}}
+@keyframes rm-brande{20%{transform:rotate(-16deg)}42%{transform:rotate(12deg)}62%{transform:rotate(-8deg)}80%{transform:rotate(3deg)}}
+@keyframes rm-balanca{15%{transform:rotate(12deg)}32%{transform:rotate(-10deg)}50%{transform:rotate(7deg)}68%{transform:rotate(-4deg)}85%{transform:rotate(2deg)}}
+@keyframes rm-abre{25%,75%{transform:translateY(-2px) scaleX(1.22)}}
+@keyframes rm-bate{0%{transform:none}10%{transform:translateY(-3px)}20%{transform:translateY(1px)}30%{transform:translateY(-3px)}40%{transform:translateY(1px)}50%{transform:none}}
+@keyframes rm-oferece{25%,75%{transform:translateY(-3px) scale(1.14)}}
+@keyframes rm-aperta{25%,75%{transform:translateY(1px) scale(.9)}}
+@keyframes rm-acena{12%{transform:rotate(-14deg)}26%{transform:rotate(12deg)}40%{transform:rotate(-12deg)}54%{transform:rotate(10deg)}68%{transform:rotate(-6deg)}82%{transform:rotate(2deg)}}
+@keyframes rm-treme{0%{transform:none}6%,18%,30%,42%,54%{transform:translateX(-1px)}12%,24%,36%,48%,60%{transform:translateX(1px)}66%{transform:none}}
+@keyframes rm-eleva{30%,75%{transform:translateY(-7px)}}
+@keyframes rm-reza{25%,80%{transform:translateY(-2px)}}
+@keyframes rm-escreve{0%{transform:none}8%{transform:translate(1px,0)}16%{transform:translate(2px,1px)}24%{transform:translate(0,1px)}32%{transform:translate(1px,2px)}40%{transform:translate(2px,0)}48%{transform:translate(-1px,1px)}56%{transform:translate(1px,0)}64%{transform:none}}
+@keyframes rc-inclina{0%{transform:none}18%,82%{transform:translate(1px,1px)}100%{transform:none}}
+@keyframes rc-olhaceu{0%{transform:none}18%,82%{transform:translateY(-2px)}100%{transform:none}}
+@keyframes rc-curva{0%{transform:none}18%,82%{transform:translateY(2px)}100%{transform:none}}
+@keyframes rc-ajoelha{25%,75%{transform:translateY(3px) scaleY(.93)}}
+@keyframes rc-salta{25%{transform:translateY(-11px)}45%{transform:none}58%{transform:translateY(-4px)}70%{transform:none}}
+@keyframes rc-levita{35%,72%{transform:translateY(-9px)}}
+@keyframes rc-balanco{18%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}62%{transform:rotate(-3deg)}82%{transform:rotate(1deg)}}
+@keyframes rc-firme{0%{transform:none}12%{transform:translateY(1px) scaleY(.96)}24%{transform:translateY(-2px)}36%{transform:none}}
+@keyframes rc-asas{25%,75%{transform:scaleX(1.4) scaleY(1.06)}}
+@keyframes rc-abraco{25%,75%{transform:scaleX(.78)}}
+@keyframes rc-fechaA{0%{opacity:1}15%{opacity:0}85%{opacity:1}}
+@keyframes rc-fechaF{0%{opacity:0}15%{opacity:1}85%{opacity:0}}
+@keyframes rx-cai{0%{opacity:0;transform:translateY(-4px)}12%{opacity:1}100%{opacity:0;transform:translate(2px,30px)}}
+@keyframes rx-sobe{0%{opacity:0;transform:translateY(4px)}15%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes rx-pisca{0%,100%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.2)}60%{opacity:1;transform:scale(.9)}}
+@keyframes rx-raio{0%{opacity:0;transform:scale(.55)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+@keyframes rx-luz{0%{opacity:0}25%,70%{opacity:1}100%{opacity:0}}
+@keyframes rx-lagrima{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
+@keyframes rx-desce{0%{opacity:0;transform:translateY(-14px)}30%{opacity:1;transform:none}75%{opacity:1;transform:translateY(1px)}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes rx-pousa{0%{opacity:0;transform:translate(16px,-26px)}15%{opacity:1}45%,80%{opacity:1;transform:none}100%{opacity:0;transform:translate(-14px,-22px)}}
+@keyframes rx-voa{0%{opacity:0;transform:none}15%{opacity:1;transform:translate(-4px,-3px)}35%{transform:translate(3px,-5px)}55%{transform:translate(5px,1px)}75%{opacity:1;transform:translate(-2px,3px)}100%{opacity:0;transform:translate(-5px,-2px)}}
+@keyframes rx-pula{0%{opacity:0;transform:translate(0,4px)}15%{opacity:1}50%{transform:translate(-5px,-9px)}85%{opacity:1;transform:translate(-10px,3px)}100%{opacity:0;transform:translate(-11px,6px)}}
+/* onde o santo entra com animação própria, ela continua */
 .hero .who .px2{animation:descend var(--ds,.9s) var(--ease,cubic-bezier(.2,.8,.2,1)) both}
 html:not(.anim) .hero .who .px2{animation:none}
 :is(.prof,.cena-t) .px2{animation:none}
 .ob .parade .px2{animation:descend .8s cubic-bezier(.2,.8,.2,1) both}
 .stoast .px2{animation:jump .6s .1s}
-/* toque: um pulinho, a auréola acende e saem faíscas */
-.px2.toque{animation:toque .6s cubic-bezier(.3,1.6,.5,1)!important}
-@keyframes toque{40%{transform:translateY(-12px)}}
-.px2.toque .br{animation:faisca .8s ease-out}
-@keyframes faisca{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
-.px2.toque .ha{animation:haBrilho .8s ease-out!important}
-@keyframes haBrilho{30%{fill:#fffdf0}}
-/* Topo do Hoje: a arte do tempo litúrgico atrás (um pouco desfocada, para o santo saltar na frente), a luz da hora pintando a cena e o santo na frente */
-.hero{isolation:isolate}
-.hart{position:absolute;left:0;right:0;top:-44px;height:calc(100% + 64px);margin:0;z-index:-3;overflow:hidden;pointer-events:none}
-.hart img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;filter:blur(1.2px) saturate(.9)}
-.hart img.ok{opacity:.8}
-.hart::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 46% at 50% 30%,transparent 0%,color-mix(in srgb,var(--bg) 35%,transparent) 100%),linear-gradient(to bottom,color-mix(in srgb,var(--bg) 12%,transparent) 0%,color-mix(in srgb,var(--bg) 38%,transparent) 55%,var(--bg) 100%)}
-.hluz,.hluz::after{position:absolute;left:0;right:0;top:-44px;bottom:-20px;pointer-events:none}
-.hluz{z-index:-2}.hluz::after{content:"";top:0;bottom:0}
-.hero[data-luz=manha] .hluz{mix-blend-mode:screen;background:radial-gradient(75% 60% at 8% 0%,rgba(255,196,120,.55),transparent 70%)}
-.hero[data-luz=dia] .hluz{mix-blend-mode:screen;background:radial-gradient(90% 62% at 50% -14%,rgba(255,246,222,.5),transparent 72%)}
-.hero[data-luz=tarde] .hluz{mix-blend-mode:screen;background:radial-gradient(75% 60% at 92% 2%,rgba(255,138,72,.55),rgba(160,60,90,.18) 55%,transparent 75%)}
-.hero[data-luz=noite] .hluz{mix-blend-mode:multiply;background:linear-gradient(to bottom,rgba(40,58,130,.85),rgba(60,70,120,.5) 70%,transparent)}
-.hero[data-luz=noite] .hluz::after{mix-blend-mode:screen;background:radial-gradient(34% 26% at 50% 24%,rgba(255,214,150,.38),transparent 72%)}
-.hcap{position:absolute;right:max(4vw,14px);top:4px;max-width:62%;font:600 10.5px/1.25 var(--fb);color:#fff;opacity:.85;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}
-:root:not([data-theme=dark]) .hart img.ok{opacity:.5}
-:root:not([data-theme=dark]) .hero[data-luz=manha] .hluz{mix-blend-mode:multiply;background:radial-gradient(75% 60% at 8% 0%,rgba(255,214,170,.55),transparent 72%)}
-:root:not([data-theme=dark]) .hero[data-luz=dia] .hluz{mix-blend-mode:normal;background:radial-gradient(90% 62% at 50% -14%,rgba(255,255,255,.55),transparent 72%)}
-:root:not([data-theme=dark]) .hero[data-luz=tarde] .hluz{mix-blend-mode:multiply;background:radial-gradient(75% 60% at 92% 2%,rgba(255,180,130,.6),rgba(230,170,190,.25) 55%,transparent 75%)}
-:root:not([data-theme=dark]) .hero[data-luz=noite] .hluz{mix-blend-mode:multiply;background:linear-gradient(to bottom,rgba(150,165,215,.6),rgba(190,195,225,.3) 70%,transparent)}
-:root:not([data-theme=dark]) .hero[data-luz=noite] .hluz::after{background:radial-gradient(34% 26% at 50% 24%,rgba(255,230,180,.5),transparent 72%)}
-:root:not([data-theme=dark]) .hcap{color:var(--mute);opacity:1;text-shadow:0 0 6px #fff,0 0 2px #fff}
-/* Parte 4: arte nas orações, no recolhimento e nas novenas, clareando enquanto a pessoa reza */
-.lento .arteimg img{transition:opacity 900ms var(--ease),filter 24s linear}
-.rcarte{margin:0 auto 12px;width:100%}
-.rcarte .arteimg{width:min(100%,calc(24vh * var(--ar)))}
-.rcarte .artecap{font-size:11px;opacity:.75;text-align:center;margin-top:6px}
-.novluz{text-align:center;margin:-6px 0 12px}
-/* Parte 5 · Meditação nova: tema do dia, pintura que clareia com o cronômetro, orações para rezar respirando */
-.medtema{text-align:center}.medtema h2{margin:2px 0 12px}
-.medarte .arteimg img{transition:opacity 900ms var(--ease),filter 1100ms linear}
-.resps{justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
-.respref{margin:4px auto 10px;max-width:30ch;font-size:13px}.respref span{display:block;opacity:.75;font-size:12px;margin-top:2px}
-/* progresso: marcos, Conversa do mês e Seu progresso */
-#sheet .obfc{justify-content:center}
-#sheet .obfc p{border-radius:16px;margin:0 auto 6px;max-width:34ch}
-.mkcard .mkt{margin:0;color:var(--gold);font-weight:600}
-.mkcard .mkfala{margin:2px 0 0;font:500 16px/1.45 var(--fb)}
-.mkcard .row{margin-top:10px;gap:8px;flex-wrap:wrap}
-.mkfolha{text-align:center}
-.mkfolha h2{margin:6px 0 12px}
-.mks{width:100px;margin:0 auto 8px}
-.mkrow{justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
-.cvpasso{margin:0 0 4px;color:var(--mute)}
-.cvq{margin:10px 0 2px}
-.cvnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
-.cvnum span{padding:10px 6px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center;font:500 13px/1.3 var(--fb)}
-.cvnum b{font:700 20px var(--fh);color:var(--ink)}
-.cvnum small{color:var(--mute);font-size:12px}
-.cvmud{margin:4px 0 12px;padding-left:20px}
-.cvmud li{margin:4px 0}
-.cvsug{display:flex;align-items:center;gap:10px;margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
-.prsec h3{margin:0 0 8px}
-.prdias{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:12px 0 6px}
-.prdias i{aspect-ratio:1;border-radius:4px;background:var(--line)}
-.prdias i.f{background:var(--gold)}
-.prdias i.h{outline:2px solid var(--ink);outline-offset:1px}
-.prprox{margin:10px 0 2px;font-weight:600}
-.prlamp{display:flex;align-items:center;gap:12px}
-.prlamp .lamp{flex:none;width:54px}
-.prrec{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.prrec .tag{color:var(--gold)}
-.prtr{margin:10px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
-.prtr h4{margin:0 0 6px;font-size:16px}
-.prtr .row{gap:12px;align-items:center;flex-wrap:wrap}
-.prpassos{list-style:none;margin:0 0 8px;padding:0}
-.prpassos li{position:relative;display:flex;align-items:center;gap:10px;min-height:30px;color:var(--mute)}
-.prpassos li span{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid color-mix(in srgb,var(--mute) 60%,transparent);background:var(--card)}
-.prpassos li.ok{color:var(--ink)}
-.prpassos li.ok span{border-color:var(--gold);background:var(--gold)}
-.prpassos li.cur{color:var(--ink);font-weight:600}
-.prpassos li.cur span{border-color:var(--red);background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent)}
-.prpassos li+li::before{content:"";position:absolute;left:5px;top:-9px;width:2px;height:12px;background:var(--line)}
-.prconf h3 .tag{font-size:12px;margin-left:6px;color:var(--mute);vertical-align:middle}
-.prmarcos{list-style:none;margin:0;padding:0}
-.prmarcos li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
-.prmarcos li span{flex:none;color:var(--mute);font-size:14px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.mks .px{animation:none!important}}
+.mks .px{animation:none!important}}
 
 </style>
 
 
-<script src="js/data.js"></script>
+<script src="js/data.js"></script><script src="js/reacoes.js"></script>
 <script src="js/exame.js"></script>
 <script src="js/examedia.js"></script>
 <script src="js/arte.js"></script>

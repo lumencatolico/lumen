@@ -2195,8 +2195,8 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'
 $('#reader').addEventListener('scroll',()=>{if(R)rProg();const fp=$('#fnpop');if(fp&&fp.classList.contains('on')&&!fp._t){fp._t=setTimeout(()=>{fp._t=0},400)}},{passive:true});
 const RMOT=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* toque em qualquer santo: pulinho, auréola acesa e faíscas (o desenho novo traz as faíscas escondidas) */
-function tocaSanto(sv){if(!sv||RMOT())return;sv.classList.remove('toque','jump');void sv.getBoundingClientRect();sv.classList.add('toque')}
-document.addEventListener('click',e=>{const box=e.target.closest('.sc,.saintrow,.prof,.santinho,.obfala,.cena-t,.feast,.rgvazio');if(box&&!e.target.closest('.hero .who'))tocaSanto(box.querySelector('svg.px2'))},true);
+function tocaSanto(sv){if(!sv||RMOT())return;sv.classList.remove('reage','jump');void sv.getBoundingClientRect();sv.classList.add('reage');clearTimeout(sv._tq);sv._tq=setTimeout(()=>sv.classList.remove('reage'),2200)}
+document.addEventListener('click',e=>{const box=e.target.closest('.sc,.saintrow,.prof,.santinho,.obfala,.cena-t,.feast,.rgvazio,.hero .who');if(box)tocaSanto(box.querySelector('svg.px2'))},true);
 /* o brilho em cada toque saiu: decoração no gesto mais frequente */
 let PXR=0;window.addEventListener('scroll',()=>{if(PXR||RMOT())return;PXR=requestAnimationFrame(()=>{PXR=0;const im=document.querySelector('.tabarte img');if(im)im.style.transform=`translateY(${Math.min(70,scrollY*.35).toFixed(1)}px) scale(1.06)`})},{passive:true});
 let GPREV=null;

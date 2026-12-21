@@ -264,24 +264,60 @@ function make(s){
 function paths(grid,extra){const byC={};grid.forEach((r,y)=>r.forEach((c,x)=>{if(c)(byC[c]=byC[c]||[]).push('M'+x+' '+y+'h1v1h-1z')}));
   return Object.entries(byC).map(([c,d])=>'<path'+(extra?extra(c):'')+' fill="'+c+'" d="'+d.join('')+'"/>').join('')}
 function merge(a,b){return a.map((r,y)=>r.map((c,x)=>b[y][x]||c))}
-function svg(m,cls,gesto){
+/* reação ao toque e partículas (camada .rx, escondida até tocar) */
+const RXT={petalas:'cai',rosas:'cai',lirios:'cai',folhas:'cai',graca:'cai',gotas:'cai',moedas:'cai',paes:'cai',
+ chamas:'sobe',notas:'sobe',coracoes:'sobe',brasas:'sobe',letras:'sobe',cruzes:'sobe',fumaca:'sobe',trevos:'sobe',
+ estrelas:'pisca',faiscas:'pisca',estrela1:'pisca1',raios:'raio',luz:'luz',lagrimas:'lagrima',pomba:'desce',passaro:'pousa',abelhas:'voa',peixes:'pula'};
+const FORMA={petalas:[[0,0,1],[1,0],[0,1]],rosas:[[1,0],[0,1],[1,1,-1],[2,1],[1,2]],lirios:[[1,0,1],[0,1],[1,1,'#f2d36b'],[2,1]],folhas:[[0,0,1],[1,0],[1,1],[2,1,-1]],
+ graca:[[1,0],[0,1],[1,1,1],[2,1],[1,2]],gotas:[[1,0,1],[0,1],[1,1],[0,2,-1],[1,2]],moedas:[[0,0,1],[1,0],[0,1],[1,1,-1]],paes:[[0,0,1],[1,0,1],[2,0],[0,1],[1,1],[2,1,-1]],
+ chamas:[[1,0,'#ffe08a'],[0,1],[1,1,'#ffd060'],[2,1],[0,2,-1],[1,2],[2,2,-1]],notas:[[2,0],[3,0],[2,1],[2,2],[1,3],[2,3,-1]],coracoes:[[0,0,1],[2,0],[0,1],[1,1],[2,1,-1],[1,2,-1]],
+ brasas:[[0,0,1],[1,0]],letras:[[0,0],[2,0],[1,1],[0,2],[2,2]],cruzes:[[1,0],[0,1],[1,1,1],[2,1],[1,2],[1,3]],fumaca:[[1,0],[0,1],[1,1],[2,1],[1,2]],
+ trevos:[[0,0],[2,0],[1,1,-1],[0,1],[2,1],[1,2,-1]],estrelas:[[1,0],[0,1],[1,1,'#ffffff'],[2,1],[1,2]],faiscas:[[0,0,'#ffffff'],[1,1]],
+ estrela1:[[2,0],[2,1],[0,2],[1,2],[2,2,'#ffffff'],[3,2],[4,2],[2,3],[2,4],[1,1,-1],[3,1,-1],[1,3,-1],[3,3,-1]],lagrimas:[[0,0,1],[0,1]],
+ pomba:[[0,1],[1,0],[1,1],[2,1],[3,1],[4,1],[3,2,-1],[4,0],[5,0,-1]],passaro:[[0,0],[1,1],[2,1],[3,1],[2,2,-1],[4,0],[5,0,'#e8b23a']],
+ abelhas:[[0,0,'#f2c23a'],[1,0,'#2b1d16'],[2,0,'#f2c23a'],[1,-1,'#ffffff']],peixes:[[1,0],[2,0],[0,1],[1,1,1],[2,1],[3,1],[1,2,-1],[2,2,-1],[4,0],[4,2]]};
+const ONDE={cai:[[4,-2],[14,3],[25,-5],[33,1],[8,10],[29,8],[19,-8]],sobe:[[12,33],[23,29],[17,39],[28,36],[7,42],[31,43],[19,24]],
+ pisca:[[1,10],[35,6],[-1,29],[37,26],[3,45],[34,47],[18,-6]],pisca1:[[16,-12]],lagrima:[[16,17],[22,17]],desce:[[14,-13]],pousa:[[27,21]],
+ voa:[[31,28],[35,23],[27,35]],pula:[[3,50],[30,53]]};
+function particula(forma,x,y,k){const by={};forma.forEach(([dx,dy,c])=>{const cor=c===1?tone(k,.35):c===-1?tone(k,-.28):c||k;(by[cor]=by[cor]||[]).push('M'+(x+dx*2)+' '+(y+dy*2)+'h2v2h-2z')});
+ return Object.entries(by).map(([c,d])=>'<path fill="'+c+'" d="'+d.join('')+'"/>').join('')}
+function camadaRx(x,k){const t=RXT[x];if(!t)return '';let out='';
+ if(t==='raio'){for(let a=0;a<12;a++){const g=a*Math.PI/6,d=[];for(let r=15;r<=19;r++)d.push('M'+Math.round(20+Math.cos(g)*r)+' '+Math.round(26+Math.sin(g)*r*1.15)+'h1v1h-1z');out+='<g class="p" style="--i:'+(a%3)+'"><path fill="'+k+'" d="'+d.join('')+'"/></g>'}return out}
+ if(t==='luz'){return '<g class="p" style="--i:0"><path fill="'+k+'" fill-opacity=".55" d="M15 -10h10v68h-10z"/><path fill="'+k+'" fill-opacity=".35" d="M12 -10h3v68h-3zM25 -10h3v68h-3z"/></g>'}
+ (ONDE[t]||ONDE.cai).forEach(([px,py],i)=>{out+='<g class="p" style="--i:'+i+'">'+particula(FORMA[x],px,py,k)+'</g>'});return out}
+function svg(m,cls,gesto,s){
   const {L,out}=m,E=(a)=>a.map(([x,y])=>'M'+x+' '+y+'h1v1h-1z').join('');
   const g=(k,c,inner)=>'<g class="'+c+'">'+inner+'</g>';
-  return '<svg class="'+(cls||'px')+' px2 g-'+gesto+'" viewBox="0 0 40 60" shape-rendering="crispEdges" aria-hidden="true">'+
+  const r=s.r||{},it=s.items||[],x=r.x||'';
+  const kk=[it.includes('terco')?'k-terco':'',it.includes('asas')?'k-asas':'',it.some(i=>i==='chama'||i==='chamas'||i==='velas')?'k-chama':''].filter(Boolean).join(' ');
+  return '<svg class="'+(cls||'px')+' px2 g-'+gesto+' m-'+(r.m||'gesto')+' c-'+(r.c||'salta')+(x?' x-'+x+' t-'+RXT[x]:'')+(kk?' '+kk:'')+'" viewBox="0 0 40 60" shape-rendering="crispEdges" aria-hidden="true">'+
     g('so','so','<path fill="#000" fill-opacity=".18" d="'+L.so.flatMap((r,y)=>r.map((c,x)=>c?'M'+x+' '+y+'h1v1h-1z':'')).join('')+'"/>')+
+    '<g class="fig">'+
     g('au','au',paths(L.au,c=>c===HALO?' class="ha"':''))+
     g('k','tras',paths(merge(out.k[0],out.k[1])))+
     g('b','corpo',paths(merge(out.b[0],out.b[1])))+
     g('h','cab',paths(merge(out.h[0],out.h[1]))+'<path class="ol" fill="'+EYE+'" d="'+E(m.eyesO)+'"/><path class="fe" opacity="0" fill="'+EYE+'" d="'+E(m.eyesC)+'"/>')+
     g('i','it',paths(merge(out.i[0],out.i[1])))+
     g('f','fx',paths(L.f))+
-    '<g class="br" opacity="0">'+paths(L.br)+'</g></svg>';
+    '</g><g class="br" opacity="0">'+paths(L.br)+'</g>'+
+    (x?'<g class="rx" opacity="0">'+camadaRx(x,r.k||'#ffffff')+'</g>':'')+'</svg>';
 }
+/* sem reação própria definida (desenhos avulsos): uma reação pelo gesto */
+function reacaoPadrao(s){const g=window.LumenGesto(s);return g==='reza'?{m:'reza',c:'inclina',x:'estrelas',k:'#fff6dc'}:g==='abre'?{m:'oferece',c:'olhaceu',x:'graca',k:'#ffffff'}:{m:'ergue',c:'firme',x:'faiscas',k:'#ffffff'}}
 const cache={};
-window.LumenSprite=function(s,cls){const k=JSON.stringify(s)+(cls||'');if(!cache[k])cache[k]=svg(make(s),cls,window.LumenGesto(s));return cache[k]};
+window.LumenSprite=function(s,cls){const k=JSON.stringify(s)+(cls||'');if(!cache[k]){const ss=s.r?s:Object.assign({},s,{r:reacaoPadrao(s)});cache[k]=svg(make(s),cls,window.LumenGesto(s),ss)}return cache[k]};
 window.AbbaSprite=window.LumenSprite;
 /* gesto de cada santo: ergue o atributo, inclina a cabeça para rezar ou abre as mãos */
 window.LumenGesto=function(s){const it=new Set(s.items||[]);if(s.hands==='abertas')return 'abre';
   if(HELD.some(k=>it.has(k))||['cajado','cruz','cruz_alta','cruz_papal','espada','palma','lirio','lirio_e','cajado_pastor','pena','estandarte','enxada','vassoura','trevo','lanca','harpa','grelha','roda','torre','colmeia','peixe','passaro'].some(k=>it.has(k)))return 'ergue';
   return 'reza'};
+/* só os santos que estão na tela se mexem (classe .viva): leve no celular mesmo com a lista dos 120 */
+if(typeof document!=='undefined'&&typeof IntersectionObserver!=='undefined'&&typeof MutationObserver!=='undefined'){
+  const vistos=new Set();
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('viva',e.isIntersecting)),{rootMargin:'60px'});
+  let pend=0;
+  const varre=()=>{pend=0;for(const el of vistos)if(!el.isConnected){io.unobserve(el);vistos.delete(el)}
+    document.querySelectorAll('svg.px2').forEach(el=>{if(!vistos.has(el)){vistos.add(el);io.observe(el)}})};
+  new MutationObserver(()=>{if(!pend){pend=1;requestAnimationFrame(varre)}}).observe(document.documentElement,{childList:true,subtree:true});
+}
 })();
