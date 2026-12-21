@@ -55,6 +55,7 @@ html.natal #lgate{--e-bg:#f6f0e2;--e-card:#fffbf1;--e-line:#e6d9bd;--e-gold:#a58
 #lgate .lx .lraios{transform-box:view-box;transform-origin:50px 32.5px;animation:lRaios .9s .62s var(--e-ease) both}
 #lgate .lname{font-family:"Newsreader",Georgia,serif;font-weight:400;font-size:58px;margin:0;line-height:1;color:var(--e-ink);animation:lNome .6s 1.05s var(--e-ease) both}
 #lgate .lrule{height:1px;margin:12px auto 4px;background:var(--e-line);width:120px;animation:lFade .4s 1.25s var(--e-ease) both}
+#lgate .l20{display:inline-flex;align-items:center;gap:8px;margin:2px auto 10px;padding:7px 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--e-ink) 28%,transparent);font:600 13px/1 Figtree,system-ui,sans-serif;letter-spacing:.02em;color:var(--e-ink);position:relative;overflow:hidden;animation:lRise .5s 1.1s var(--e-ease) both;--dy:6px}#lgate .l20 b{font-weight:700}#lgate .l20 i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:l20p 2.4s 1.6s ease-out infinite}#lgate .l20::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,color-mix(in srgb,var(--e-ink) 22%,transparent) 50%,transparent 70%);transform:translateX(-120%);animation:l20b 3.2s 1.8s ease-in-out infinite}@keyframes l20p{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}@keyframes l20b{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}@media (prefers-reduced-motion:reduce){#lgate .l20,#lgate .l20 i,#lgate .l20::after{animation:none}}
 #lgate .ltag{font-family:"Newsreader",Georgia,serif;font-style:italic;font-size:19px;color:var(--e-mute);margin:4px 0 0;animation:lRise .5s 1.3s var(--e-ease) both;--dy:6px}
 #lgate .lsaints{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:16px 0 2px;height:64px;animation:lRise .5s 1.4s var(--e-ease) both;--dy:6px}
 #lgate .lsaints .px{width:46px;height:auto;animation:bob 1.6s steps(2) 2.2s infinite;animation-delay:calc(2.2s + var(--i)*.2s)}
@@ -226,9 +227,12 @@ function natalVidro(x,feito){const sv=x.querySelector('.nvsvg');if(!sv)return;co
  if(feito){ps.forEach(p=>{p.style.transitionDelay='';p.classList.add('on')});return}
  ps.forEach(p=>{const k=p.dataset.k,y=+p.dataset.y||0;const d=k==='estrela'?2900:k==='feixe'?3150+Math.max(0,700-y)*1.5:k==='aureola'?3750:700+y*2+Math.random()*180;p.style.transitionDelay=Math.round(d)+'ms'});
  requestAnimationFrame(()=>requestAnimationFrame(()=>ps.forEach(p=>p.classList.add('on'))))}
-const splashHtml=()=>NATALAB()?natalHtml():`<div class="lx${sessionStorage.getItem('lumen-intro')?' done':''}${NATAL()?' natal':''}" id="lx">${NATAL()?'<div class="lstar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1l2.2 8.3L22.5 12l-8.3 2.2L12 23l-2.2-8.8L1.5 12l8.3-2.7z" fill="#f7dc8e"/><circle cx="12" cy="12" r="2.2" fill="#fffaf0"/></svg></div>':''}
+/* anúncio da 2.0 na abertura, até o fim de janeiro */
+const L20=()=>{const d=new Date();return d<new Date('2027-02-01T00:00:00')};
+const splashHtml=()=>NATALAB()?natalHtml():`<div class="lx${sessionStorage.getItem('lumen-intro')?' done':''}${NATAL()?' natal':''}" id="lx">${NATAL()?'<div class="lstar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1l2.2 8.3L22.5 12l-8.3 2.2L12 23l-2.2-8.8L1.5 12l8.3-2.7z" fill="#eef1fb"/><circle cx="12" cy="12" r="2.2" fill="#ffffff"/></svg></div>':''}
  <button class="lskip" data-x="skip">${esc(T('Pular'))}</button>
  <div class="lstage" aria-hidden="true"><div class="lhalo"></div>${LOGO}</div>
+ ${L20()?`<span class="l20"><i aria-hidden="true"></i>${esc(T('Chegou o'))} <b>Lumen 2.0</b></span>`:''}
  <h1 class="lname">Lumen</h1>
  <div class="lrule"></div><p class="ltag">${NATAL()?'Feliz Natal':esc(T('Luz para rezar, confessar e estudar.'))}</p>
  <div class="lsaints" aria-hidden="true">${saintsHtml()}</div><p class="lfala">${NATAL()?'E o Verbo se fez carne e habitou entre nós. (Jo 1,14)':esc(T((()=>{const l=((window.LUMEN_FALAS||{}).entrada||[]).slice(1);return l.length?l[Math.floor(Math.random()*l.length)]:''})()))}</p><div class="lslot" id="lslot"></div></div>`;

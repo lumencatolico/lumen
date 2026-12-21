@@ -450,24 +450,34 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 :root[data-theme=dark] .cena-dia-in,:root[data-theme=dark] .obdia{background:color-mix(in srgb,var(--gold) 18%,var(--card));border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
 :root[data-theme=dark] .cena-dia-in::after{opacity:.25}
 /* São Miguel */
-.miguel{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:radial-gradient(circle at 50% 36%,rgba(255,226,140,.5),rgba(255,226,140,0) 45%),#141a3a;color:#fff;text-align:center;animation:mgIn .35s ease-out both}
-.miguel.sai{animation:mgOut .35s ease-in both}
-.mg-luz{position:absolute;left:50%;top:38%;width:340px;height:340px;margin:-170px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.25) 0 4deg,transparent 4deg 16deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 66%);mask:radial-gradient(circle,#000 20%,transparent 66%);animation:lSpin 30s linear infinite}
-.mg-s{position:relative;animation:mgDesce .7s .05s cubic-bezier(.2,.9,.25,1.15) both}
-.mg-s .px{display:block;filter:drop-shadow(0 0 14px rgba(255,220,120,.9))}
-.mg-esc{position:absolute;width:52px;left:-30px;bottom:6px;filter:drop-shadow(0 0 10px rgba(232,191,79,.9));animation:mgEscudo .5s .55s cubic-bezier(.2,.9,.25,1.4) both}
-.mg-txt{position:relative;max-width:320px;animation:lRise .5s .45s both}
-.mg-txt b{display:block;font-family:var(--fh);font-size:30px;font-weight:500;color:#ffe9a8}
-.mg-txt small{display:block;font-size:12px;opacity:.8;margin-top:2px}
-.mg-txt p{margin:10px 0 0;font-size:17px;font-weight:600}
-.mg-ok{position:relative;margin-top:8px;min-height:44px;padding:8px 22px;border-radius:99px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;font-weight:700;animation:lFade .4s .7s both}
-@keyframes mgIn{from{opacity:0}to{opacity:1}}
-@keyframes mgOut{to{opacity:0}}
-@keyframes mgDesce{from{opacity:0;transform:translateY(-120px) scale(.8)}to{opacity:1;transform:none}}
-@keyframes mgEscudo{0%{opacity:0;transform:scale(.2) rotate(-30deg)}60%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
 @keyframes lSpin{to{rotate:360deg}}
 @keyframes lRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes lFade{from{opacity:0}to{opacity:1}}
+.miguel{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:#fff;background:radial-gradient(120% 70% at 50% 30%,#17191f 0%,#050506 70%);animation:mgIn .3s ease-out both;overflow:hidden}
+.miguel.sai{animation:mgOut .35s ease-in both}
+.mg-feixe{position:absolute;left:50%;top:0;width:min(78vw,300px);height:62%;margin-left:calc(min(78vw,300px)/-2);background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 70%,transparent);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);filter:blur(6px);transform-origin:50% 0;animation:mgFeixe .55s .1s cubic-bezier(.2,.8,.2,1) both}
+.mg-raios{position:absolute;left:50%;top:38%;width:420px;height:420px;margin:-210px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.13) 0 3deg,transparent 3deg 15deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:mgRaio 1s .7s ease-out both,mgGira 40s 1.7s linear infinite}
+.mg-s{position:relative;z-index:1;animation:mgDesce .75s .3s cubic-bezier(.2,.9,.25,1.12) both}
+.mg-s .px2{display:block;filter:drop-shadow(0 0 16px rgba(255,255,255,.55))}
+.mg-esc{position:absolute;width:50px;left:-34px;bottom:8px;filter:drop-shadow(0 0 10px rgba(255,255,255,.5));animation:mgEscudo .5s .85s cubic-bezier(.2,.9,.25,1.4) both}
+.mg-flash{position:absolute;left:-40px;bottom:0;width:60px;height:72px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),transparent 65%);opacity:0;animation:mgFlash .5s 1.05s ease-out both;pointer-events:none}
+.mg-chao{width:170px;height:22px;margin-top:-14px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),transparent);animation:mgChao .6s .95s ease-out both}
+.mg-txt{position:relative;z-index:1;max-width:330px;margin-top:10px;animation:mgSobe .5s 1.1s cubic-bezier(.2,.8,.2,1) both}
+.mg-txt b{display:block;font-family:var(--fh);font-size:32px;font-weight:500;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.35)}
+.mg-txt small{display:block;font-size:12.5px;color:#b9bcc6;margin-top:4px}
+.mg-txt p{margin:14px 0 0;font-size:17px;font-weight:600;line-height:1.4;color:#f2f2f4}
+.mg-ok{position:relative;z-index:1;margin-top:14px;min-height:48px;padding:10px 30px;border-radius:99px;border:0;background:#f2f2f4;color:#0b0b0d;font-weight:700;font-size:16px;animation:mgSobe .45s 1.35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mgIn{from{opacity:0}to{opacity:1}}
+@keyframes mgOut{to{opacity:0}}
+@keyframes mgFeixe{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
+@keyframes mgRaio{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes mgGira{to{rotate:360deg}}
+@keyframes mgDesce{from{opacity:0;transform:translateY(-160px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes mgEscudo{0%{opacity:0;transform:translateX(-24px) scale(.5) rotate(-25deg)}70%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:none}}
+@keyframes mgFlash{0%{opacity:0;transform:scale(.4)}35%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+@keyframes mgChao{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
+@keyframes mgSobe{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.miguel,.miguel *{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.cena-t,.cena-t *,.cena-fala,.cena-dia-in,.miguel,.miguel *{animation-duration:.01s!important;animation-delay:0s!important}}
 /* área do moderador, modo teste, apagar conta */
 #tabs a{font-size:clamp(10.5px,3.1vw,12.5px)}
@@ -1646,6 +1656,45 @@ html:not(.anim) .hero .who .px2{animation:none}
 #privgate p{margin:0 0 16px;line-height:1.5}
 
 .mes i.pre{opacity:.25} /* dias antes de começar no Lumen: não contam */
+/* novidades da 2.0 para quem já usava */
+.nov20{display:grid;gap:10px;margin-top:6px}
+.nov20 .nvc{flex-direction:row;align-items:center;gap:14px;margin:0;animation:nvIn .5s var(--ease,cubic-bezier(.2,.8,.2,1)) both}
+.nov20 .nvc:nth-child(2){animation-delay:.08s}.nov20 .nvc:nth-child(3){animation-delay:.16s}.nov20 .nvc:nth-child(4){animation-delay:.24s}
+.nov20 .nvc b{display:block;font-size:16px;margin-bottom:2px}
+.nov20 .nvi{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+.nov20 .nvi svg:not(.px2){width:24px;height:24px}
+@keyframes nvIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nov20 .nvc{animation:none}}
+
+/* Advento e Natal em todas as abas: luzes e estrela na barra de baixo (no Preto, só branco e prata) */
+.natdeco{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;z-index:2}
+.natdeco .nluzes{position:absolute;left:4%;right:4%;top:-4px;display:flex;justify-content:space-between}
+.natdeco .nluzes i{width:6px;height:6px;border-radius:50%;background:var(--nluz,#eef1fb);box-shadow:0 0 6px 1px var(--nluz,#eef1fb);opacity:.35;animation:nluz 2.6s ease-in-out infinite;animation-delay:calc(var(--d,0) * 1s)}
+.natdeco .nluzes i:nth-child(3n){--d:.6}.natdeco .nluzes i:nth-child(3n+1){--d:1.3}.natdeco .nluzes i:nth-child(4n){--d:1.9}
+@keyframes nluz{0%,100%{opacity:.3}50%{opacity:1}}
+.natdeco .nstar{position:absolute;top:-13px;left:var(--p,50%);width:22px;height:22px;margin-left:-11px;color:var(--nluz,#eef1fb);filter:drop-shadow(0 0 6px var(--nluz,#eef1fb));animation:nstar 3.4s ease-in-out infinite}
+.natdeco .nstar svg{width:100%;height:100%;fill:currentColor}
+.natdeco.adv .nstar{width:16px;height:16px;margin-left:-8px;top:-10px;opacity:.9}
+@keyframes nstar{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(8deg)}}
+:root:not([data-theme=dark]) .natdeco{--nluz:#e0b04a}
+:root:not([data-theme=dark]) .natdeco .nluzes i{box-shadow:0 0 5px 1px rgba(224,176,74,.8)}
+/* coroa do Advento */
+.coroa{display:flex;align-items:center;gap:14px}
+.coroasvg{flex:none;width:104px;height:64px;overflow:visible}
+.coroasvg .crm{fill:color-mix(in srgb,#2f5a3a 75%,var(--card))}
+.coroasvg .crf{fill:#2f5a3a;opacity:.9}
+.coroasvg .cfl{fill:#fff4d8;filter:drop-shadow(0 0 4px rgba(255,220,150,.95));transform-box:fill-box;transform-origin:50% 100%;animation:cfl 1.4s ease-in-out infinite alternate;animation-delay:calc(var(--i)*.23s)}
+[data-theme=dark] .coroasvg .cfl{fill:#ffffff;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
+@keyframes cfl{0%{transform:scale(1,1) rotate(-3deg)}100%{transform:scale(.88,1.08) rotate(3deg)}}
+/* estrelas ao tocar um santo */
+.nfx{position:fixed;z-index:60;pointer-events:none;font-size:14px;color:#eef1fb;text-shadow:0 0 8px rgba(255,255,255,.9);animation:nfx 1.3s ease-out both}
+:root:not([data-theme=dark]) .nfx{color:#d9a63f;text-shadow:0 0 6px rgba(255,214,140,.9)}
+@keyframes nfx{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),-60px) scale(1)}}
+.natter{margin:0 0 10px}.natter .lnk{margin-left:4px}
+html.adv .hero{position:relative}
+html.adv .hero::before{content:"";position:absolute;inset:0 0 auto;height:150px;pointer-events:none;opacity:.6;background:radial-gradient(1.4px 1.4px at 18% 26%,var(--nluz2,#eef1fb),transparent 70%),radial-gradient(1.1px 1.1px at 72% 16%,var(--nluz2,#eef1fb),transparent 70%),radial-gradient(1.2px 1.2px at 86% 40%,var(--nluz2,#eef1fb),transparent 70%);animation:natpis 4s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.natdeco *,.coroasvg .cfl,.nfx,html.adv .hero::before{animation:none!important}.natdeco .nluzes i{opacity:.8}}
+
 </style>
 
 

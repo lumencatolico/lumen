@@ -234,7 +234,12 @@ function lumenFala(r,nova){if(nova||FALA.r!==r)FALA={r,f:falaDe(r)};const f=FALA
  return `<section class="lfx f-${f.k}${mini?' mini':''}">${semM?'':`<span class="lfx-m"><i aria-hidden="true"></i>${esc(mom)}</span>`}<button class="lfx-t" data-a="falawhy" aria-expanded="false">${corpo}<span class="lfx-luz" aria-hidden="true"></span></button><div class="lfx-why"><div><p>${esc(FALA_P[f.k]||'')}</p></div></div><div class="lfx-a"><button data-a="falasave" aria-pressed="${salva}" class="${salva?'on':''}">${IC.marca}<span class="lb">${salva?'Guardada':'Guardar'}</span></button><button data-a="falasend" aria-label="Enviar">${IC.enviar}<span class="lb">Enviar</span></button><button data-a="falanext" aria-label="Outra frase">${IC.outra}</button></div></section>`}
 function modTab(){if(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod()&&!GROUPS.some(g=>g[0]==='mod')){GROUPS.push(['mod','Moderador',['mod']]);RN.mod='Moderador';IC.mod='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M12 8v8M9 11h6"/></svg>'}
  document.documentElement.style.setProperty('--ntabs',GROUPS.length);document.documentElement.dataset.ntabs=GROUPS.length}
-function render(anim){ANIMNOW=!!anim;if(anim)document.documentElement.classList.add('anim');modTab();document.documentElement.classList.toggle('natal',natalOn());
+/* enfeite de Advento e Natal em todas as abas: luzes na borda da barra e a estrela (no Advento ela caminha até o centro, onde chega no Natal) */
+function natDeco(){const t=$('#tabs');if(!t)return;let d=t.querySelector('.natdeco');const on=natalOn()||advOn();
+ if(!on){if(d)d.remove();return}
+ const nat=natalOn(),p=nat?50:Math.round(8+42*(1-Math.min(28,diasNatal())/28)),k=(nat?'n':'a')+p;if(d&&d.dataset.k===k)return;if(d)d.remove();
+ t.insertAdjacentHTML('afterbegin',`<div class="natdeco ${nat?'nat':'adv'}" data-k="${k}" aria-hidden="true">${nat?'<span class="nluzes">'+'<i></i>'.repeat(17)+'</span>':''}<span class="nstar" style="--p:${p}%"><svg viewBox="0 0 24 24"><path d="M12 1.5l2 7.6 7.5 2.9-7.5 2.9-2 8.6-2-8.6-7.5-2.9 7.5-2.9z"/></svg></span></div>`)}
+function render(anim){ANIMNOW=!!anim;if(anim)document.documentElement.classList.add('anim');modTab();document.documentElement.classList.toggle('natal',natalOn());document.documentElement.classList.toggle('adv',advOn());natDeco();
  const r=cur(),g=groupOf(r),gi=GROUPS.indexOf(g);
  lastSub[g[0]]=r;lsSet('lastsub',lastSub);
  document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);
@@ -273,7 +278,10 @@ function countUp(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retu
    A arte vem da lista do tempo (OBRAS), sem repetir a obra do card "Para contemplar hoje"; nas grandes festas, a obra da festa. */
 const TOPO_FESTA=[[/Natal do Senhor/,'g3'],[/Epifania/,'x_magos'],[/Sexta-feira da Paixão/,'d5'],[/Domingo de Páscoa/,'r1'],[/Pentecostes/,'r3']];
 function topoArte(){const L=liturgy(agora()),f=TOPO_FESTA.find(([re])=>re.test(L.t));if(f&&ARTE()[f[1]])return f[1];
- const Ls=(OBRAS[tempoLit()]||OBRAS.comum).filter(k=>ARTE()[k]);if(!Ls.length)return null;const i=Ls.indexOf(obraDoDia());return Ls[(i+1)%Ls.length]}
+ /* a pintura do topo troca a cada vez que o app abre (não repete a 'Para contemplar hoje'); nos últimos dias do Advento entra a Natividade */
+ let Ls=(OBRAS[tempoLit()]||OBRAS.comum).slice();if(tempoLit()==='advento'&&agora().getMonth()===11&&agora().getDate()>=17)Ls.push('g3','g4');
+ Ls=Ls.filter(k=>ARTE()[k]);if(!Ls.length)return null;const od=obraDoDia(),L2=Ls.length>1?Ls.filter(k=>k!==od):Ls;return L2[TOPO_N%L2.length]}
+const TOPO_N=(()=>{let n=0;try{n=(+localStorage.getItem('lumen-topo-n')||0)+1;localStorage.setItem('lumen-topo-n',String(n))}catch(e){n=Math.floor(Math.random()*9)}return n})();
 function luzHora(){const h=agora().getHours();return h<5?'noite':h<11?'manha':h<15?'dia':h<18?'tarde':'noite'}
 function topoHtml(){const k=topoArte();if(!k)return '';const [autor,obra,,,w,h,foco]=ARTE()[k];
  return `<figure class="hart" aria-hidden="true"><img src="arte/${k}.webp" alt="" width="${w}" height="${h}" decoding="async" style="${foco?'object-position:'+foco:''}" onload="this.classList.add('ok')"></figure><span class="hluz" aria-hidden="true"></span><span class="hcap">${esc(obra)} · ${esc(autor)}</span>`}
@@ -334,7 +342,10 @@ function natalHoje(d0){const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDat
   if(same(d,bt))return {k:'batismo'};if(same(d,ep))return {k:'epifania'};if(dd===1)return {k:'maedeus'};
   if(d.getDay()===0&&d<ep)return {k:'dom2'};if(dd===2)return {k:'basilio'};if(dd===3)return {k:'nome'};return {k:null}}
  return null}
-const natalOn=()=>!!NT()&&(natalPrev()||(()=>{const n=natalHoje(agora());return n&&!n.pre})());
+const natalOn=()=>!!NT()&&(natalPrev()||(()=>{const n=natalHoje(agora());return n&&(!n.pre||(n.k==='vespera'&&agora().getHours()>=18))})());
+/* Advento: da 1ª semana até a tarde de 24/12 */
+const advOn=()=>!natalOn()&&tempoLit()==='advento';
+const diasNatal=()=>{const d=agora(),n=new Date(d.getFullYear(),11,25);return Math.max(0,Math.ceil((n-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5))};
 function natalDiaHtml(){const n=natalHoje(agora())||{k:'natal'},N=NT(),i=doy();
  const [tit,ev,med,ges,pre]=n.k?N.dia[n.k]:[n.oit?n.oit+'º dia da Oitava do Natal':'Tempo do Natal','',...N.comum[i%N.comum.length]];
  const feito=lsGet('natalg')===today();
@@ -366,6 +377,11 @@ function presepioSvg(){
  ${mang}<g class="nbebe" data-a="presepio" role="button" aria-label="Tocar no Menino Jesus">${bebe}<rect x="33" y="33" width="15" height="10" fill="transparent"/></g>
  <g class="nfaisca" aria-hidden="true">${[[34,32],[46,31],[40,29],[31,36],[49,35],[37,30],[44,33]].map(([x,y],i)=>`<rect style="--n:${i}" x="${x}" y="${y}" width="1" height="1" fill="#ffe9a6"/>`).join('')}</g>
  </svg>`}
+/* coroa do Advento: uma vela por semana (a 3ª, Gaudete, rosa); a chama tremula; some na noite de 24/12 */
+function coroaHtml(){if(!advOn())return '';const L=litSeason(agora()).t,m=/(\d)ª semana do Advento/.exec(L),sem=m?+m[1]:1,dn=diasNatal();
+ const cor=['#6a3d8f','#6a3d8f','#c77a9e','#6a3d8f'],xs=[22,40,58,76];
+ const velas=xs.map((x,i)=>`<g class="cv ${i<sem?'acesa':''}" style="--i:${i}"><rect x="${x-4}" y="${i===2?24:22}" width="8" height="${i===2?22:24}" rx="2" fill="${cor[i]}"/>${i<sem?`<path class="cfl" d="M${x} ${i===2?11:9}c3 4 3 7 0 9c-3-2-3-5 0-9z"/>`:''}</g>`).join('');
+ return `<div class="sec coroa"><svg class="coroasvg" viewBox="0 0 98 60" aria-hidden="true"><ellipse cx="49" cy="48" rx="44" ry="9" class="crm"/>${velas}<ellipse cx="49" cy="50" rx="40" ry="6" class="crf"/></svg><div><p class="small" style="margin:0">${esc(L)}</p><h3 style="margin:2px 0 2px">${dn<=1?'O Natal é amanhã':'Faltam '+dn+' dias para o Natal'}</h3><p class="small" style="margin:0">${sem>=4?'As quatro velas acesas: Ele está chegando.':sem===3?'A vela rosa da alegria: Ele está perto.':'Uma vela a cada semana, até a luz do Natal.'}</p></div></div>`}
 function natalHtml(){if(!natalOn())return '';const N=NT();
  return `<div class="natal-card" id="natalc"><div class="natcena">${presepioSvg()}<p class="natglo" aria-live="polite"><span>${esc(N.gloria[0])}</span><small>${esc(N.gloria[1])}</small></p></div>
  <div class="nattxt"><p class="natv">${esc(N.verbo[0])} <small>${esc(N.verbo[1])}</small></p>${natalDiaHtml()}</div></div>`}
@@ -561,7 +577,7 @@ V.hoje=()=>{
  <div class="week ${ANIMNOW?'an':''}" aria-label="Constância dos últimos 7 dias">${week.map(([k,v],i)=>`<div title="${esc(fmtD(k))}: ${Math.round(v*100)}%" style="height:${Math.max(5,v*100)}%;opacity:${k===today()?1:.5};animation-delay:${i*60}ms"></div>`).join('')}</div>
  <div class="wl">${week.map(([k])=>`<span>${esc(parseD(k).toLocaleDateString(D.LOC||'pt-BR',{weekday:'short'}).slice(0,3))}</span>`).join('')}</div></div>
  `;
- return `${avisosHtml()}${natalHtml()}${precoHtml()}${obPendHtml()}${agoraRegra()}${regraHojeHtml()}${hojeLista()}${lampCard(true)}${convHtml()}${marcoHtml()}${quaIdx()!=null?quaDiaHtml(quaIdx(),'hoje'):''}${paraVoceHtml()}${instalaHtml()}${umBloco()}<div class="epi"><div class="orn" aria-hidden="true">✠</div><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span> <span class="small">tradução livre da Vulgata</span></div>
+ return `${avisosHtml()}${natalHtml()}${precoHtml()}${obPendHtml()}${coroaHtml()}${agoraRegra()}${regraHojeHtml()}${hojeLista()}${lampCard(true)}${convHtml()}${marcoHtml()}${quaIdx()!=null?quaDiaHtml(quaIdx(),'hoje'):''}${paraVoceHtml()}${instalaHtml()}${umBloco()}<div class="epi"><div class="orn" aria-hidden="true">✠</div><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span> <span class="small">tradução livre da Vulgata</span></div>
  ${fs?`<div class="feast"><div class="santinho">${SP(fs)}</div><div><p class="small" style="margin:0">Festa de hoje</p><h2 style="margin:2px 0 4px">${esc(fs.n)}</h2><p style="margin:0 0 6px">${esc(fs.bio)}</p><p class="small" style="margin:0"><i>${esc(fs.n)}, rogai por nós.</i></p>${f.santos.length>1?`<p class="small" style="margin:6px 0 0">Também hoje: ${f.santos.slice(1).map(x=>`<a href="#santos" data-a="saint" data-id="${x.id}">${esc(x.n)}</a>`).join(', ')}</p>`:''}${S.perfil.santo!==fs.id?`<button style="margin-top:10px" data-a="pick" data-id="${fs.id}">Escolher como meu santo</button>`:''}</div></div>`:f.extra?`<div class="feast"><div><p class="small" style="margin:0">Hoje a Igreja celebra</p><h2 style="margin:2px 0 0">${esc(f.extra)}</h2></div></div>`:''}
  ${temRegra()?'':agoraHtml(dn)}
  ${camHoje()}
@@ -749,7 +765,7 @@ function planoHtml(compact){const h=agora().getHours(),feitos=PLANO.filter(p=>pl
  ${feitos===4?'<p class="ok" style="margin:10px 0 0">Rosário completo hoje. Ave Maria!</p>':''}</div>`}
 function terPick(){const hj=D.diaMist[agora().getDay()],h=agora().getHours(),pz=T.pausa;
  return `<div class="tpk">${pz?`<div class="tpc tcont"><div class="tph"><b>Continuar de onde parou</b><span class="small">${pz.kind==='full'?'Rosário completo':'Mistérios '+esc(String(pz.set).toLowerCase())}${pz.pc?', '+pz.pc+'% rezado':''}${pz.d!==today()?', '+(pz.d===daysAgo(1)?'ontem':'anteontem'):''}</span></div><button class="pri" data-a="tercont">Continuar</button></div>`:''}<h2 class="tpt">O que vai rezar?</h2>
- <div class="tpc"><div class="tph"><b>Terço</b><span class="small">Cinco mistérios. Os de hoje vêm marcados.</span></div>
+ <div class="tpc"><div class="tph"><b>Terço</b><span class="small">Cinco mistérios. Os de hoje vêm marcados.</span></div>${natalOn()&&hj!=='Gozosos'?'<p class="small natter">✦ No Natal, os Mistérios Gozosos rezam o nascimento de Jesus. <button class="lnk" data-a="terstart" data-id="ros:Gozosos">Rezar os Gozosos</button></p>':''}
   <button class="pri" style="width:100%;margin:2px 0 10px" data-a="terstart" data-id="ros:${hj}">Rezar o terço de hoje · ${esc(hj)}</button>
   <div class="tms">${['Gozosos','Luminosos','Dolorosos','Gloriosos'].map(k=>`<button class="${k===hj?'hj':''}" data-a="terstart" data-id="ros:${k}"><b>${k}</b><span>${k===hj?'de hoje':esc(D.mist[k][0][0])}</span></button>`).join('')}</div></div>
  <div class="tpc"><div class="tph"><b>Rosário completo</b><span class="small">Os 20 mistérios, guiado do começo ao fim.</span></div>
@@ -1717,10 +1733,17 @@ function dpMuda(){const c=$('#cena');if(!c)return;const p=dpParts(),f=$('#cfala'
 window.dpMuda=dpMuda;
 function tomasAprova(){const tm=$('#ctomas'),f=$('#cfala');if(!tm)return Promise.resolve();tm.className='cena-t aprova';const pop=$('#cpop');pop.textContent='✓';pop.className='cena-pop on';if(f)f.innerHTML='Combinado. Pode seguir.';return new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:650))}
 /* São Miguel: aparece com o escudo quando alguém tenta um nome ofensivo */
-function saoMiguel(alvo,txt){const host=alvo||document.body;const old=host.querySelector('.miguel');if(old)old.remove();const m=saint('miguel');
- host.insertAdjacentHTML('beforeend',`<div class="miguel" role="alert"><div class="mg-luz"></div><div class="mg-s">${SP(m,'width:86px')}<svg class="mg-esc" viewBox="0 0 60 72" aria-hidden="true"><path d="M30 3 56 12v20c0 18-11 31-26 37C15 63 4 50 4 32V12z" fill="#1f3d8a" stroke="#e8bf4f" stroke-width="4"/><path d="M30 16v38M18 30h24" stroke="#e8bf4f" stroke-width="5" stroke-linecap="round"/></svg></div>
- <div class="mg-txt"><b>“Quem como Deus?”</b><small>significado do nome Miguel</small><p>${esc(txt||'Este nome não entra no Lumen. Escolha outro.')}</p></div><button class="mg-ok" data-a="mgok">Entendi</button></div>`);
- const el=host.querySelector('.miguel');setTimeout(()=>{if(el.isConnected)el.classList.add('sai');setTimeout(()=>el.remove(),400)},4200);if(navigator.vibrate)try{navigator.vibrate([30,40,60])}catch(e){}}
+function saoMiguel(alvo,txt){document.querySelectorAll('.miguel').forEach(x=>x.remove());const m=saint('miguel'),rm=RMOT();
+ /* cena 2.0: a tela escurece, um feixe de luz desce, São Miguel chega com a espada e as asas, o escudo de prata trava, e a mensagem aparece */
+ document.body.insertAdjacentHTML('beforeend',`<div class="miguel" role="alertdialog" aria-modal="true" aria-labelledby="mgt" aria-describedby="mgp"><div class="mg-feixe" aria-hidden="true"></div><div class="mg-raios" aria-hidden="true"></div>
+ <div class="mg-s" aria-hidden="true">${SP(m,'width:118px')}<svg class="mg-esc" viewBox="0 0 60 72"><path d="M30 3 56 12v20c0 18-11 31-26 37C15 63 4 50 4 32V12z" fill="#15171d" stroke="#e3e7f0" stroke-width="4"/><path d="M30 17v36M19 30h22" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/></svg><span class="mg-flash"></span></div><div class="mg-chao" aria-hidden="true"></div>
+ <div class="mg-txt"><b id="mgt">“Quem como Deus?”</b><small>o significado do nome Miguel, em hebraico</small><p id="mgp">${esc(txt||'Este nome não entra no Lumen. Escolha outro.')}</p></div><button class="mg-ok" data-a="mgok">Entendi</button></div>`);
+ const el=document.querySelector('.miguel:last-of-type')||document.querySelector('.miguel'),sv=el.querySelector('.mg-s svg.px2');
+ const fecha=()=>{if(!el.isConnected)return;el.classList.add('sai');setTimeout(()=>el.remove(),380);document.removeEventListener('keydown',esc0)},esc0=e=>{if(e.key==='Escape')fecha()};
+ document.addEventListener('keydown',esc0);el._fecha=fecha;
+ setTimeout(()=>{const b=el.querySelector('.mg-ok');if(b)b.focus({preventScroll:true})},rm?0:1300);
+ if(sv&&!rm)setTimeout(()=>{sv.classList.add('reage');setTimeout(()=>sv.classList.remove('reage'),1700)},950);
+ setTimeout(fecha,6500);if(navigator.vibrate)try{navigator.vibrate([20,60,40])}catch(e){}}
 const idade=n=>{if(!n)return null;const b=new Date(n+'T12:00:00'),t=agora();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a};
 const faixa=n=>{const a=idade(n);return a==null?'':a<18?'menor':'maior'};
 const sugUser=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/\s+/g,'.').replace(/[^a-z0-9._]/g,'').slice(0,20);
@@ -1776,7 +1799,14 @@ function renderOnb(){const el=$('#onb');DPS=null;if(!OB){el.innerHTML='';return}
  if(k==='nasc')h=`<h1>Quando é o seu aniversário?</h1>${cenaTomas()}${dpHtml()}<div class="cena-dia" id="cdia" aria-live="polite"></div>
   <div class="obwarn"><b>Atenção: confira bem a data.</b><span>Depois de entrar, você só poderá corrigi-la <u>uma única vez</u>.</span></div><div class="obnote"><b>Por que perguntamos?</b><span>O Lumen não restringe nada pela idade. Saber se você tem menos ou mais de 18 anos só ajuda o app a se adaptar a você. Por favor, informe a data verdadeira.</span></div>${msg}${foot('Continuar')}`;
  if(k==='pais')h=`${fala(`E onde você mora, ${esc(OB.nome||'')}?`)}<h1>Em que país você mora?</h1><p class="small">O app usa o horário da capital do país.</p>${paisPick(OB.pais,'obpais')}${foot('Continuar',!OB.pais)}`;
- if(k==='intro2')h=`${obFala(`${OB.nome?OB.nome+', o':'O'} Lumen 2.0 chegou. Antes de continuar, quero te conhecer melhor.`)}<h1>Vamos nos conhecer melhor</h1><p class="small">Umas perguntas de um toque, uns 2 minutos. Com elas, o Lumen monta a sua regra, o seu exame e o que aparece para você. As respostas ficam só na sua conta.</p>${foot('Começar',false,'<button class="obback" data-a="obadiar">Agora não</button>')}`;
+ if(k==='intro2'){const ms=mySaint()||saint('fatima');h=`${obFala(`${OB.nome?esc(OB.nome)+', o':'O'} Lumen 2.0 chegou!`)}<h1>O que há de novo</h1>
+ <div class="nov20">
+  <div class="obcard nvc"><span class="nvi">${SP(ms,'width:40px')}</span><div><b>Santos vivos</b><span class="small">120 santos que respiram, piscam e reagem ao seu toque, cada um do seu jeito.</span></div></div>
+  <div class="obcard nvc"><span class="nvi">${IC.vela}</span><div><b>Sua regra de vida</b><span class="small">Poucas coisas, todo dia, do seu tamanho. O Lumen monta com você e acompanha o seu caminho.</span></div></div>
+  <div class="obcard nvc"><span class="nvi">${IC.estudo}</span><div><b>Vitrais que acendem</b><span class="small">Leia na Biblioteca e veja as janelas da sua catedral se acenderem.</span></div></div>
+  <div class="obcard nvc"><span class="nvi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 7.1L21 11l-7.1 1.9L12 22l-1.9-9.1L3 11l7.1-1.9z" fill="currentColor"/></svg></span><div><b>Advento e Natal</b><span class="small">O app inteiro se prepara para o Natal, com presépio e uma abertura nova.</span></div></div>
+ </div>
+ <p class="small" style="margin-top:14px">Para montar a sua regra: umas perguntas de um toque, uns 2 minutos. As respostas ficam só na sua conta.</p>${foot('Começar',false,'<button class="obback" data-a="obadiar">Agora não</button>')}`}
  if(k.startsWith('q:')){const q=EQ(k.slice(2));
   if(q.id==='leituras'){const j0=VIT()[0];h=j0?`${obFala(obAbre(q))}<h1>${esc(q.titulo)}</h1><p class="small">Janela ${j0.n} · ${esc(j0.nome)}. ${esc(q.sub)}</p><div class="obvit"><span class="vglass obvg" data-vj="${j0.id}">${VSVG[j0.id]||''}</span><span class="obvluz" aria-hidden="true"></span></div><div class="oblist">${j0.leit.map(l=>`<button class="obli ${OB.vit[l.id]?'on':''}" data-a="obvit" data-id="${l.id}" aria-pressed="${!!OB.vit[l.id]}"><span class="obld" aria-hidden="true"></span><b>${esc(l.t)}</b><span class="oblq">${OB.vit[l.id]?'Já li':'Ainda não'}</span></button>`).join('')}</div><p class="small">Quando a janela inteira acender, a próxima se abre. Dá para marcar depois em Estudo › Vitrais.</p>${foot('Continuar')}`:foot('Continuar')}
   else{const dep=EN().perguntas.filter(x=>x.mesmaTela===q.id);
@@ -1943,7 +1973,7 @@ A.falawhy=b=>{const x=b.closest('.lfx'),on=!x.classList.contains('aberto');x.cla
 A.falasave=b=>{const f=FALA.f;if(!f)return;let l=falasSalvas();const on=!l.some(x=>x.t===f.txt);l=on?[{t:f.txt,k:f.k,d:today()},...l].slice(0,300):l.filter(x=>x.t!==f.txt);lsSet('falas-salvas',l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'Guardada':'Guardar';if(on)toast('Guardada em Estudo › Citações')};
 A.falasend=async()=>{const f=FALA.f;if(!f)return;const t=(preenche(f.txt)||f.txt)+'\n\nLumen: '+LUMEN_URL;try{if(navigator.share){await navigator.share({text:(preenche(f.txt)||f.txt)+'\n\nLumen',url:LUMEN_URL});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Frase copiada')}catch(e){toast('Não foi possível copiar')}};
 A.falarm=b=>{lsSet('falas-salvas',falasSalvas().filter(x=>x.t!==b.dataset.id));render()};
-A.mgok=b=>{const m=b.closest('.miguel');if(m){m.classList.add('sai');setTimeout(()=>m.remove(),300)}};
+A.mgok=b=>{const m=b.closest('.miguel');if(m){if(m._fecha)m._fecha();else m.remove()}};
 A.peuser=()=>{if(!podeMudar('user'))return;PE={user:S.perfil.user||''};openSheet(peUserSheet)};
 A.peusave=async b=>{const u=($('#peu').value||'').trim().replace(/^@/,'').toLowerCase();if(u===S.perfil.user){closeSheet();return}
  if(!/^[a-z0-9._]{3,20}$/.test(u)){peSay('O nome de usuário precisa ter de 3 a 20 letras, números, ponto ou _.');return}
@@ -2230,7 +2260,8 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'
 $('#reader').addEventListener('scroll',()=>{if(R)rProg();const fp=$('#fnpop');if(fp&&fp.classList.contains('on')&&!fp._t){fp._t=setTimeout(()=>{fp._t=0},400)}},{passive:true});
 const RMOT=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* toque em qualquer santo: pulinho, auréola acesa e faíscas (o desenho novo traz as faíscas escondidas) */
-function tocaSanto(sv){if(!sv||RMOT())return;sv.classList.remove('reage','jump');void sv.getBoundingClientRect();sv.classList.add('reage');clearTimeout(sv._tq);sv._tq=setTimeout(()=>sv.classList.remove('reage'),2200)}
+function natFaisca(sv){if(!(natalOn()||advOn()))return;const r=sv.getBoundingClientRect();if(!r.width)return;for(let i=0;i<6;i++){const s=document.createElement('span');s.className='nfx';s.setAttribute('aria-hidden','true');s.textContent='✦';s.style.left=(r.left+r.width*(.2+.6*Math.random()))+'px';s.style.top=(r.top+r.height*.25)+'px';s.style.setProperty('--dx',(Math.random()*60-30)+'px');s.style.animationDelay=(i*70)+'ms';document.body.appendChild(s);setTimeout(()=>s.remove(),1500)}}
+function tocaSanto(sv){if(!sv||RMOT())return;natFaisca(sv);sv.classList.remove('reage','jump');void sv.getBoundingClientRect();sv.classList.add('reage');clearTimeout(sv._tq);sv._tq=setTimeout(()=>sv.classList.remove('reage'),2200)}
 document.addEventListener('click',e=>{const box=e.target.closest('.sc,.saintrow,.prof,.santinho,.obfala,.cena-t,.feast,.rgvazio,.hero .who');if(box)tocaSanto(box.querySelector('svg.px2'))},true);
 /* o brilho em cada toque saiu: decoração no gesto mais frequente */
 let PXR=0;window.addEventListener('scroll',()=>{if(PXR||RMOT())return;PXR=requestAnimationFrame(()=>{PXR=0;const im=document.querySelector('.tabarte img');if(im)im.style.transform=`translateY(${Math.min(70,scrollY*.35).toFixed(1)}px) scale(1.06)`})},{passive:true});
