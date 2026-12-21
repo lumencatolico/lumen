@@ -106,7 +106,7 @@ function solene(d){const y=d.getFullYear(),E=easter(y),k=mdk(d);
  return ['12-25','01-01','01-06','03-25','06-24','06-29','07-25','08-15','11-01','12-08'].includes(k)}
 function avisos(d0){const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()),y=d.getFullYear(),E=easter(y),h=d0.getHours(),L=[],dw=d.getDay(),qua=addD(E,-46);
  const p=preceito(d);
- if(p)L.push({id:'missa',ic:'igreja',hi:1,t:p.nome?(p.dom?'Domingo e '+p.nome:p.nome)+': dia de Missa':'Domingo: dia de Missa',s:'Dia de preceito: participar da Missa é obrigação para os católicos. Para comungar, jejum de uma hora antes da Comunhão.'});
+ if(p)L.push({id:'missa',ic:'igreja',hi:1,t:p.nome?(p.dom?'Domingo e '+p.nome:p.nome)+': dia de Missa':'Domingo: dia de Missa',s:'Dia de preceito: participar da Missa é obrigação para os católicos. Para comungar, jejum de uma hora antes da Comunhão.'+(p.nome?' Os dias santos seguem o calendário da Espanha; no Brasil e em Portugal, confira na sua paróquia.':'')});
  const am=addD(d,1),pa=preceito(am);
  if(pa&&h>=12)L.push({id:'vespera',ic:'sino',t:'Amanhã é dia de Missa',s:(pa.nome?(pa.dom?'Domingo e '+pa.nome:pa.nome):'Domingo')+'. A Missa desta tarde ou noite (véspera) já cumpre o preceito.'});
  if(same(d,qua))L.push({id:'cinzas',ic:'cinzas',hi:1,t:'Quarta-feira de Cinzas: jejum e abstinência',s:'Começa a Quaresma. Abstinência de carne a partir dos 14 anos; jejum dos 18 aos 59 (uma refeição completa no dia).'});
@@ -153,9 +153,14 @@ const MEDALS=[
  ['ev','Os quatro Evangelhos','Leu os 89 capítulos','IV',s=>s.ev],['sl','Saltério','Leu os 150 Salmos','CL',s=>s.sl],
  ['santo','Amigo dos santos','Escolheu um santo de devoção','S',()=>!!S.perfil.santo],['cam','Caminhante','Completou uma caminhada com um santo','III',s=>s.cam>=1],['cam3','Em boa companhia','Completou três caminhadas','IX',s=>s.cam>=3],['selo','Selo dourado','Completou a caminhada de um santo com selo dourado','✦',s=>s.selo>=1]
 ];
+/* a medalha da confissão fica só neste aparelho (S.con), nunca no perfil da nuvem */
+const MED_APARELHO=new Set(['conf']);
+const medHave=()=>new Set([...(S.perfil.medals||[]).filter(id=>!MED_APARELHO.has(id)),...(S.con.medals||[])]);
 function checkMedals(){
- if(!booted||!S.perfil.ok)return;const st=stats(),have=new Set(S.perfil.medals||[]),nw=MEDALS.filter(m=>!have.has(m[0])&&m[4](st));
- if(!nw.length)return;S.perfil.medals=[...have,...nw.map(m=>m[0])];save('perfil');setTimeout(()=>celebrate('Nova conquista: '+nw.map(m=>m[1]).join(', ')),400);
+ if(!booted||!S.perfil.ok)return;const st=stats(),have=medHave(),nw=MEDALS.filter(m=>!have.has(m[0])&&m[4](st));
+ if(!nw.length)return;const loc=nw.filter(m=>MED_APARELHO.has(m[0])).map(m=>m[0]),nuv=nw.filter(m=>!MED_APARELHO.has(m[0])).map(m=>m[0]);
+ if(loc.length){S.con.medals=[...new Set([...(S.con.medals||[]),...loc])];save('con')}
+ if(nuv.length){S.perfil.medals=[...new Set([...(S.perfil.medals||[]),...nuv])];save('perfil')}setTimeout(()=>celebrate('Nova conquista: '+nw.map(m=>m[1]).join(', ')),400);
 }
 const medalSvg=(g,on)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M20 2h8l4 14h-8zM40 2h-8l-4 14h8z" fill="${on?'#9b1b30':'#999'}"/><circle cx="30" cy="36" r="20" fill="${on?'#e3b33c':'#bbb'}"/><circle cx="30" cy="36" r="15.5" fill="none" stroke="${on?'#b8862a':'#999'}" stroke-width="2"/><text x="30" y="${g.length>2?41:42}" text-anchor="middle" font-family="EB Garamond,serif" font-size="${g.length>2?13:17}" font-weight="600" fill="${on?'#5a3a10':'#777'}">${esc(g)}</text></svg>`;
 
@@ -195,7 +200,10 @@ function tempoLit(){const t=litSeason(agora()).t;return /Advento/.test(t)?'adven
 function horaFala(){const h=agora().getHours();return h<5?'madrugada':h<12?'manha':h<18?'tarde':'noite'}
 const festaHoje=()=>{const ms=mySaint();return !!(ms&&ms.f&&ms.f===today().slice(5))};
 function preenche(t){const ms=mySaint(),nm=S.perfil.nome||'';if(t.includes('{nome}')&&!nm)return null;if(t.includes('{santo}')&&!ms)return null;
- return t.replace(/\{nome\}/g,nm).replace(/\{santo\}/g,ms?ms.n:'').replace(/\{n\}/g,String(sequencia()))}
+ const r=t.replace(/\{nome\}/g,nm).replace(/\{santo\}/g,ms?ms.n:'').replace(/\{n\}/g,String(sequencia()));return t.includes('{santo}')&&ms?pronSanto(r,ms):r}
+/* as falas com {santo} são escritas no masculino singular: ajusta para santa (ela) e para grupos (eles) */
+function pronSanto(t,s){if(ehEles(s))return t.replace(/\bdele\b/g,'deles').replace(/\ba ele\b/g,'a eles').replace(/\bpara ele\b/g,'para eles').replace(/ intercede /g,' intercedem ').replace(/ reza /g,' rezam ').replace(/ está rezando/g,' estão rezando').replace(/ chegou lá/g,' chegaram lá').replace(/ começou assim/g,' começaram assim').replace(/ foi fiel/g,' foram fiéis').replace(/quem foi /g,'quem foram ');
+ if(ehEla(s))return t.replace(/\bdele\b/g,'dela').replace(/\ba ele\b/g,'a ela').replace(/\bpara ele\b/g,'para ela');return t}
 function falaDe(r){const seq=sequencia(),pools=[];const add=(k,w)=>{if(FALAS[k]&&FALAS[k].length)pools.push([k,w])};
  if(ABAS_FALA.includes(r))add(r,60);
  const rezar=['terco','via','novenas','oracoes','intencoes','diario','meditacao'].includes(r);
@@ -246,9 +254,11 @@ function refreshSheet(){if(SH&&$('#sheet').classList.contains('on')){const s=$('
 function closeSheet(){if(!SH&&!$('#sheet').classList.contains('on'))return;SH=null;$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');setTimeout(()=>{if(!SH)$('#sheet').innerHTML=''},420);if(lastFocus&&document.contains(lastFocus))try{lastFocus.focus({preventScroll:true})}catch(e){}}
 const TQ=[];let tBusy=false;
 function toast(t){if(TQ[TQ.length-1]===t)return;TQ.push(t);if(!tBusy)nextToast()}
-function nextToast(){const e=$('#toast'),t=TQ.shift();if(!t){tBusy=false;return}tBusy=true;e.textContent=t;e.classList.add('on');setTimeout(()=>{e.classList.remove('on');setTimeout(nextToast,320)},2400)}
+function nextToast(){const e=$('#toast'),t=TQ.shift();if(!t){tBusy=false;return}tBusy=true;if(t.cel){celebraJa(t.cel);setTimeout(nextToast,3800);return}e.textContent=t;e.classList.add('on');setTimeout(()=>{e.classList.remove('on');setTimeout(nextToast,320)},2400)}
 const VELA='<svg class="vela" viewBox="0 0 12 24" aria-hidden="true" shape-rendering="crispEdges"><g class="chama"><rect x="5" y="2" width="2" height="2" fill="#fff3c4"/><rect x="4" y="4" width="4" height="3" fill="#f4b942"/><rect x="5" y="7" width="2" height="1" fill="#e0762c"/></g><rect x="5.5" y="8" width="1" height="2" fill="#3a2f28"/><rect x="3" y="10" width="6" height="12" fill="#f2ead8"/><rect x="3" y="10" width="1" height="12" fill="#d8ccb4"/><rect x="2" y="22" width="8" height="2" fill="#b8892a"/></svg>';
-function celebrate(t){burst();const ms=mySaint()||saint('fatima'),el=document.createElement('div');el.className='stoast';el.setAttribute('role','status');el.innerHTML=SP(ms,'width:54px')+'<p></p>'+VELA;el.querySelector('p').textContent=t;document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),3200);setTimeout(()=>el.remove(),3700)}
+/* conquista e aviso usam a mesma fila: um de cada vez, nunca um por cima do outro */
+function celebrate(t){TQ.push({cel:t});if(!tBusy)nextToast()}
+function celebraJa(t){burst();const ms=mySaint()||saint('fatima'),el=document.createElement('div');el.className='stoast';el.setAttribute('role','status');el.innerHTML=SP(ms,'width:54px')+'<p></p>'+VELA;el.querySelector('p').textContent=t;document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),3200);setTimeout(()=>el.remove(),3700)}
 function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=document.createElement('div');b.className='brilho';b.setAttribute('aria-hidden','true');document.body.appendChild(b);setTimeout(()=>b.remove(),900)}
 let armed=null;
 function confirmOnce(b){const key=b.dataset.a+(b.dataset.id||'');if(armed===key){armed=null;return true}armed=key;const old=b.textContent;b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(armed===key){armed=null;b.textContent=old}},4000);return false}
@@ -478,19 +488,23 @@ function rgIcs(){const d=agora(),ymd=dkey(d).replace(/-/g,''),st=new Date().toIS
 function regraHojeHtml(){if(temRegra())return '';return `<div class="sec rgcta"><div class="saintrow">${mySaint()?SP(mySaint(),'width:48px'):''}<div style="flex:1"><h3 style="margin:0 0 2px">Monte a sua regra de vida</h3><p class="small" style="margin:0">Poucas coisas, todo dia, do seu tamanho. Cinco perguntas.</p></div></div><button class="pri" style="margin-top:10px" data-a="rgq" data-id="0">Montar minha regra</button></div>`}
 function agoraRegra(){if(!temRegra())return '';const hs=rgHabs(),dn=S.rot.done[today()]||[],now=pad(agora().getHours())+':'+pad(agora().getMinutes());
  const falta=hs.filter(h=>!dn.includes(h.id)).sort((a,b)=>a.hora.localeCompare(b.hora));if(!falta.length)return `<div class="sec agrg ok"><p class="small" style="margin:0">Sua regra de hoje</p><h3 style="margin:2px 0">Regra cumprida. Deus seja louvado!</h3></div>`;
- const prox=falta.find(h=>h.hora>=now)||falta[falta.length-1],k=prox.rg;
- return `<div class="sec agrg"><p class="small" style="margin:0">Agora na sua regra · ${esc(prox.hora)}</p><h3 style="margin:2px 0 4px">${esc(prox.nome)}</h3><p style="margin:0 0 10px">${esc(RGP[k][3])}</p><div class="row">${rgAcao(k).replace('class="btn"','class="pri btn"').replace('<button ','<button class="pri" ')}<a class="btn" href="#caminho">Ver a regra</a></div></div>`}
+ /* primeiro o que ficou para trás há até 3 h (é o que o lembrete trouxe), depois o próximo */
+ const mi=t=>+t.slice(0,2)*60+ +t.slice(3,5),atras=falta.find(h=>h.hora<now&&mi(now)-mi(h.hora)<=180);
+ const prox=atras||falta.find(h=>h.hora>=now)||falta[falta.length-1],k=prox.rg;
+ return `<div class="sec agrg"><p class="small" style="margin:0">${atras?'Ainda dá tempo':'Agora na sua regra'} · ${esc(prox.hora)}</p><h3 style="margin:2px 0 4px">${esc(prox.nome)}</h3><p style="margin:0 0 10px">${esc(RGP[k][3])}</p><div class="row">${rgAcao(k).replace('class="btn"','class="pri btn"').replace('<button ','<button class="pri" ')}<a class="btn" href="#caminho">Ver a regra</a></div></div>`}
 
 /* ----- caminhos do tempo: Quaresma (um passo por dia) e "Caminho de volta" da confissão ----- */
 const QU=()=>D.quaresma;
 function quaIdx(d0){const d=d0||agora(),y=d.getFullYear(),ash=addD(easter(y),-46),i=diffD(dkey(ash),dkey(d));return QU()&&i>=0&&i<QU().dia.length?i:null}
-function quaDiaHtml(i,cls){const [t,ref,med,pr,pil]=QU().dia[i],k='qua:'+dkey(addD(addD(easter(agora().getFullYear()),-46),i)),feito=(lsGet('quaf')||[]).includes(k),hj=i===quaIdx();
+/* sexta de Quaresma que cai em solenidade (ex.: São José, 19/03/2027): a abstinência não obriga */
+const quaPr=(pr,d)=>solene(d)&&/^Abstinência de carne\. ?/.test(pr)?pr.replace(/^Abstinência de carne\. ?/,'Hoje é solenidade: a abstinência de carne não obriga. '):pr;
+function quaDiaHtml(i,cls){const [t,ref,med,pr0,pil]=QU().dia[i],pr=quaPr(pr0,addD(addD(easter(agora().getFullYear()),-46),i)),k='qua:'+dkey(addD(addD(easter(agora().getFullYear()),-46),i)),feito=(lsGet('quaf')||[]).includes(k),hj=i===quaIdx();
  return `<div class="sec qua ${cls||''}"><p class="small" style="margin:0">Caminho da Quaresma · dia ${i+1} de ${QU().dia.length} <span class="qpil q-${pil}">${esc(QU().pilar[pil])}</span></p><h3 style="margin:4px 0">${esc(t)}</h3><p class="small qref">Leia: ${esc(ref)}</p><p class="pr">${esc(med)}</p>
  <div class="natges ${feito?'ok':''}"><b>Passo de hoje</b><p>${esc(pr)}</p>${hj?(feito?'<p class="ok">Feito. Deus vê no segredo.</p>':`<button data-a="quaok" data-id="${k}">Fiz o passo de hoje</button>`):''}</div>
  ${cls==='hoje'?'<button class="lnk" data-a="qualista">Ver o caminho inteiro</button>':''}</div>`}
 function quaListaSheet(){const y=agora().getFullYear(),E=easter(agora()>addD(easter(y),1)?y+1:y),ash=addD(E,-46),f=lsGet('quaf')||[],hi=quaIdx();
  return `<h2>Caminho da Quaresma</h2><p class="small">${esc(QU().intro)}</p><p class="small"><b>Regras da Igreja:</b> ${esc(QU().regras)}</p>
- <ol class="qlist">${QU().dia.map(([t,ref,,pr,pil],i)=>{const k='qua:'+dkey(addD(ash,i));return `<li class="${f.includes(k)?'ok':''} ${i===hi?'hj':''}"><span class="qd">${esc(fmtD(dkey(addD(ash,i))))}</span><b>${esc(t)}</b><span class="small">${esc(ref)} · ${esc(QU().pilar[pil])}: ${esc(pr)}</span></li>`}).join('')}</ol>`}
+ <ol class="qlist">${QU().dia.map(([t,ref,,pr,pil],i)=>{const k='qua:'+dkey(addD(ash,i));return `<li class="${f.includes(k)?'ok':''} ${i===hi?'hj':''}"><span class="qd">${esc(fmtD(dkey(addD(ash,i))))}</span><b>${esc(t)}</b><span class="small">${esc(ref)} · ${esc(QU().pilar[pil])}: ${esc(quaPr(pr,addD(ash,i)))}</span></li>`}).join('')}</ol>`}
 function tempoCaminhoHtml(){const d=agora(),qi=quaIdx();
  if(qi!=null)return quaDiaHtml(qi,'hoje');
  if(natalOn())return `<div class="sec"><h2 style="margin:0 0 6px">Caminho do Natal</h2>${natalDiaHtml()}</div>`;
@@ -522,7 +536,7 @@ function tabArteHtml(g){const k=TABARTE[g];if(!k||!ARTE()[k])return '';const [au
 const OBRAS={advento:['g1','g2'],natal:['g3','x_magos','g4','g5'],quaresma:['d1','x_prodigo','d2','d3','d4','d5','v4','v6'],pascoa:['r1','x_emaus','r2','r3','r4'],comum:['l1','x_tempestade','l2','l3','x_angelus','l4','l5','x_jeronimo']};
 function obraDoDia(){const t=tempoLit(),L=(OBRAS[t]||OBRAS.comum).filter(k=>ARTE()[k]);return L.length?L[doy()%L.length]:null}
 function obraHtml(){const k=obraDoDia();if(!k)return '';const [autor,obra,data,local,w,h]=ARTE()[k];
- return `<div class="obra" data-a="contempla" data-id="${k}" role="button" aria-label="Contemplar ${esc(obra)}, de ${esc(autor)}"><p class="small" style="margin:0 0 8px">Para contemplar hoje</p><div class="obimg" style="--ar:${(w/h).toFixed(4)}"><img src="arte/${k}.webp" alt="${esc(obra)}, de ${esc(autor)}" width="${w}" height="${h}" decoding="async" loading="lazy" onload="this.classList.add('ok')"><span class="obbt">Contemplar 1 minuto</span></div><p class="obcap"><b>${esc(obra)}</b> · ${esc(autor)}, ${esc(data)} · ${esc(local)}</p></div>`}
+ return `<div class="obra" data-a="contempla" data-id="${k}" role="button" tabindex="0"><p class="small" style="margin:0 0 8px">Para contemplar hoje</p><div class="obimg" style="--ar:${(w/h).toFixed(4)}"><img src="arte/${k}.webp" alt="${esc(obra)}, de ${esc(autor)}" width="${w}" height="${h}" decoding="async" loading="lazy" onload="this.classList.add('ok')"><span class="obbt">Contemplar 1 minuto</span></div><p class="obcap"><b>${esc(obra)}</b> · ${esc(autor)}, ${esc(data)} · ${esc(local)}</p></div>`}
 let CTP=null;
 function contemplar(k){const a=ARTE()[k];if(!a)return;const [autor,obra,data,local]=a;fechaContempla();const el=document.createElement('div');el.id='contemp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Contemplação: '+obra);
  el.innerHTML=`<div class="ctimg"><img src="arte/${k}.webp" alt="${esc(obra)}, de ${esc(autor)}"></div><div class="ctx"><p class="ctq">Olhe sem pressa. O que Deus quer te mostrar aqui?</p><p class="ctcap"><b>${esc(obra)}</b><br>${esc(autor)}, ${esc(data)} · ${esc(local)}</p><div class="ctbar"><i></i></div></div><button class="ctx-x" data-a="contemplax" aria-label="Fechar">×</button>`;
@@ -535,17 +549,20 @@ V.hoje=()=>{
  const week=[...Array(7)].map((_,i)=>{const k=daysAgo(6-i),d=(S.rot.done[k]||[]).filter(id=>hab.some(x=>x.id===id)).length;return [k,hab.length?d/hab.length:0]});
  const mist=D.diaMist[agora().getDay()],lendo=S.liv.books.filter(b=>b.txt&&b.pos).sort((a,b)=>(b.pos.t||0)-(a.pos.t||0))[0]||S.liv.books.find(b=>b.st==='lendo');
  const nv=S.nov.list.filter(n=>!n.fim);
- return `${avisosHtml()}${natalHtml()}${precoHtml()}${obPendHtml()}${convHtml()}${marcoHtml()}${agoraRegra()}${lampCard(true)}${paraVoceHtml()}${instalaHtml()}${quaIdx()!=null?quaDiaHtml(quaIdx(),'hoje'):''}${regraHojeHtml()}${natalOn()?'':antifonaHtml()}${natalOn()?'':obraHtml()}<div class="epi"><div class="orn" aria-hidden="true">✠</div><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span> <span class="small">tradução livre da Vulgata</span></div>
+ /* Sua regra de hoje logo depois de 'Agora na sua regra': é o que a pessoa veio fazer */
+ const hojeLista=()=>`
+<div class="sec"><div class="row sp"><div><h2 style="margin:0">${temRegra()?'Sua regra de hoje':'Rotina de hoje'}</h2><span class="small">${done} de ${hab.length} feitos</span></div><div style="position:relative">${ringSvg(p,60)}<b style="position:absolute;inset:0;display:grid;place-items:center;font-size:14.5px">${Math.round(p*100)}%</b></div></div>
+ ${hab.slice().sort((a,b)=>a.hora.localeCompare(b.hora)).map(x=>`<label class="chk"><input type="checkbox" data-c="hab" data-id="${esc(x.id)}" ${dn.includes(x.id)?'checked':''}><span class="box">${IC.check}</span><span class="t">${esc(x.nome)}${auto[today()+':'+x.id]?`<span class="auto">automático</span>`:''}</span><span class="h">${esc(x.hora)}</span></label>`).join('')||'<p class="empty">Nenhum hábito ainda. Toque em Editar rotina.</p>'}
+ <div class="row sp" style="margin-top:10px">${temRegra()?'<button data-a="rgedit">Ajustar a regra</button>':'<button data-a="rotedit">Editar rotina</button>'}<span class="small" style="max-width:52%;text-align:right">Terço, leitura, meditação e estudo se marcam sozinhos</span></div>
+ <div class="week ${ANIMNOW?'an':''}" aria-label="Constância dos últimos 7 dias">${week.map(([k,v],i)=>`<div title="${esc(fmtD(k))}: ${Math.round(v*100)}%" style="height:${Math.max(5,v*100)}%;opacity:${k===today()?1:.5};animation-delay:${i*60}ms"></div>`).join('')}</div>
+ <div class="wl">${week.map(([k])=>`<span>${esc(parseD(k).toLocaleDateString(D.LOC||'pt-BR',{weekday:'short'}).slice(0,3))}</span>`).join('')}</div></div>
+ `;
+ return `${avisosHtml()}${natalHtml()}${precoHtml()}${obPendHtml()}${agoraRegra()}${regraHojeHtml()}${hojeLista()}${lampCard(true)}${convHtml()}${marcoHtml()}${quaIdx()!=null?quaDiaHtml(quaIdx(),'hoje'):''}${paraVoceHtml()}${instalaHtml()}${natalOn()?'':antifonaHtml()}${natalOn()?'':obraHtml()}<div class="epi"><div class="orn" aria-hidden="true">✠</div><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span> <span class="small">tradução livre da Vulgata</span></div>
  ${fs?`<div class="feast"><div class="santinho">${SP(fs)}</div><div><p class="small" style="margin:0">Festa de hoje</p><h2 style="margin:2px 0 4px">${esc(fs.n)}</h2><p style="margin:0 0 6px">${esc(fs.bio)}</p><p class="small" style="margin:0"><i>${esc(fs.n)}, rogai por nós.</i></p>${f.santos.length>1?`<p class="small" style="margin:6px 0 0">Também hoje: ${f.santos.slice(1).map(x=>`<a href="#santos" data-a="saint" data-id="${x.id}">${esc(x.n)}</a>`).join(', ')}</p>`:''}${S.perfil.santo!==fs.id?`<button style="margin-top:10px" data-a="pick" data-id="${fs.id}">Escolher como meu santo</button>`:''}</div></div>`:f.extra?`<div class="feast"><div><p class="small" style="margin:0">Hoje a Igreja celebra</p><h2 style="margin:2px 0 0">${esc(f.extra)}</h2></div></div>`:''}
  ${temRegra()?'':agoraHtml(dn)}
  ${camHoje()}
  ${fs&&fs.fala&&!pack(fs.id)?falaHtml(fs):seloFala('',fs&&pack(fs.id)?fs.id:'')}
  ${nv.map(n=>{const s=saint(n.santo),c=Object.keys(n.days).length;return `<div class="sec"><div class="row sp"><div><h3 style="margin:0">Novena a ${esc(s?s.n:'')}</h3><span class="small">${n.days[today()]?c+' de 9 dias rezados':'Dia '+(c+1)+' de 9'}, ${esc(n.int)}</span></div>${n.days[today()]?'<span class="small">Rezada hoje</span>':`<button class="pri" data-a="novday" data-id="${esc(n.id)}">Rezar o dia ${c+1}</button>`}</div><div class="nov9">${[...Array(9)].map((_,i)=>`<i class="${i<c?'f':''}"></i>`).join('')}</div></div>`}).join('')}
- <div class="sec"><div class="row sp"><div><h2 style="margin:0">${temRegra()?'Sua regra de hoje':'Rotina de hoje'}</h2><span class="small">${done} de ${hab.length} feitos</span></div><div style="position:relative">${ringSvg(p,60)}<b style="position:absolute;inset:0;display:grid;place-items:center;font-size:14.5px">${Math.round(p*100)}%</b></div></div>
- ${hab.slice().sort((a,b)=>a.hora.localeCompare(b.hora)).map(x=>`<label class="chk"><input type="checkbox" data-c="hab" data-id="${esc(x.id)}" ${dn.includes(x.id)?'checked':''}><span class="box">${IC.check}</span><span class="t">${esc(x.nome)}${auto[today()+':'+x.id]?`<span class="auto">automático</span>`:''}</span><span class="h">${esc(x.hora)}</span></label>`).join('')||'<p class="empty">Nenhum hábito ainda. Toque em Editar rotina.</p>'}
- <div class="row sp" style="margin-top:10px">${temRegra()?'<button data-a="rgedit">Ajustar a regra</button>':'<button data-a="rotedit">Editar rotina</button>'}<span class="small" style="max-width:52%;text-align:right">Terço, leitura, meditação e estudo se marcam sozinhos</span></div>
- <div class="week ${ANIMNOW?'an':''}" aria-label="Constância dos últimos 7 dias">${week.map(([k,v],i)=>`<div title="${esc(fmtD(k))}: ${Math.round(v*100)}%" style="height:${Math.max(5,v*100)}%;opacity:${k===today()?1:.5};animation-delay:${i*60}ms"></div>`).join('')}</div>
- <div class="wl">${week.map(([k])=>`<span>${esc(parseD(k).toLocaleDateString(D.LOC||'pt-BR',{weekday:'short'}).slice(0,3))}</span>`).join('')}</div></div>
  <div class="quick">
   <a href="#terco">${IC.rezar}<b>Santo Terço</b><span>Mistérios ${mist.toLowerCase()}, ${terStreak()} ${terStreak()===1?'dia seguido':'dias seguidos'}</span></a>
   <a href="#confissao">${IC.confissao}<b>Exame de consciência</b><span>${S.con.last?'Última confissão '+lastTxt():'Prepare sua confissão'}${conCount()?', '+conCount()+(conCount()>1?' itens na lista':' item na lista'):''}</span></a>
@@ -564,15 +581,16 @@ const saintFilters=()=>`<input class="search" type="search" placeholder="Buscar 
 /* ----- caminhada com os santos ----- */
 const CAMN=[['Conhecer','Saber quem é e o que viveu'],['Conviver','Rezar com ele e imitar sua virtude'],['Aprofundar','Estudar, perseverar e guardar o que aprendeu']];
 const ehEla=s=>s.g==='m'||/^(Santa|Nossa Senhora|Beata|Imaculada)/.test(s.n);
+const ehEles=s=>['cosme','ana','pastorinhos','cunhau'].includes(s.id)||/^Santos /.test(s.n);
 const padLbl=s=>ehEla(s)?'Padroeira':/^Santos |^Santas | e (São|Santa|Santo)/.test(s.n)?'Padroeiros':'Padroeiro';
-function camSteps(s){const P=pack(s.id);if(P)return P.passos;const el=ehEla(s),pr=el?'ela':'ele',fd=s.f?parseD(agora().getFullYear()+'-'+s.f):null,fs=fd?fd.toLocaleDateString(D.LOC||'pt-BR',{day:'numeric',month:'long'}):'';
+function camSteps(s){const P=pack(s.id);if(P)return P.passos;const el=ehEla(s),ps=ehEles(s),pr=ps?'eles':el?'ela':'ele',fd=s.f?parseD(agora().getFullYear()+'-'+s.f):null,fs=fd?fd.toLocaleDateString(D.LOC||'pt-BR',{day:'numeric',month:'long'}):'';
  return [
  {id:'ficha',lv:0,t:'Ler a vida e a ficha',d:`${s.bio}${s.pat?' '+D.T(padLbl(s))+' '+s.pat+'.':''}${fs?' '+D.T('Festa em')+' '+fs+'.':''}`,tipo:'um',bt:'Li a ficha'},
  {id:'frase',lv:0,t:s.fala?'Meditar uma frase':'A primeira oração',d:s.fala?`“${s.fala}” (${s.fonte})`:`Reze com calma: ${s.n}, rogai por nós.`,tipo:'um',bt:s.fala?'Meditei':'Rezei'},
  {id:'pedido',lv:0,t:'Confiar um pedido',d:`Muitos pedem a ${pr}: ${s.ped}. Escreva o seu pedido.`,tipo:'txt',ph:'Meu pedido'},
  {id:'rezar7',lv:1,t:'Sete dias pedindo sua intercessão',d:`Uma vez por dia, reze um Pai-Nosso, uma Ave-Maria e um Glória e diga: ${s.n}, rogai por nós.`,tipo:'dias',n:7,bt:'Rezei hoje'},
  {id:'virtude',lv:1,t:`Sete dias de ${s.vir}`,d:`É a virtude que brilha em ${s.n}. A cada dia, um gesto concreto.`,tipo:'dias',n:7,bt:'Vivi hoje'},
- {id:'terco',lv:1,t:`Um terço na companhia ${el?'dela':'dele'}`,d:`Reze um terço oferecendo seu pedido pela intercessão de ${s.n}.`,tipo:'um',bt:'Rezei o terço'},
+ {id:'terco',lv:1,t:`Um terço na companhia ${ps?'deles':el?'dela':'dele'}`,d:`Reze um terço oferecendo seu pedido pela intercessão de ${s.n}.`,tipo:'um',bt:'Rezei o terço'},
  {id:'ler',lv:2,t:el&&s.g==='m'?'Conhecer mais esta devoção':'Ler mais sobre a vida',d:fd?'O Santo do dia, do Vatican News, conta a história de quem a Igreja lembra na data da festa.':'Procure uma boa biografia ou artigo sobre '+pr+'.',tipo:'link',url:fd?`https://www.vaticannews.va/${D.LANG==='es'?'es/santos':'pt/santo-do-dia'}/${s.f.slice(0,2)}/${s.f.slice(3,5)}.html`:'https://www.google.com/search?q='+encodeURIComponent(s.n+' vida'),bt:fd?'Ler no Vatican News':'Pesquisar'},
  {id:'novena',lv:2,t:`Uma novena com ${pr}`,d:'Nove dias seguidos pela sua intenção.',tipo:'novena'},
  {id:'licao',lv:2,t:'O que aprendi',d:`Escreva o que ${s.n} te ensinou nesta caminhada.`,tipo:'txt',ph:'O que aprendi'}]}
@@ -616,7 +634,7 @@ function seloPick(ctx,pref){const all=Object.keys(D.selo||{}),mom=ctx||horaMom()
  if(!pool.length)pool=all.flatMap(sid=>pack(sid).frases.map((f,i)=>[sid,i]));if(!pool.length)return null;
  const k=(ctx||'h')+':'+(pref||''),seed=doy()*3+['manha','tarde','noite'].indexOf(horaMom())+(FROFF[k]||0);return pool[seed%pool.length]}
 function seloFala(ctx,pref,cls){if(D.LANG==='es')return '';const r=seloPick(ctx,pref);if(!r)return '';const [sid,i]=r,s=saint(sid),f=pack(sid).frases[i],m=ctx||horaMom();
- return `<div class="sec selofala ${cls||''}"><div class="sfh"><span class="sfm">${seloSvg()}${esc(MOMT[m]||'')}</span><button class="lnk sfo" data-a="frout" data-id="${ctx||''}:${pref||''}" aria-label="Mostrar outra frase">Outra frase</button></div><div class="saintrow sfb" data-a="saint" data-id="${sid}" role="button" tabindex="0" aria-label="Abrir ${esc(s.n)}">${SP(s,'width:44px')}<blockquote class="fala" style="margin:0;flex:1"><p>${esc(f[0])}</p><cite>${esc(s.n)}, ${esc(f[1])}</cite></blockquote></div></div>`}
+ return `<div class="sec selofala ${cls||''}"><div class="sfh"><span class="sfm">${seloSvg()}${esc(MOMT[m]||'')}</span><button class="lnk sfo" data-a="frout" data-id="${ctx||''}:${pref||''}" aria-label="Mostrar outra frase">Outra frase</button></div><div class="saintrow sfb" data-a="saint" data-id="${sid}" role="button" tabindex="0">${SP(s,'width:44px')}<blockquote class="fala" style="margin:0;flex:1"><p>${esc(f[0])}</p><cite>${esc(s.n)}, ${esc(f[1])}</cite></blockquote></div></div>`}
 function seloSheetTop(s){const P=pack(s.id),c=(S.cam||{})[s.id];
  return `<blockquote class="fala"><p>${esc(P.lema[0])}</p><cite>${esc(P.lema[1])}</cite></blockquote>
  <div class="selobox"><div class="selohd">${seloSvg(c&&c.fim?'won':'')}<div style="text-align:left"><b>Selo dourado</b><p class="small" style="margin:0">${P.frases.length} frases com fonte, ${P.oracoes.length} ${P.oracoes.length>1?'orações':'oração'} e uma caminhada de ${P.passos.length} passos</p></div></div>
@@ -679,7 +697,7 @@ const recMenu=()=>`<h2>Modo recolhimento</h2><p class="small">Tela limpa, letra 
  <h3>Silêncio com a vela</h3><div class="row">${[5,10,15,20].map(m=>`<button data-a="recpre" data-id="t${m}">${m} min</button>`).join('')}</div>`;
 V.santos=()=>`<p class="small">${D.santos.length} santos. Toque para ver o santinho, vire-o para ler a ficha e comece uma caminhada com quem quiser. O seu santo aparece no topo do app.</p>${saintFilters()}<div class="sgrid" id="sg">${saintGrid(S.perfil.santo,'saint')}</div>`;
 const saintSheet=id=>()=>{const s=saint(id),f=s.f?parseD(agora().getFullYear()+'-'+s.f):null;
- return `<div class="flipc" data-a="flip" role="button" aria-label="Virar o santinho"><div class="fin"><div class="face fr"><div class="santinho big">${SP(s,'width:96px;margin:auto;animation:bob 1.6s steps(2) infinite')}</div></div>
+ return `<div class="flipc" data-a="flip" role="button" tabindex="0" aria-label="Virar o santinho"><div class="fin"><div class="face fr"><div class="santinho big">${SP(s,'width:96px;margin:auto;animation:bob 1.6s steps(2) infinite')}</div></div>
  <div class="face bk"><div class="santinho big verso"><p class="ref" style="margin:0">Ficha</p><dl>${s.pat?`<dt>${padLbl(s)}</dt><dd>${esc(s.pat)}</dd>`:''}${s.vir?`<dt>Virtude</dt><dd>${esc(s.vir)}</dd>`:''}${s.ped?`<dt>Peça por</dt><dd>${esc(s.ped)}</dd>`:''}${f?`<dt>Festa</dt><dd>${esc(f.toLocaleDateString(D.LOC||'pt-BR',{day:'numeric',month:'long'}))}</dd>`:''}</dl></div></div></div></div>
  <p class="small" style="text-align:center;margin:6px 0 0">Toque no santinho para virar</p>
  <div style="text-align:center"><h2 style="margin-top:10px">${esc(s.n)}</h2><p class="ref">${esc(s.d)}</p><p>${esc(s.bio)}</p>
@@ -729,9 +747,10 @@ function planoHtml(compact){const h=agora().getHours(),feitos=PLANO.filter(p=>pl
 function terPick(){const hj=D.diaMist[agora().getDay()],h=agora().getHours(),pz=T.pausa;
  return `<div class="tpk">${pz?`<div class="tpc tcont"><div class="tph"><b>Continuar de onde parou</b><span class="small">${pz.kind==='full'?'Rosário completo':'Mistérios '+esc(String(pz.set).toLowerCase())}${pz.pc?', '+pz.pc+'% rezado':''}${pz.d!==today()?', '+(pz.d===daysAgo(1)?'ontem':'anteontem'):''}</span></div><button class="pri" data-a="tercont">Continuar</button></div>`:''}<h2 class="tpt">O que vai rezar?</h2>
  <div class="tpc"><div class="tph"><b>Terço</b><span class="small">Cinco mistérios. Os de hoje vêm marcados.</span></div>
+  <button class="pri" style="width:100%;margin:2px 0 10px" data-a="terstart" data-id="ros:${hj}">Rezar o terço de hoje · ${esc(hj)}</button>
   <div class="tms">${['Gozosos','Luminosos','Dolorosos','Gloriosos'].map(k=>`<button class="${k===hj?'hj':''}" data-a="terstart" data-id="ros:${k}"><b>${k}</b><span>${k===hj?'de hoje':esc(D.mist[k][0][0])}</span></button>`).join('')}</div></div>
  <div class="tpc"><div class="tph"><b>Rosário completo</b><span class="small">Os 20 mistérios, guiado do começo ao fim.</span></div>
-  <div class="row"><button class="pri" data-a="terstart" data-id="full">Rezar de uma vez</button><button data-a="terplano">Ao longo do dia</button></div></div>
+  <div class="row"><button data-a="terstart" data-id="full">Rezar de uma vez</button><button data-a="terplano">Ao longo do dia</button></div></div>
  ${(T.plano===today()||terHoje().some(x=>x.k==='plano'))?planoHtml():''}
  <div class="tpc tp2"><button data-a="terstart" data-id="mis"><b>Terço da Misericórdia</b><span class="small">${h>=14&&h<16?'Agora é a hora da Misericórdia':'Às 15h, ou quando quiser'}</span></button>
  <button data-a="terstart" data-id="jose"><b>Terço de São José</b><span class="small">Com os mistérios da Patris corde</span></button></div></div>`}
@@ -767,7 +786,7 @@ V.terco=()=>{
  ${ak?`<div class="roswrap">${rosarySvg(st,i,true)}${arteHtml(ak,arv,'medal',true)}</div>${arteCap(ak)}`:rosarySvg(st,i)}
  ${fin?`<h2>${esc(fimT[0])}</h2><p>${esc(fimT[1])}</p><button class="pri tap" data-a="terreg">Registrar</button>`:
  `${mi?`<p class="ref" style="margin:4px 0 0">${esc(mi[0])}</p><p class="small" style="margin:0 0 8px">${esc(mi[1])}. Fruto: ${esc(mi[2])}</p>`:''}${jm?`<p class="ref" style="margin:4px 0 8px">${ROMAN[c.jm+1]}. ${esc(jm)}</p>`:''}<h3>${esc(c.t)}</h3>${c.sub?`<p class="small">${esc(c.sub)}</p>`:''}<div style="text-align:left">${c.p.map(x=>`<p class="prayer">${esc(D.PR[x][1])}</p>`).join('')}</div>
- <button class="pri tap" data-a="ternext">${i===st.length-1?'Concluir':'Próxima conta'}</button>`}
+ <button class="pri tap terprox" data-a="ternext">${i===st.length-1?'Concluir':'Próxima conta'}</button>`}
  <div class="row" style="justify-content:center;margin-top:10px"><button data-a="terprev">Voltar uma conta</button><button data-a="terreset">Recomeçar</button></div></div></div>
  ${k==='ros'&&(T.plano===today())?planoHtml(true):''}${terRegistro()}`;
 };
@@ -1058,10 +1077,10 @@ const LUMEN_URL='https://lumencatolico.github.io/lumen/';
 const conviteTxt=()=>['Oi! Quero te indicar o Lumen, um app católico.',
  'Sou o Pedro e desenvolvi o Lumen para ajudar quem tem dificuldade de viver a fé no dia a dia: rezar com constância, se preparar para a confissão e estudar a fé.',
  'No app você encontra:\n• Terço guiado, Via-Sacra, novenas e orações\n• Frases para cada momento do dia e do tempo da Igreja\n• 120 santos, com a vida e a intercessão de cada um\n• Exame de consciência e preparação para a confissão\n• Uma biblioteca católica com leitor',
- 'É tudo grátis e já vem liberado, inclusive a Confissão e a Biblioteca.',
+ 'Já vem tudo liberado, inclusive a Confissão e a Biblioteca.',
  'Abra o link, entre com a sua conta Google e pronto:'].join('\n\n');
 const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app e quem fez, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button><button data-a="convguia">Enviar o passo a passo (imagens)</button></div>`;
-V.voce=()=>{const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
+V.voce=()=>{const st=stats(),ms=mySaint(),have=medHave();
  const days=16*7,start=addD(agora(),-(days-1)-agora().getDay());
  const act={},add=(d,n)=>act[d]=(act[d]||0)+n;
  for(const k in S.rot.done)add(k,S.rot.done[k].length);S.ter.log.forEach(x=>add(x.d,2));S.med.log.forEach(x=>add(x.d,1));Object.values(S.esc.lidos).forEach(d=>add(d,1));(S.ter.via||[]).forEach(d=>add(d,2));
@@ -1078,7 +1097,7 @@ V.voce=()=>{const st=stats(),ms=mySaint(),have=new Set(S.perfil.medals||[]);
 
 /* ----- biblioteca ----- */
 const STL={quero:'Quero ler',lendo:'Lendo',estudando:'Estudando',relendo:'Relendo',pausado:'Pausado',consulta:'Consulta',lido:'Lido',abandonado:'Abandonado'};
-/* livros preparados pelo Claude: arquivos do próprio app em livros/ */
+/* livros do próprio app, em livros/ */
 let PRE=null;
 async function loadPre(){try{const r=await fetch('livros/index.json',{cache:'no-cache'});PRE=r.ok?await r.json():[]}catch(e){PRE=[]}if(!Array.isArray(PRE))PRE=[];syncLib();return PRE}
 let libReady=false;
@@ -1107,13 +1126,13 @@ V.biblioteca=()=>{const q=norm(LQ.trim());let bs=S.liv.books.filter(b=>(livFil==
  <div id="shelf">${shelfHtml(bs)}</div>
  ${S.liv.books.length?preHtml():''}
  ${D.LANG==='es'&&S.liv.books.some(b=>b.pre)?'<div class="card" style="margin-top:14px"><b>Libros en español: en revisión</b><p class="small" style="margin:4px 0 0">La versión en español de cada libro se abre cuando esté revisada. Por ahora, los libros se leen en portugués.</p></div>':''}
- <p class="small" style="margin-top:14px">A biblioteca do Lumen é a mesma para todos e cresce aos poucos. O seu progresso, os marcadores e as citações são só seus.</p>`};
+ <p class="small" style="margin-top:14px">A biblioteca do Lumen é a mesma para todos e cresce aos poucos. O seu progresso, os marcadores e as citações ficam na sua conta, e ninguém mais vê no app.</p>`};
 const preFora=p=>!!(p&&(p.fora||(p.ate&&today()>p.ate)));
 const foraSheet=p=>()=>`<h2>${esc(p.tit)}</h2><p>${esc(p.motivo||'Este livro saiu da biblioteca do Lumen.')}</p>${p.link?`<div class="row"><a class="btn pri" href="${esc(p.link)}" target="_blank" rel="noopener">Ler no site do Vaticano</a></div>`:''}`;
 const preHtml=()=>{if(!PRE)return '';const novos=PRE.filter(p=>!preFora(p)&&!S.liv.books.some(b=>b.pre===p.id));if(!novos.length)return '';
  return `<div class="card pre" style="margin-top:18px"><h3 style="margin:0 0 4px">Novos na biblioteca</h3><p class="small" style="margin:0 0 10px">${novos.length?'Revisados e com as páginas do livro original.':''}</p>
  ${novos.map(p=>`<div class="row" style="gap:14px;align-items:flex-start;margin-top:12px"><div class="cover" style="width:64px;flex:none;padding:0;background:${p.capa?'#5b3a1e '+cssUrl(p.capa)+' center/cover':'#7a1224'}"></div><div style="flex:1"><b>${esc(preVer(p,bookLang(null,p)).tit)}</b>${preLangs(p).length>1?` <span class="lgt">${preLangs(p).map(l=>LSG[l]||l).join(' · ')}</span>`:''}<br><span class="small">${esc(p.aut||'')}${p.paginas?', <span>'+p.paginas+' páginas</span>':''}${p.fonte?'. <span>'+esc(p.fonte)+'</span>':''}</span><br><button class="pri" style="margin-top:8px" data-a="padd" data-id="${esc(p.id)}">Colocar na estante</button></div></div>`).join('')}</div>`};
-const shelfHtml=bs=>bs.length?`<div class="shelf">${bs.map(b=>`<div class="bk"><button class="book" data-a="bopen" data-id="${esc(b.id)}" aria-label="${esc(b.tit)}"><div class="cover ${b.capa?'img':''}" style="background:${capaBg(b)}"><span class="bs"><span>${esc(STL[b.st]||'')}</span><span>${b.txt?(b.pre&&libLocked()?'Trancado':'Livro'):b.asset?'PDF':''}</span></span><span class="bt">${b.capa?'':esc(b.tit)}</span><span class="ba">${b.capa?'':esc(b.aut)}</span>${b.pos?`<span class="pg"><i style="width:${Math.round((b.pos.p||0)*100)}%"></i></span>`:''}</div></button><button class="bfi" data-a="binfo" data-id="${esc(b.id)}">${b.txt?'Ficha':'Ficha · sem texto'}</button></div>`).join('')}</div>`:`<p class="empty">${S.liv.books.length?'Nenhum livro com esse filtro.':'Sua estante ainda está vazia.'}</p>`;
+const shelfHtml=bs=>bs.length?`<div class="shelf">${bs.map(b=>{const l=b.txt&&b.pre&&libLocked()?'Trancado':STL[b.st]||(!b.txt&&b.asset?'PDF':'');return `<div class="bk"><button class="book" data-a="bopen" data-id="${esc(b.id)}" aria-label="${esc(b.tit)}${l?', '+esc(l):''}"><div class="cover ${b.capa?'img':''}" style="background:${capaBg(b)}">${l?`<span class="bs"><span>${esc(l)}</span></span>`:''}<span class="bt">${b.capa?'':esc(b.tit)}</span><span class="ba">${b.capa?'':esc(b.aut)}</span>${b.pos?`<span class="pg"><i style="width:${Math.round((b.pos.p||0)*100)}%"></i></span>`:''}</div></button><button class="bfi" data-a="binfo" data-id="${esc(b.id)}">${b.txt?'Ficha':'Ficha · sem texto'}</button></div>`}).join('')}</div>`:`<p class="empty">${S.liv.books.length?'Nenhum livro com esse filtro.':'Sua estante ainda está vazia.'}</p>`;
 let upBusy=false,upMsg='';
 const newBookSheet=()=>`<h2>Novo livro</h2><div class="grid2"><input id="bt" placeholder="Título" aria-label="Título"><input id="ba" placeholder="Autor" aria-label="Autor"><input id="bm" placeholder="Tema (ex.: Filosofia)" aria-label="Tema"><select id="bs" aria-label="Situação">${Object.entries(STL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
  <p class="small" style="margin-top:14px">${assets?'Arquivo: PDF com texto (até 20 MB), TXT ou MD. Ou cole um link https.':'O envio de arquivos não está disponível nesta visualização; você pode colar um link https.'}</p>
@@ -1826,7 +1845,7 @@ A.saint=b=>openSheet(saintSheet(b.dataset.id));
 A.pick=b=>{S.perfil.santo=b.dataset.id;save('perfil');checkMedals();closeSheet();render();celebrate(saint(b.dataset.id).n+' agora é seu santo de devoção')};
 A.sf=b=>{SF=b.dataset.id;if(OB)renderOnb();else render()};
 A.obpick=b=>{OB.santo=b.dataset.id;$$('#sg .sc').forEach(e=>{e.classList.toggle('sel',e.dataset.id===OB.santo);e.setAttribute('aria-pressed',e.dataset.id===OB.santo)});const f=$('.ob .foot .pri');if(f)f.textContent='Continuar com '+saint(OB.santo).n};
-const obSay=t=>{OB.msg=t;const m=$('#obmsg');if(m)m.textContent=t};
+const obSay=t=>{OB.msg=t;const m=$('#obmsg');if(m){m.textContent=t;if(t)try{m.scrollIntoView({block:'center',behavior:RMOT()?'auto':'smooth'})}catch(e){}}}; /* o erro precisa aparecer: rola até ele */
 A.obn=async b=>{const k=obKey();
  if(k==='nome'){const n=($('#obname').value||'').trim().replace(/\s+/g,' ').slice(0,40);OB.nome=n;if(!n){obSay('Escreva como quer ser chamado.');return}if(nomeRuim(n)){obSay('');saoMiguel($('#onb .ob'),'Esse nome não entra no Lumen. Escolha outro.');return}}
  if(k==='user'){const u=($('#obuser').value||'').trim().replace(/^@/,'').toLowerCase();OB.user=u;
@@ -1898,7 +1917,7 @@ A.setpais=b=>{if(S.perfil.pais===b.dataset.id)return;S.perfil.pais=b.dataset.id;
 A.obdone=()=>{const extra=OB.extra,P=obPlano(),R=P.r;
  if(!extra){Object.assign(S.perfil,{nome:OB.nome,user:OB.user,nasc:OB.nasc,santoDia:OB.santoDia||'',trava:{},santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil')}
  const r=RG();Object.assign(r,{grau:P.grau,vida:{conhecendo:0,voltando:0,vezes:1,dia:2,firme:3}[R.fe]||0,tempo:{'5':0,'15':1,'30':2,'60':3}[R.tempo]||0,calma:R.calma||P.calma,missa:R.missa||'',
-  fe:R.fe||'',estado:R.estado||'',tambem:R.tambem||[],sac:R.sacramentos||[],foco:R.foco||[],efs:[...new Set(P.efs)],desde:today(),conv:today(),ev:1,subNo:null,desNo:null});delete r.conf;delete r.evAdiado;
+  fe:R.fe||'',estado:R.estado||'',tambem:R.tambem||[],sac:R.sacramentos||[],foco:R.foco||[],efs:[...new Set(P.efsNuvem||P.efs)],desde:today(),conv:today(),ev:1,subNo:null,desNo:null});delete r.conf;delete r.evAdiado;
  const tr=Object.assign({},r.trilhas||{});Object.entries(P.trilhas).forEach(([k,p])=>{const o=tr[k];if(!o||o.p<p)tr[k]={p,d:today(),h:[...((o&&o.h)||[]),[p,today()]]}});r.trilhas=tr;
  rgAplica(P.ids,P.horas);
  if(R.confissao)S.con.ultima=R.confissao;if(P.exame.length||R.estado&&R.estado!=='naodizer')S.con.est=P.exame.slice();
@@ -1930,8 +1949,10 @@ A.intdel=b=>{if(!confirmOnce(b))return;S.ora.int=S.ora.int.filter(x=>x.id!==b.da
 A.diaadd=()=>{const t=$('#nd').value.trim();if(!t){$('#nd').focus();return}S.dia.list.unshift({id:uidg(),t:t.slice(0,6000),d:today()});save('dia');render();toast('Guardado no diário')};
 A.diadel=b=>{if(!confirmOnce(b))return;S.dia.list=S.dia.list.filter(x=>x.id!==b.dataset.id);save('dia');render()};
 const terSave=()=>{T.d=today();lsSet('terco-run',T)};
-A.ternext=()=>{const n=terSteps().length;if(T.step>=n)return;T.step++;T.started=true;if(T.step>=n){A.terreg();return}terSave();render();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
-A.terprev=()=>{T.step=Math.max(0,T.step-1);terSave();render()};
+/* no terço, a tela não pode pular a cada conta: redesenha e mantém a rolagem onde estava */
+const terFica=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
+A.ternext=()=>{const n=terSteps().length;if(T.step>=n)return;T.step++;T.started=true;if(T.step>=n){A.terreg();return}terSave();terFica();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+A.terprev=()=>{T.step=Math.max(0,T.step-1);terSave();terFica()};
 A.terreset=()=>{T=Object.assign({},T,{step:0,started:true});terSave();render()};
 A.terback=()=>{const n=terSteps().length;if(T.started&&T.step>0&&T.step<n&&(T.kind==='ros'||T.kind==='full'))T.pausa={kind:T.kind,set:T.set||terSet(),step:T.step,d:today(),pc:Math.round(T.step/n*100)};T=Object.assign({},T,{pick:true,step:0,started:false});terSave();render()};
 A.tercont=()=>{const p=T.pausa;if(!p)return;T={step:p.step,set:p.set,kind:p.kind,d:today(),started:true,plano:T.plano};terSave();render();window.scrollTo({top:0,behavior:'smooth'})};
@@ -2074,7 +2095,7 @@ A.cap=b=>{const k=b.dataset.id;if(S.esc.lidos[k])delete S.esc.lidos[k];else{S.es
  const [f,t]=capsDone(S.esc.plano);$('#capf').textContent=f;$('#capp').textContent=Math.round(f/t*100);$('#capb').style.width=Math.round(f/t*100)+'%'};
 A.canadd=()=>{const n=$('#cn').value.trim(),u=$('#cu').value.trim();if(!n){$('#cn').focus();return}if(!httpsOk(u)){toast('O link precisa começar com https://');return}S.can.mine.push({id:uidg(),nome:n.slice(0,80),url:u,cat:$('#cc').value});save('can');render()};
 A.candel=b=>{S.can.mine=S.can.mine.filter(x=>x.id!==b.dataset.id);save('can');render()};
-A.export=()=>copyText(JSON.stringify(S,null,1));
+A.export=()=>{const o=Object.assign({},S);delete o.con;copyText(JSON.stringify(o,null,1))}; /* a confissão nunca sai do aparelho, nem pela área de transferência */
 A.bfil=b=>{livFil=b.dataset.id;render()};
 A.bnew=()=>{upMsg='';openSheet(newBookSheet)};
 A.bopen=b=>{const bk=S.liv.books.find(x=>x.id===b.dataset.id);if(bk&&bk.txt){openReader(bk.id);return}CONVERR='';openSheet(bookSheet(b.dataset.id))};
@@ -2160,6 +2181,8 @@ A.revapply=()=>applyRevision();
 document.addEventListener('click',e=>{const fp=$('#fnpop');if(fp&&fp.classList.contains('on')&&!e.target.closest('#fnpop,.fn'))A.fnx();const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b,e)}});
 $('#scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(RC){if(e.key==='Escape'){e.preventDefault();rcClose();return}if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'){e.preventDefault();A.rcnext()}else if(e.key==='ArrowLeft'){e.preventDefault();A.rcprev()}}return}if(e.key==='Escape'){const fp=$('#fnpop');if(fp&&fp.classList.contains('on'))A.fnx();else if($('#sheet').classList.contains('on'))closeSheet();else if(R)closeReader()}
+/* elementos com role=button (arte, santo da lista, santinho) também abrem com Enter ou Espaço */
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.getAttribute&&t.getAttribute('role')==='button'&&!/BUTTON|A|INPUT|TEXTAREA|SELECT/.test(t.tagName)){e.preventDefault();t.click()}});
  if(cur()==='terco'&&!R&&!SH&&!OB&&(e.key===' '||e.key==='ArrowRight')&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();A.ternext()}});
 document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.dataset.c;if(!c)return;
  if(c==='hab'){const dn=S.rot.done[today()]||(S.rot.done[today()]=[]);const i=dn.indexOf(el.dataset.id);if(el.checked&&i<0)dn.push(el.dataset.id);if(!el.checked&&i>=0){dn.splice(i,1);if(S.rot.auto)delete S.rot.auto[today()+':'+el.dataset.id]}const lim=daysAgo(130);for(const k in S.rot.done)if(k<lim)delete S.rot.done[k];save('rot');setTimeout(render,320)}
@@ -2208,7 +2231,10 @@ window.addEventListener('pagehide',()=>{if(R)rProg(true)});
 /* ---------- início ---------- */
 render(true);
 vitPreload();loadPre().then(()=>{if(PRE.length&&!R)render()});
-const finishBoot=()=>{if(booted)return;booted=true;lsSet('onbsempre',false);if(!OB&&!S.perfil.ok)openOnb();else if(!OB&&!RG().ev&&!RG().evAdiado)setTimeout(()=>{if(!OB&&S.perfil.ok&&!RG().ev&&!RG().evAdiado)openOnb2()},1800);sendPerfil();checkMedals()};
+/* versões anteriores mandavam para a nuvem o que a entrada promete deixar só no aparelho: tira da regra e do perfil na primeira abertura */
+function limpaAparelho(){try{const r=S.regra;if(r&&Array.isArray(r.efs)){const n=r.efs.filter(e=>!/^(nota:primeira-confissao|trilha:conf:)/.test(e)&&!(e==='volta'&&r.fe!=='voltando'));if(n.length!==r.efs.length){r.efs=n;save('regra')}}
+ const m=S.perfil.medals;if(Array.isArray(m)&&m.some(id=>MED_APARELHO.has(id))){S.con.medals=[...new Set([...(S.con.medals||[]),...m.filter(id=>MED_APARELHO.has(id))])];S.perfil.medals=m.filter(id=>!MED_APARELHO.has(id));save('con');save('perfil')}}catch(e){}}
+const finishBoot=()=>{if(booted)return;booted=true;limpaAparelho();lsSet('onbsempre',false);if(!OB&&!S.perfil.ok)openOnb();else if(!OB&&!RG().ev&&!RG().evAdiado)setTimeout(()=>{if(!OB&&S.perfil.ok&&!RG().ev&&!RG().evAdiado)openOnb2()},1800);sendPerfil();checkMedals()};
 (async()=>{
  if(!(window.claude&&typeof window.claude.use==='function')){status('Modo local: os dados ficam só neste aparelho');libReady=true;syncLib();finishBoot();return}
  status('Conectando à sua conta…');

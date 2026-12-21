@@ -238,6 +238,7 @@ body.rd #scrim{z-index:90}body.rd #sheet{z-index:91}body.rd #toast{z-index:95}
 .ring{transform:rotate(-90deg)}.ring circle{transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 16px}
 .quick a{border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:5px;transition:transform .15s,border-color .2s}
+#view .quick a[href]{display:flex;padding:14px;margin:0} /* vence #view a[href^="#"]:not([class]), que grudava título e legenda */
 .quick a:active{transform:scale(.97)}.quick a:hover{border-color:var(--red)}
 .quick svg{width:28px;height:28px;color:var(--red)}
 .quick b{font-size:16px}.quick span{font-size:13.5px;color:var(--mute)}
@@ -489,6 +490,7 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 #ltbar span{flex:1 1 120px}
 #ltbar button{min-height:36px;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff;font-size:12.5px}
 .apg-link{margin-top:14px;background:none;border:0;color:#b3261e;text-decoration:underline;font-size:14px;min-height:44px;padding:0}
+:root[data-theme=dark] .apg-link{color:#ff8a80} /* no Preto, o vermelho escuro ficava com contraste 3,1:1 */
 #lpanel .apg-mot{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 #lpanel .apg-mot button{min-height:40px;border-radius:99px;font-size:14px}
 #lpanel .apg-mot button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -562,6 +564,9 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 .obx{position:absolute;z-index:5;top:14px;right:14px;min-height:40px;padding:6px 14px;border-radius:99px;font-size:14px}
 .ob{position:relative}
 .ob .foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:20px 0 6px;margin-top:auto}
+/* rodapé da entrada: fundo sólido sob os botões e Continuar desativado opaco (o texto de baixo não aparece através dele) */
+.ob .foot{background:linear-gradient(transparent,var(--bg) 16px)}
+.ob .foot .pri:disabled{opacity:1;background:var(--soft);color:var(--mute);border-color:var(--line);box-shadow:none}
 /* Leitor */
 #reader:empty{display:none}
 #reader{position:fixed;inset:0;z-index:50;overflow:auto;--rb:#fffdf9;--ri:#221a16;--rub:var(--al);background:var(--rb);color:var(--ri);animation:fade .25s}
@@ -601,7 +606,10 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 details.tg{border-bottom:1px solid var(--line)}details.tg summary{cursor:pointer;padding:12px 0;font-weight:700;font-family:var(--fh);font-size:19px}details.tg .chn{padding-left:12px}
 .rsres{max-height:42vh;overflow:auto;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;padding:0 10px}
 .rbar .rpn{font:600 13px "Figtree",sans-serif;color:#b08a3a;white-space:nowrap}
-.cover.img .bs{background:linear-gradient(rgba(0,0,0,.45),transparent);margin:-12px -10px 0;padding:8px 10px 14px}
+/* um selo só, pequeno e embaixo, para não cobrir o título impresso na capa */
+.cover.img{justify-content:flex-end}
+.cover.img .bs{margin:0}
+.cover.img .bs span{background:rgba(0,0,0,.62);padding:3px 8px;border-radius:99px;font-size:11px}
 details.rv summary{cursor:pointer;font-size:14px;color:var(--red);font-weight:600;padding:6px 0}
 .page .mk{position:absolute;top:0;right:22px;width:14px;height:56px;background:var(--rub);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);animation:descend .4s}
 .aa-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.aa-row.col{flex-direction:column;align-items:stretch}
@@ -1537,7 +1545,86 @@ html:not(.anim) .hero .who .px2{animation:none}
 :is(.prof,.cena-t) .px2{animation:none}
 .ob .parade .px2{animation:descend .8s cubic-bezier(.2,.8,.2,1) both}
 .stoast .px2{animation:jump .6s .1s}
-.mks .px{animation:none!important}}
+/* estilos que a versão dos santos vivos apagou sem querer (topo do Hoje, arte nas orações, meditação, progresso e conversa): restaurados */
+@keyframes haBrilho{30%{fill:#fffdf0}}
+/* Topo do Hoje: a arte do tempo litúrgico atrás (um pouco desfocada, para o santo saltar na frente), a luz da hora pintando a cena e o santo na frente */
+.hero{isolation:isolate}
+.hart{position:absolute;left:0;right:0;top:-44px;height:calc(100% + 64px);margin:0;z-index:-3;overflow:hidden;pointer-events:none}
+.hart img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;filter:blur(1.2px) saturate(.9)}
+.hart img.ok{opacity:.8}
+.hart::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 46% at 50% 30%,transparent 0%,color-mix(in srgb,var(--bg) 35%,transparent) 100%),linear-gradient(to bottom,color-mix(in srgb,var(--bg) 12%,transparent) 0%,color-mix(in srgb,var(--bg) 38%,transparent) 55%,var(--bg) 100%)}
+.hluz,.hluz::after{position:absolute;left:0;right:0;top:-44px;bottom:-20px;pointer-events:none}
+.hluz{z-index:-2}.hluz::after{content:"";top:0;bottom:0}
+.hero[data-luz=manha] .hluz{mix-blend-mode:screen;background:radial-gradient(75% 60% at 8% 0%,rgba(255,196,120,.55),transparent 70%)}
+.hero[data-luz=dia] .hluz{mix-blend-mode:screen;background:radial-gradient(90% 62% at 50% -14%,rgba(255,246,222,.5),transparent 72%)}
+.hero[data-luz=tarde] .hluz{mix-blend-mode:screen;background:radial-gradient(75% 60% at 92% 2%,rgba(255,138,72,.55),rgba(160,60,90,.18) 55%,transparent 75%)}
+.hero[data-luz=noite] .hluz{mix-blend-mode:multiply;background:linear-gradient(to bottom,rgba(40,58,130,.85),rgba(60,70,120,.5) 70%,transparent)}
+.hero[data-luz=noite] .hluz::after{mix-blend-mode:screen;background:radial-gradient(34% 26% at 50% 24%,rgba(255,214,150,.38),transparent 72%)}
+.hcap{position:absolute;right:max(4vw,14px);top:4px;max-width:62%;font:600 10.5px/1.25 var(--fb);color:#fff;opacity:.85;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}
+:root:not([data-theme=dark]) .hart img.ok{opacity:.5}
+:root:not([data-theme=dark]) .hero[data-luz=manha] .hluz{mix-blend-mode:multiply;background:radial-gradient(75% 60% at 8% 0%,rgba(255,214,170,.55),transparent 72%)}
+:root:not([data-theme=dark]) .hero[data-luz=dia] .hluz{mix-blend-mode:normal;background:radial-gradient(90% 62% at 50% -14%,rgba(255,255,255,.55),transparent 72%)}
+:root:not([data-theme=dark]) .hero[data-luz=tarde] .hluz{mix-blend-mode:multiply;background:radial-gradient(75% 60% at 92% 2%,rgba(255,180,130,.6),rgba(230,170,190,.25) 55%,transparent 75%)}
+:root:not([data-theme=dark]) .hero[data-luz=noite] .hluz{mix-blend-mode:multiply;background:linear-gradient(to bottom,rgba(150,165,215,.6),rgba(190,195,225,.3) 70%,transparent)}
+:root:not([data-theme=dark]) .hero[data-luz=noite] .hluz::after{background:radial-gradient(34% 26% at 50% 24%,rgba(255,230,180,.5),transparent 72%)}
+:root:not([data-theme=dark]) .hcap{color:var(--mute);opacity:1;text-shadow:0 0 6px #fff,0 0 2px #fff}
+/* Parte 4: arte nas orações, no recolhimento e nas novenas, clareando enquanto a pessoa reza */
+.lento .arteimg img{transition:opacity 900ms var(--ease),filter 24s linear}
+.rcarte{margin:0 auto 12px;width:100%}
+.rcarte .arteimg{width:min(100%,calc(24vh * var(--ar)))}
+.rcarte .artecap{font-size:11px;opacity:.75;text-align:center;margin-top:6px}
+.novluz{text-align:center;margin:-6px 0 12px}
+/* Parte 5 · Meditação nova: tema do dia, pintura que clareia com o cronômetro, orações para rezar respirando */
+.medtema{text-align:center}.medtema h2{margin:2px 0 12px}
+.medarte .arteimg img{transition:opacity 900ms var(--ease),filter 1100ms linear}
+.resps{justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.respref{margin:4px auto 10px;max-width:30ch;font-size:13px}.respref span{display:block;color:var(--mute);font-weight:600;font-size:12px;margin-top:2px} /* sem transparência: no Branco ficava 3:1 */
+/* progresso: marcos, Conversa do mês e Seu progresso */
+#sheet .obfc{justify-content:center}
+#sheet .obfc p{border-radius:16px;margin:0 auto 6px;max-width:34ch}
+.mkcard .mkt{margin:0;color:var(--gold);font-weight:600}
+.mkcard .mkfala{margin:2px 0 0;font:500 16px/1.45 var(--fb)}
+.mkcard .row{margin-top:10px;gap:8px;flex-wrap:wrap}
+.mkfolha{text-align:center}
+.mkfolha h2{margin:6px 0 12px}
+.mks{width:100px;margin:0 auto 8px}
+.mkrow{justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cvpasso{margin:0 0 4px;color:var(--mute)}
+.cvq{margin:10px 0 2px}
+.cvnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.cvnum span{padding:10px 6px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center;font:500 13px/1.3 var(--fb)}
+.cvnum b{font:700 20px var(--fh);color:var(--ink)}
+.cvnum small{color:var(--mute);font-size:12px}
+.cvmud{margin:4px 0 12px;padding-left:20px}
+.cvmud li{margin:4px 0}
+.cvsug{display:flex;align-items:center;gap:10px;margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
+.prsec h3{margin:0 0 8px}
+.prdias{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:12px 0 6px}
+.prdias i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.prdias i.f{background:var(--gold)}
+.prdias i.h{outline:2px solid var(--ink);outline-offset:1px}
+.prprox{margin:10px 0 2px;font-weight:600}
+.prlamp{display:flex;align-items:center;gap:12px}
+.prlamp .lamp{flex:none;width:54px}
+.prrec{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.prrec .tag{color:var(--gold)}
+.prtr{margin:10px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.prtr h4{margin:0 0 6px;font-size:16px}
+.prtr .row{gap:12px;align-items:center;flex-wrap:wrap}
+.prpassos{list-style:none;margin:0 0 8px;padding:0}
+.prpassos li{position:relative;display:flex;align-items:center;gap:10px;min-height:30px;color:var(--mute)}
+.prpassos li span{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid color-mix(in srgb,var(--mute) 60%,transparent);background:var(--card)}
+.prpassos li.ok{color:var(--ink)}
+.prpassos li.ok span{border-color:var(--gold);background:var(--gold)}
+.prpassos li.cur{color:var(--ink);font-weight:600}
+.prpassos li.cur span{border-color:var(--red);background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent)}
+.prpassos li+li::before{content:"";position:absolute;left:5px;top:-9px;width:2px;height:12px;background:var(--line)}
+.prconf h3 .tag{font-size:12px;margin-left:6px;color:var(--mute);vertical-align:middle}
+.prmarcos{list-style:none;margin:0;padding:0}
+.prmarcos li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.prmarcos li span{flex:none;color:var(--mute);font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.mks .px{animation:none!important}}
 
 </style>
 

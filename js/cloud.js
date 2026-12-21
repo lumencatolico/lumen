@@ -1,4 +1,4 @@
-/* Lumen: nuvem própria. Login com Google e dados no Firebase (Firestore), no lugar da nuvem do Claude.
+/* Lumen: nuvem própria. Login com Google e dados no Firebase (Firestore).
    O app (js/app.js) continua igual: ele pede window.claude.use('db'|'user'|'assets'), e esta camada responde.
    Qualquer pessoa entra com a conta Google. A biblioteca só abre para quem o moderador aprovar (coleção "acesso"):
    a pessoa pede pelo app (coleção "pedidos") e o moderador aprova pelo painel ou pelo e-mail. O uso do app fica em "uso". */
@@ -286,7 +286,7 @@ async function openBook(name){const r=await ofetch('livros/'+name+'.enc');if(!r.
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));return new TextDecoder().decode(pt)}
 const quick=p=>Promise.race([p,new Promise(r=>setTimeout(r,1500))]); // gravação offline: fica na fila e sobe quando voltar a internet
 
-/* ---------- o que o app pede (mesma interface da nuvem do Claude) ---------- */
+/* ---------- o que o app pede à nuvem ---------- */
 function testeEntra(){const keep=['abba-lang','abba-look','abba-reader'];const o={};Object.keys(localStorage).filter(k=>k.startsWith('abba-')).forEach(k=>{o[k]=localStorage.getItem(k);if(!keep.includes(k))localStorage.removeItem(k)});
  localStorage.setItem('lumen-bkp',JSON.stringify(o));sessionStorage.setItem('lumen-teste','1');sessionStorage.removeItem('lumen-intro');location.hash='';location.reload()}
 function testeSai(){sessionStorage.removeItem('lumen-teste');sessionStorage.setItem('lumen-intro','1');location.hash='#mod';location.reload()}
@@ -343,7 +343,7 @@ const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Er
 async function checkAccess(u){const em=(u.email||'').toLowerCase(),ref=F.doc(fs,'acesso/'+em),okKey='lumen-ok-'+u.uid;
  try{const s=await F.getDoc(ref);
   if(s.exists()){isMod=!!s.data().mod;libAccess=true}
-  else{try{await timeout(F.setDoc(ref,{mod:true,email:em,add:dia()}),5000);isMod=true;libAccess=true}catch(e){isMod=false;libAccess=true}}
+  else{isMod=false;libAccess=true} /* não grava nada aqui: sem internet, a gravação ficava na fila e o app esperava 5 s; quem é moderador já tem a linha em acesso/ */
   localStorage.setItem(okKey,isMod?'mod':libAccess?'ok':'')}
  catch(e){const k=localStorage.getItem(okKey);isMod=k==='mod';libAccess=true}
  if(!libAccess){try{const p=await F.getDoc(F.doc(fs,'pedidos/'+em));pedido=p.exists()?p.data():null;if(pedido)pedido.t=ms(pedido.quando)||Date.now()}catch(e){pedido=null}
@@ -616,7 +616,7 @@ window.LUMEN={
  lockHtml,
  voceHtml:()=>me?`<div class="sec lacct"><h3>${esc('Conta')}</h3><p class="small">${esc('Conectado como')} <b data-noi18n>${esc(me.email)}</b>${isMod?' · '+esc('moderador'):''}</p>
   <div class="row"><button data-a="lumen" data-id="instalar">Instalar no celular</button><button data-a="lumen" data-id="importar">Importar dados</button><button data-a="lumen" data-id="exportar">Baixar cópia dos meus dados</button><button data-a="lumen" data-id="sair">Sair da conta</button></div>
-  <p class="small" style="margin-top:10px">${esc('O Lumen registra quando e por quanto tempo você usa o app. O que você reza, confessa ou anota fica só com você.')}</p>${isMod?'':`<button class="apg-link" data-a="lumen" data-id="apagar">${esc('Apagar minha conta')}</button>`}</div>`:'',
+  <p class="small" style="margin-top:10px">${esc('O Lumen registra quando e por quanto tempo você usa o app. A confissão fica só neste celular. Orações, anotações e leituras ficam guardadas na sua conta para você não perder, e ninguém mais vê no app.')}</p>${isMod?'':`<button class="apg-link" data-a="lumen" data-id="apagar">${esc('Apagar minha conta')}</button>`}</div>`:'',
  isMod:()=>isMod&&!TESTE,
  modHtml,modFill,ajudaEnviar,
  act:(id,b)=>{if(id==='apagar')return apagarPanel();if(id==='painel'||id==='acesso')return modPanel();if(id==='pedir')return pedir(b);if(id==='instalar')return installPanel();if(id==='importar')return importPanel();if(id==='exportar')return doExport();

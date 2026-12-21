@@ -181,7 +181,7 @@ window.AB.frasesSanto={
     pastor:'Pronto, meditação feita! Leve uma palavra dela para o resto do dia.',
     mae:'Que bom que você ficou. Vá em paz.',
     missionario:'Parada feita! Agora é voltar para a estrada com o coração cheio.',
-    martir:'Bem feito. O silêncio de hoje vai sustentar você quando o dia apertar.'},
+    martir:'Muito bem. O silêncio de hoje vai sustentar você quando o dia apertar.'},
    h:{convertido:1},
    serio:{convertido:'Você ficou até o fim. Leve esse silêncio para o resto do dia.'}}
  }

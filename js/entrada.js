@@ -31,7 +31,7 @@ window.AB.entrada={
   teresinha:'simples',francisco:'simples',clara:'simples',bernadete:'simples',charbel:'simples',joaocruz:'simples',faustina:'simples',juandiego:'simples',benedito:'simples',
   isidro:'simples',martinho:'simples',galvao:'simples',jose:'simples',cupertino:'simples',pastorinhos:'simples',rosa:'simples',margarida:'simples',joaoev:'simples',gonzaga:'simples',marta:'simples',
   vianney:'pastor',bosco:'pastor',pio:'pastor',filipeneri:'pastor',borromeu:'pastor',nicolau:'pastor',bras:'pastor',jpii:'pastor',joaoxxiii:'pastor',piox:'pastor',pedro:'pastor',
-  domingos:'pastor',bento:'pastor',josemaria:'pastor',antonio:'pastor',savio:'pastor',
+  domingos:'pastor',bento:'pastor',josemaria:'pastor',antonio:'pastor',savio:'simples',
   xavier:'missionario',anchieta:'missionario',calcuta:'missionario',dulce:'missionario',paulina:'missionario',claver:'missionario',damiao:'missionario',patricio:'missionario',
   frassati:'missionario',acutis:'missionario',vicente:'missionario',isabelhung:'missionario',moscati:'missionario',
   estevao:'martir',lourenco:'martir',kolbe:'martir',cecilia:'martir',ines:'martir',luzia:'martir',barbara:'martir',catalexandria:'martir',goretti:'martir',tarcisio:'martir',
@@ -419,10 +419,10 @@ window.AB.entradaLimpa=function(r,o){const E=window.AB.entrada,out={};r=r||{};
 
 /* o plano que sai das respostas: usado pela entrada do app e pelo conferidor (a mesma conta nos dois) */
 window.AB.entradaPlano=function(r0,o){
- const E=window.AB.entrada,efs=[];o=o||{};const r=window.AB.entradaLimpa(r0,o),x=window.AB.entradaCtx(r,o);
+ const E=window.AB.entrada,efs=[],efsNuvem=[];o=o||{};const r=window.AB.entradaLimpa(r0,o),x=window.AB.entradaCtx(r,o);
  E.perguntas.forEach(q=>{const a=r[q.id];if(a===undefined)return;const arr=Array.isArray(a)?a:[a];
-  arr.forEach(v=>efs.push(...((q.efeitos||{})[v]||[])));
-  if(q.falta&&arr.length&&!arr.includes('nenhum'))Object.entries(q.falta).forEach(([v,t])=>{if(!arr.includes(v))efs.push(t)});
+  arr.forEach(v=>{const l=(q.efeitos||{})[v]||[];efs.push(...l);if(!q.aparelho)efsNuvem.push(...l)}); /* efeitos de perguntas 'aparelho' (confissão) não vão para a regra da nuvem */
+  if(q.falta&&arr.length&&!arr.includes('nenhum'))Object.entries(q.falta).forEach(([v,t])=>{if(!arr.includes(v)){efs.push(t);if(!q.aparelho)efsNuvem.push(t)}});
  });
  const num=p=>{const t=efs.find(e=>e.startsWith(p));return t?+t.slice(p.length):0};
  const g=Math.min(num('grau:'),num('tempo:')),calma=(efs.find(e=>e.startsWith('hora:'))||'hora:manha').slice(5);
@@ -433,5 +433,5 @@ window.AB.entradaPlano=function(r0,o){
  let conf=null;efs.filter(e=>e.startsWith('trilha:conf:')).forEach(e=>{conf={k:r.confissao==='nunca'?'primeira':'volta',p:Math.max(conf?conf.p:0,+e.slice(12))}});
  return {grau:g,ids,horas,calma,missa:efs.includes('regra:missa-semana')?'semana':'domingo',notas,
   exame:uniq('exame:',['luta']),luta:efs.includes('exame:luta'),hoje:uniq('hoje:'),intencoes:uniq('intencao:'),santos:uniq('santo:'),
-  semHumor:efs.includes('sem-humor'),volta:efs.includes('volta'),trilhas,conf,prox:x.prox,r,efs};
+  semHumor:efs.includes('sem-humor'),volta:efs.includes('volta'),trilhas,conf,prox:x.prox,r,efs,efsNuvem};
 };

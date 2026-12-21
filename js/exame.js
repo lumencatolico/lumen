@@ -20,7 +20,7 @@ est:[['casado','Casado'],['namoro','Namorando ou noivo'],['pais','Pai ou mãe'],
 it:[
 /* 1º mandamento */
 ['d1','deus','Duvidei de propósito de uma verdade da fé ou recusei crer no que a Igreja ensina.','Dúvida voluntária, incredulidade','A fé é dom de Deus; recusá-la ou duvidar por vontade própria ofende a Deus que se revela.','2088-2089','grave','',0],
-['d2','deus','Neguei ou abandonei a fé, ou me afastei da Igreja.','Apostasia, cisma','Rejeitar Cristo ou a comunhão da Igreja rompe com Deus.','2089','grave','',0],
+['d2','deus','Reneguei a fé católica ou rompi de propósito com a Igreja (por exemplo, aderindo a outra religião).','Apostasia, cisma','Rejeitar Cristo ou a comunhão da Igreja rompe com Deus.','2089','grave','',0],
 ['d3','deus','Tive vergonha de mostrar que sou católico ou neguei minha fé diante dos outros.','Respeito humano','O discípulo é chamado a dar testemunho de Cristo sem se envergonhar dele.','2471-2472','depende','',0],
 ['d4','deus','Desesperei da misericórdia de Deus ou achei que não tenho mais salvação.','Desespero','Desesperar é deixar de esperar de Deus a salvação e o perdão.','2091','grave','',0],
 ['d5','deus','Pequei contando que Deus vai perdoar de qualquer jeito, sem querer me converter.','Presunção','Presumir do perdão sem conversão é abusar da bondade de Deus.','2092','grave','',0],
@@ -144,7 +144,7 @@ it:[
 ['t13','verdade','Compartilhei notícias falsas ou sem verificar.','Desinformação','A informação deve servir à verdade e ao bem comum.','2494','depende','',0],
 ['t14','verdade','Fingi ser quem não sou na internet ou usei perfil falso para enganar.','Engano','Agir para induzir o outro ao erro é falta contra a verdade.','2468, 2483','depende','',0],
 /* mandamentos da Igreja */
-['i1','igreja','Passei mais de um ano sem me confessar.','Falta ao preceito da confissão anual','Todo fiel deve confessar os pecados graves ao menos uma vez por ano.','2042, 1457','grave','',0],
+['i1','igreja','Tendo pecado grave, passei mais de um ano sem me confessar.','Falta ao preceito da confissão anual','Todo fiel deve confessar os pecados graves ao menos uma vez por ano.','2042, 1457','grave','',0],
 ['i2','igreja','Não comunguei no tempo da Páscoa.','Falta ao preceito pascal','A Igreja pede receber a Eucaristia ao menos no tempo pascal.','2042','grave','',0],
 ['i3','igreja','Comunguei em pecado grave, sem me confessar antes.','Comunhão sacrílega','Quem tem consciência de pecado grave deve confessar-se antes de comungar.','1385, 1415','grave','',0],
 ['i4','igreja','Escondi de propósito um pecado grave numa confissão.','Confissão incompleta','Na confissão é preciso dizer todos os pecados graves de que se tem consciência.','1456','grave','',0],

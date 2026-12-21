@@ -339,7 +339,7 @@ Olhe para os mandamentos como espelho, não como acusação.
 Cada pecado confessado é uma corrente quebrada.
 Peça a graça de ver seus pecados como Deus vê: com verdade e com amor.
 O orgulho diz que você não precisa. A humildade diz que você pode voltar.
-Confissão frequente é musculação da alma.
+Confissão frequente fortalece a alma.
 Ninguém é bom demais para precisar de perdão.
 Ninguém é ruim demais para recebê-lo.
 Prepare-se em silêncio. Depois, fale com coragem.
@@ -358,7 +358,7 @@ Justificar o pecado é a forma mais educada de não se arrepender.
 Você não vai surpreender o padre. Vai surpreender a si mesmo com a paz.
 Pecado escondido cresce. Pecado confessado morre.
 Não compare seus pecados com os dos outros. Confesse os seus.
-Esqueceu algo sem querer? Também está perdoado. Respire.
+Esqueceu algo sem querer? Também está perdoado. Se lembrar depois, conte na próxima confissão. Respire.
 Pecado mortal não é detalhe. É distância. Volte logo.
 A culpa te prende ao passado. O perdão te devolve o futuro.
 Se você só se confessa uma vez por ano, a sua alma está passando fome.
@@ -560,7 +560,7 @@ Os mártires deram a vida. O que você está dando?
 Grandes santos começaram com pequenos sins.
 A Igreja canoniza vidas, não perfeição.
 Ser santo é ser plenamente você, como Deus sonhou.
-O céu não é prêmio para os bons. É casa para os que voltam.
+O céu não é só para quem nunca caiu. É casa para os que voltam.
 Toque no santinho. Conheça quem já chegou lá.
 Os santos eram tão diferentes entre si que não dá para dizer que santidade é um tipo só.
 Teve santo soldado, santo médico, santo estudante e santo mãe de família. Qual é o seu caminho?
