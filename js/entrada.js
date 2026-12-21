@@ -83,7 +83,7 @@ window.AB.entrada={
    reacao:{
     voltando:{convertido:'Voltar tarde é comigo mesmo. Demorei anos, e Deus não desistiu de mim. Bora.',
      estudioso:'Voltar é a decisão mais inteligente que alguém pode tomar. Vamos com calma.',
-     guerreiro:'Todo soldado que volta ao posto é recebido. Bem-vindo de volta.',
+     guerreiro:'Todo soldado que volta ao posto é recebido. Que bom ter você de volta.',
      simples:'Que alegria. Deus gosta de recomeços pequenos. Começamos devagar.',
      pastor:'Quem volta, eu recebo com festa. Pode chegar sem vergonha.',
      mae:'Que bom ter você de volta. Vamos com calma.',
@@ -321,7 +321,7 @@ window.AB.entrada={
    serioR:{'5':{convertido:'Cinco minutos todo dia já mudam muita coisa.',estudioso:'Cinco minutos bem rezados valem muito. Começamos por aí.',missionario:'Cinco minutos por dia já são um caminho. Vamos juntos.'}}},
 
   {id:'calma',cap:'ritmo',campo:'regra.calma',tipo:'um',tema:'ritmo',sabe:'regra.calma',
-   titulo:'Em que hora do dia você tem mais calma?',sub:'A sua regra e os lembretes seguem esse horário.',
+   titulo:'Em que hora do dia você tem mais calma?',sub:'As orações mais longas da sua regra vão para esse horário. A oração da manhã e o exame da noite continuam no começo e no fim do dia.',
    ops:[['manha','De manhã cedo'],['meio','No meio do dia'],['noite','À noite']],
    efeitos:{manha:['hora:manha'],meio:['hora:meio'],noite:['hora:noite']},
    fala:{convertido:'Eu rezava melhor quando a casa já dormia. E você, em que hora tem mais calma?',

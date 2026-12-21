@@ -785,7 +785,7 @@ Que bom que voltou. Ele estava esperando.
 Sumiu uns dias? Não tem problema. Recomece agora.
 Ninguém volta tarde demais para Deus.
 O importante não é quanto tempo ficou longe. É voltar.
-Bem-vindo de volta, {nome}. Vamos recomeçar.
+Que bom ter você de volta, {nome}. Vamos recomeçar.
 A porta ficou aberta. Sempre fica.
 Voltou. Agora fique.
 Dias longe não apagam o caminho. Retome do primeiro passo.
@@ -921,7 +921,7 @@ Logo, logo. Prometido.
 
 entrada:L(`
 Luz para rezar, confessar e estudar.
-Bem-vindo de volta à luz.
+Que bom ter você de volta à luz.
 Comece por Deus.
 Um minuto com Ele muda o dia.
 A luz já está acesa.
