@@ -1,0 +1,2 @@
+Fontes dentro do app (para não chamar os servidores do Google a cada abertura).
+Newsreader, Figtree e EB Garamond: SIL Open Font License 1.1 (https://openfontlicense.org). Arquivos do projeto Fontsource.

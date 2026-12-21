@@ -524,7 +524,10 @@ async function apagarConta(b){const say=t=>{const m=document.getElementById('apg
   await F.deleteDoc(F.doc(fs,'uso/'+uid)).catch(()=>{});await F.deleteDoc(F.doc(fs,'pedidos/'+em)).catch(()=>{});await F.deleteDoc(F.doc(fs,'acesso/'+em)).catch(()=>{});
   usoRef=null;
   const cu=auth.currentUser||me;try{await A.deleteUser(cu)}catch(e){if(/recent-login/.test((e&&e.code)||'')){const prov=new A.GoogleAuthProvider();await A.reauthenticateWithPopup(cu,prov);await A.deleteUser(cu)}else throw e}
-  await limpaLocal();sessionStorage.setItem('lumen-apagada','1');location.reload()}
+  await limpaLocal();
+  /* apaga também a cópia do banco que o Firebase guarda no celular */
+  try{await F.terminate(fs);await F.clearIndexedDbPersistence(fs)}catch(e){}
+  sessionStorage.setItem('lumen-apagada','1');location.reload()}
  catch(e){b.disabled=false;b.textContent=T('Apagar para sempre');say('Não foi possível terminar ('+((e&&e.code)||'erro')+'). Verifique a conexão e tente de novo.')}}
 function instModo(){const u=navigator.userAgent||'',ios=/iphone|ipad|ipod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
  if(instalado())return 'instalado';
@@ -616,7 +619,7 @@ window.LUMEN={
  lockHtml,
  voceHtml:()=>me?`<div class="sec lacct"><h3>${esc('Conta')}</h3><p class="small">${esc('Conectado como')} <b data-noi18n>${esc(me.email)}</b>${isMod?' · '+esc('moderador'):''}</p>
   <div class="row"><button data-a="lumen" data-id="instalar">Instalar no celular</button><button data-a="lumen" data-id="importar">Importar dados</button><button data-a="lumen" data-id="exportar">Baixar cópia dos meus dados</button><button data-a="lumen" data-id="sair">Sair da conta</button></div>
-  <p class="small" style="margin-top:10px">${esc('O Lumen registra quando e por quanto tempo você usa o app. A confissão fica só neste celular. Orações, anotações e leituras ficam guardadas na sua conta para você não perder, e ninguém mais vê no app.')}</p>${isMod?'':`<button class="apg-link" data-a="lumen" data-id="apagar">${esc('Apagar minha conta')}</button>`}</div>`:'',
+  <p class="small" style="margin-top:10px">${esc('O Lumen registra quando e por quanto tempo você usa o app. A confissão fica só neste celular. Orações, anotações e leituras ficam guardadas na sua conta para você não perder, e ninguém mais vê no app.')} <a href="privacidade.html" target="_blank" rel="noopener">${esc('Política de privacidade')}</a>${esc('')}</p>${isMod?'':`<button class="apg-link" data-a="lumen" data-id="apagar">${esc('Apagar minha conta')}</button>`}</div>`:'',
  isMod:()=>isMod&&!TESTE,
  modHtml,modFill,ajudaEnviar,
  act:(id,b)=>{if(id==='apagar')return apagarPanel();if(id==='painel'||id==='acesso')return modPanel();if(id==='pedir')return pedir(b);if(id==='instalar')return installPanel();if(id==='importar')return importPanel();if(id==='exportar')return doExport();

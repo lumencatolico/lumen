@@ -25,9 +25,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lumen">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Figtree:wght@400;600;700&family=EB+Garamond:ital,wght@0,500;1,500&display=swap">
+<link rel="preload" href="fontes/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* fontes dentro do app: nenhuma chamada ao Google ao abrir (privacidade na Europa) */
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:200 800;font-display:swap;src:url(fontes/newsreader-latin-opsz-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Newsreader';font-style:italic;font-weight:200 800;font-display:swap;src:url(fontes/newsreader-latin-opsz-italic.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:400;font-display:swap;src:url(fontes/figtree-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:600;font-display:swap;src:url(fontes/figtree-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:700;font-display:swap;src:url(fontes/figtree-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(fontes/eb-garamond-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'EB Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fontes/eb-garamond-latin-500-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 /* VOICE: recolhido como um missal; a alegria fica nos santinhos
    IDEA: missal impresso — papel branco, tinta preta, rubrica vermelha, ouro só no sagrado; fita marcadora na cor do tempo litúrgico
    PICTURE: o santo de devoção no topo; santinhos com topo em arco; o terço em anel
@@ -565,7 +573,8 @@ input.bad{border-color:#a3241c!important;box-shadow:0 0 0 3px rgba(163,36,28,.15
 .ob{position:relative}
 .ob .foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:20px 0 6px;margin-top:auto}
 /* rodapé da entrada: fundo sólido sob os botões e Continuar desativado opaco (o texto de baixo não aparece através dele) */
-.ob .foot{background:linear-gradient(transparent,var(--bg) 16px)}
+.ob .foot{background:var(--bg);padding-top:10px}
+.ob .foot::before{content:"";position:absolute;left:0;right:0;top:-24px;height:24px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 .ob .foot .pri:disabled{opacity:1;background:var(--soft);color:var(--mute);border-color:var(--line);box-shadow:none}
 /* Leitor */
 #reader:empty{display:none}
@@ -1625,6 +1634,16 @@ html:not(.anim) .hero .who .px2{animation:none}
 .prmarcos li span{flex:none;color:var(--mute);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.mks .px{animation:none!important}}
+
+/* privacidade: caixa de aceite na entrada e aviso único para quem já usa */
+.privbox{display:grid;gap:12px;margin:18px 0 8px;padding:14px;border:1px solid var(--line);border-radius:16px;text-align:left}
+.privbox label{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;color:var(--ink);cursor:pointer}
+.privbox input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--ink)}
+.privbox a{color:inherit;text-decoration:underline}
+#privgate{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px max(6vw,20px)}
+#privgate .pgin{max-width:460px;width:100%}
+#privgate h2{margin:0 0 10px}
+#privgate p{margin:0 0 16px;line-height:1.5}
 
 </style>
 
