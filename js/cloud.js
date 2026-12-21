@@ -9,6 +9,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const gate=document.getElementById('lgate');
 const PART=250000; // caracteres por parte (cada documento do Firestore tem no máximo 1 MB)
 const KEYS=['perfil','rot','ter','ora','dia','nov','con','med','esc','liv','can','cam'];
+let APAGANDO=false;
 let A,F,auth,fs,me=null,isMod=false,libAccess=false,pedido=null,PEND=0,AVISO=null,booted=false,installEvt=null;
 const TESTE=sessionStorage.getItem('lumen-teste')==='1';
 /* se o app foi fechado no meio de um teste, devolve os dados do moderador */
@@ -63,7 +64,7 @@ html.natal #lgate{--e-bg:#f6f0e2;--e-card:#fffbf1;--e-line:#e6d9bd;--e-gold:#a58
 @media (max-height:700px){#lgate .lstage{width:124px;height:124px}#lgate .lname{font-size:48px}#lgate .lsaints{height:52px;margin-top:10px}#lgate .lsaints .px{width:38px}}
 @media (max-height:600px){#lgate .lsaints{display:none}}
 #lgate .lfala{margin:6px 0 0;font-size:14px;color:var(--e-mute);font-weight:600;animation:lFade .4s 1.55s both;min-height:1.2em}
-#lgate .lnote{font-size:13px}
+#lgate .lnote{font-size:13px}#lgate .lnote a{color:inherit;text-decoration:underline;display:inline-block;padding:6px 0}
 #lgate .linst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;border-radius:99px;border:1.5px solid var(--e-lap);background:transparent;color:var(--e-lap);font:600 15px "Figtree",system-ui,sans-serif;cursor:pointer}
 #lgate .linst svg{width:18px;height:18px}
 #lgate .linst:active{transform:scale(.98)}
@@ -213,7 +214,7 @@ function show(html){if(html==null)return;gate.className='';gate.innerHTML=`<div 
 function hideGate(){INTRO.then(()=>{gate.classList.add('fade');setTimeout(()=>{gate.className='off';gate.innerHTML=''},420)})}
 const lang0=()=>{try{return JSON.parse(localStorage.getItem('abba-lang'))==='es'?'es':'pt'}catch(e){return 'pt'}};
 function saintsHtml(){try{const S=(window.AB&&window.AB.santos)||[];return ['jose','fatima','miguel','aparecida','antonio'].map((id,i)=>{const s=S.find(x=>x.id===id);return s&&window.AbbaSprite?window.AbbaSprite(s.s,'px').replace('<svg ','<svg style="--i:'+i+'" '):''}).join('')}catch(e){return ''}}
-const lactHtml=msg=>{if(!msg&&sessionStorage.getItem('lumen-apagada')){sessionStorage.removeItem('lumen-apagada');msg='Sua conta foi apagada. Que Deus te acompanhe.'}return `<div class="lact" id="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))}</p>${instalado()?'':`<button class="linst" id="linst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>${esc(T('Instalar o app no celular'))}</span></button>`}</div>`};
+const lactHtml=msg=>{if(!msg&&sessionStorage.getItem('lumen-apagada')){sessionStorage.removeItem('lumen-apagada');msg='Sua conta foi apagada. Que Deus te acompanhe.'}return `<div class="lact" id="lact">${msg?`<p class="err">${esc(T(msg))}</p>`:''}<button class="gbtn" id="lgin">${GLOGO}<span>${esc(T('Entrar com Google'))}</span></button><p class="lnote">${esc(T('Seus dados ficam guardados na sua conta. O Lumen registra quando e por quanto tempo você usa o app.'))} <a href="privacidade.html" target="_blank" rel="noopener">${esc(T('Política de privacidade'))}</a></p>${instalado()?'':`<button class="linst" id="linst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>${esc(T('Instalar o app no celular'))}</span></button>`}</div>`};
 const NATAL=()=>!!(window.LUMEN_NATAL&&window.LUMEN_NATAL())&&lang0()!=='es';
 /* abertura de Natal: de 23/12 a 10/01 (ou na prévia do moderador; a prévia do app liga sempre com LUMEN_ABRE_NATAL) */
 const NATALAB=()=>{if(window.LUMEN_ABRE_NATAL!==undefined)return !!window.LUMEN_ABRE_NATAL&&lang0()!=='es';const d=new Date(),m=d.getMonth()+1,dd=d.getDate();return lang0()!=='es'&&((m===12&&dd>=23)||(m===1&&dd<=10)||NATAL())};
@@ -370,7 +371,7 @@ async function start(){
  A.getRedirectResult(auth).catch(e=>{if(e&&e.code)show(loginHtml('Não foi possível entrar. Tente de novo.')),bindLogin()});
  let first=true;
  A.onAuthStateChanged(auth,async u=>{
-  if(!first){if(!u||(me&&u.uid!==me.uid))location.reload();return}
+  if(!first){if(APAGANDO)return;if(!u||(me&&u.uid!==me.uid))location.reload();return}
   if(!u){show(loginHtml(''));bindLogin();return}
   first=false;me=u;
   if(TESTE){isMod=false;libAccess=true;pedido=null;bootApp();return}
@@ -527,12 +528,14 @@ async function apagarConta(b){const say=t=>{const m=document.getElementById('apg
   if(PERF.user)await F.deleteDoc(F.doc(fs,'nomes/'+PERF.user)).catch(()=>{});
   await F.deleteDoc(F.doc(fs,'uso/'+uid)).catch(()=>{});await F.deleteDoc(F.doc(fs,'pedidos/'+em)).catch(()=>{});await F.deleteDoc(F.doc(fs,'acesso/'+em)).catch(()=>{});
   usoRef=null;
+  /* enquanto apaga, a troca de login não recarrega a página: primeiro termina de limpar o celular */
+  APAGANDO=true;
   const cu=auth.currentUser||me;try{await A.deleteUser(cu)}catch(e){if(/recent-login/.test((e&&e.code)||'')){const prov=new A.GoogleAuthProvider();await A.reauthenticateWithPopup(cu,prov);await A.deleteUser(cu)}else throw e}
   await limpaLocal();
   /* apaga também a cópia do banco que o Firebase guarda no celular */
   try{await F.terminate(fs);await F.clearIndexedDbPersistence(fs)}catch(e){}
   sessionStorage.setItem('lumen-apagada','1');location.reload()}
- catch(e){b.disabled=false;b.textContent=T('Apagar para sempre');say('Não foi possível terminar ('+((e&&e.code)||'erro')+'). Verifique a conexão e tente de novo.')}}
+ catch(e){APAGANDO=false;b.disabled=false;b.textContent=T('Apagar para sempre');say('Não foi possível terminar ('+((e&&e.code)||'erro')+'). Verifique a conexão e tente de novo.')}}
 function instModo(){const u=navigator.userAgent||'',ios=/iphone|ipad|ipod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
  if(instalado())return 'instalado';
  if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Line\/|Pinterest|Twitter/i.test(u))return 'inapp';
@@ -571,14 +574,15 @@ async function doImport(f){const m=document.getElementById('lpm'),say=t=>{if(m)m
  let j;try{j=JSON.parse(await f.text())}catch(e){say('Este arquivo não é um arquivo de dados do Lumen.');return}
  if(!j||j.tipo!=='lumen-dados'||typeof j.dados!=='object'){say('Este arquivo não é um arquivo de dados do Lumen.');return}
  try{say('Importando seus dados…');
-  for(const k of KEYS){if(k==='con'&&j.dados.con&&typeof j.dados.con==='object'){localStorage.setItem('abba-con',JSON.stringify(j.dados.con));continue}if(j.dados[k]&&typeof j.dados[k]==='object'){await F.setDoc(F.doc(fs,`users/${me.uid}/data/${k}`),{j:JSON.stringify(j.dados[k]),t:Date.now()});localStorage.setItem('abba-'+k,JSON.stringify(j.dados[k]))}}
+  const KS=[...new Set([...KEYS,...Object.keys(j.dados).filter(k=>/^[a-z][a-z0-9]{1,15}$/.test(k))])];
+  for(const k of KS){if(k==='con'&&j.dados.con&&typeof j.dados.con==='object'){localStorage.setItem('abba-con',JSON.stringify(j.dados.con));continue}if(j.dados[k]&&typeof j.dados[k]==='object'){await F.setDoc(F.doc(fs,`users/${me.uid}/data/${k}`),{j:JSON.stringify(j.dados[k]),t:Date.now()});localStorage.setItem('abba-'+k,JSON.stringify(j.dados[k]))}}
   const arq=j.arquivos||{};for(const id of Object.keys(arq)){const a=arq[id];if(a&&typeof a.text==='string')await putText(`users/${me.uid}/arquivos/${id}`,a.text,{type:a.type||'text/markdown',name:a.name||''})}
   if(isMod&&typeof j.chave==='string'&&j.chave.length>20){await F.setDoc(F.doc(fs,'livros/_chave'),{k:j.chave},{merge:true});bookKey=null;keyDoc=null}
   if(isMod&&typeof j.chavePrivada==='string'&&j.chavePrivada.length>200){await F.setDoc(F.doc(fs,'livros/_chave'),{p:j.chavePrivada},{merge:true});bookPriv=null;keyDoc=null}
   const liv=j.livros||{};if(isMod){for(const fn of Object.keys(liv)){if(!/^[\w.-]+\.(md|json)$/.test(fn)||fn==='index.json')continue;say(T('Enviando livro')+' '+fn+'…');await putText('livros/'+fn,String(liv[fn]),{})}}
   say('Pronto. Abrindo o app com os dados importados…');setTimeout(()=>location.reload(),900)}
  catch(e){say('A importação parou no meio ('+((e&&e.code)||'erro')+'). Verifique a conexão e tente de novo.')}}
-async function doExport(){try{const dados={};try{const c=localStorage.getItem('abba-con');if(c)dados.con=JSON.parse(c)}catch(e){}for(const k of KEYS){if(k==='con')continue;const s=await F.getDoc(F.doc(fs,`users/${me.uid}/data/${k}`));if(s.exists())try{dados[k]=JSON.parse(s.data().j)}catch(e){}}
+async function doExport(){try{const dados={};try{const c=localStorage.getItem('abba-con');if(c)dados.con=JSON.parse(c)}catch(e){}const qd=await F.getDocs(F.collection(fs,`users/${me.uid}/data`));qd.forEach(s=>{if(s.id==='con')return;try{dados[s.id]=JSON.parse(s.data().j)}catch(e){}});
  const arquivos={};const q=await F.getDocs(F.collection(fs,`users/${me.uid}/arquivos`));const ids=[];q.forEach(d=>{if(!d.data().local)ids.push(d.id)});
  for(const id of ids){const r=await getText(`users/${me.uid}/arquivos/${id}`);if(r&&r.text!=null)arquivos[id]={type:r.meta.type,name:r.meta.name,text:r.text}}
  const bl=new Blob([JSON.stringify({tipo:'lumen-dados',v:1,data:new Date().toISOString(),email:me.email,dados,arquivos})],{type:'application/json'});

@@ -1695,6 +1695,19 @@ html.adv .hero{position:relative}
 html.adv .hero::before{content:"";position:absolute;inset:0 0 auto;height:150px;pointer-events:none;opacity:.6;background:radial-gradient(1.4px 1.4px at 18% 26%,var(--nluz2,#eef1fb),transparent 70%),radial-gradient(1.1px 1.1px at 72% 16%,var(--nluz2,#eef1fb),transparent 70%),radial-gradient(1.2px 1.2px at 86% 40%,var(--nluz2,#eef1fb),transparent 70%);animation:natpis 4s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.natdeco *,.coroasvg .cfl,.nfx,html.adv .hero::before{animation:none!important}.natdeco .nluzes i{opacity:.8}}
 
+/* avisos sempre por cima de tudo (entrada, aviso de privacidade, folhas) e com largura de verdade, não meia tela */
+#toast{z-index:10070;width:max-content;max-width:min(90vw,420px);line-height:1.35}
+.stoast{z-index:10070}
+
+/* capinhas das leituras dos Vitrais (mesmo estilo das capas da Biblioteca); o losango vira um selo no canto */
+.vcap{position:relative;flex:none;width:46px;height:68px;border-radius:2px 6px 6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 3px;color:#fff;text-align:center;box-shadow:inset 5px 0 0 rgba(0,0,0,.22),inset 6px 0 0 rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.25)}
+.vcap.img{background-size:cover;background-position:center}
+.vcap i{font-style:normal;font-size:11px;opacity:.85;line-height:1}
+.vcap b{font-family:var(--fh);font-weight:600;font-size:10.5px;line-height:1.1;word-break:break-word;hyphens:auto}
+.vcap .vfx{position:absolute;right:-6px;top:-6px;margin:0;width:13px;height:13px;background-color:var(--bg)}
+.vrow.ok .vcap .vfx{background-color:transparent}
+.vrow.breve .vcap{opacity:.8}
+
 </style>
 
 

@@ -503,7 +503,7 @@ function rgIcs(){const d=agora(),ymd=dkey(d).replace(/-/g,''),st=new Date().toIS
  L.push(ev('missa-dom','09:00','Lumen · Missa de domingo','Hoje é dia de Missa.','FREQ=WEEKLY;BYDAY=SU').replace('DTSTART:'+ymd,'DTSTART:'+yd));
  const fold=l=>{let o='';while(l.length>70){o+=l.slice(0,70)+'\r\n ';l=l.slice(70)}return o+l};
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lumen//Regra de vida//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Lumen · Minha regra',...L,'END:VCALENDAR'].join('\r\n').split('\r\n').map(fold).join('\r\n')}
-function regraHojeHtml(){if(temRegra())return '';return `<div class="sec rgcta"><div class="saintrow">${mySaint()?SP(mySaint(),'width:48px'):''}<div style="flex:1"><h3 style="margin:0 0 2px">Monte a sua regra de vida</h3><p class="small" style="margin:0">Poucas coisas, todo dia, do seu tamanho. Cinco perguntas.</p></div></div><button class="pri" style="margin-top:10px" data-a="rgq" data-id="0">Montar minha regra</button></div>`}
+function regraHojeHtml(){if(temRegra()||!RG().ev)return '';if(obPendHtml())return ''; /* quem vem do 1.0 e adiou vê só a tela do Lumen 2.0, como combinado: nada de um segundo convite com outro questionário */return `<div class="sec rgcta"><div class="saintrow">${mySaint()?SP(mySaint(),'width:48px'):''}<div style="flex:1"><h3 style="margin:0 0 2px">Monte a sua regra de vida</h3><p class="small" style="margin:0">Poucas coisas, todo dia, do seu tamanho. Cinco perguntas.</p></div></div><button class="pri" style="margin-top:10px" data-a="rgq" data-id="0">Montar minha regra</button></div>`}
 function agoraRegra(){if(!temRegra())return '';const hs=rgHabs(),dn=S.rot.done[today()]||[],now=pad(agora().getHours())+':'+pad(agora().getMinutes());
  const falta=hs.filter(h=>!dn.includes(h.id)).sort((a,b)=>a.hora.localeCompare(b.hora));if(!falta.length)return `<div class="sec agrg ok"><p class="small" style="margin:0">Sua regra de hoje</p><h3 style="margin:2px 0">Regra cumprida. Deus seja louvado!</h3></div>`;
  /* primeiro o que ficou para trás há até 3 h (é o que o lembrete trouxe), depois o próximo */
@@ -1093,12 +1093,11 @@ const lookHtml=()=>`<div class="sec" id="aparencia"><h3>Aparência</h3>
 function langHtml(){const l=D.LANG||'pt';if(!window.LUMEN_ES)return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="Idioma do app" data-noi18n><button class="on" aria-pressed="true" lang="pt">Português</button><button disabled aria-disabled="true" lang="es" style="opacity:.55">Español · em breve</button></div><p class="small" style="margin:8px 0 0">A versão em espanhol está sendo revisada com cuidado e chega em breve.</p></div>`;return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="${l==='es'?'Idioma de la app':'Idioma do app'}" data-noi18n><button data-a="lang" data-id="pt" class="${l==='pt'?'on':''}" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-a="lang" data-id="es" class="${l==='es'?'on':''}" aria-pressed="${l==='es'}" lang="es">Español</button></div><p class="small" style="margin:8px 0 0">${l==='es'?'Toda la app y los libros que tengan versión en español cambian de idioma. Tus datos no cambian.':'O app inteiro e os livros que tiverem versão em português mudam de idioma. Seus dados não mudam.'}</p></div>`}
 /* ----- recomendar o Lumen: o link já leva a prévia com a logo ----- */
 const LUMEN_URL='https://lumencatolico.github.io/lumen/';
-const conviteTxt=()=>['Oi! Quero te indicar o Lumen, um app católico.',
- 'Sou o Pedro e desenvolvi o Lumen para ajudar quem tem dificuldade de viver a fé no dia a dia: rezar com constância, se preparar para a confissão e estudar a fé.',
- 'No app você encontra:\n• Terço guiado, Via-Sacra, novenas e orações\n• Frases para cada momento do dia e do tempo da Igreja\n• 120 santos, com a vida e a intercessão de cada um\n• Exame de consciência e preparação para a confissão\n• Uma biblioteca católica com leitor',
+const conviteTxt=()=>['Oi! Quero te indicar o Lumen, um app católico para viver a fé no dia a dia: rezar com constância, se preparar para a confissão e estudar a fé.',
+ 'No app você encontra:\n• Uma regra de vida do seu tamanho, que o app monta com você\n• Terço guiado, Via-Sacra, novenas e orações\n• 120 santos, com a vida e a intercessão de cada um\n• Exame de consciência e preparação para a confissão\n• Uma biblioteca católica com leitor',
  'Já vem tudo liberado, inclusive a Confissão e a Biblioteca.',
  'Abra o link, entre com a sua conta Google e pronto:'].join('\n\n');
-const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app e quem fez, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button><button data-a="convguia">Enviar o passo a passo (imagens)</button></div>`;
+const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button><button data-a="convguia">Enviar o passo a passo (imagens)</button></div>`;
 V.voce=()=>{const st=stats(),ms=mySaint(),have=medHave();
  const days=16*7,start=addD(agora(),-(days-1)-agora().getDay());
  const act={},add=(d,n)=>act[d]=(act[d]||0)+n;
@@ -1511,12 +1510,18 @@ function vitAcende(el,e,anim){const svg=el&&el.querySelector('svg');if(!svg)retu
  if(RMOT()||!anim)novos.forEach(([p])=>p.classList.add('on'));
  else requestAnimationFrame(()=>requestAnimationFrame(()=>novos.forEach(([p,k,g])=>{p.style.transitionDelay=(g*140+Math.min(k,70)*32)+'ms';p.classList.add('on')})));
  mem[id]=ps.slice();lsSet('vitluz',mem);return novos.length}
+/* capinha de cada leitura dos Vitrais: o livro da Biblioteca com a própria capa; os livros da Bíblia e os em preparo com uma capa no mesmo estilo (cruz e nome) */
+const VCAP_NOME={mc:'Marcos',at:'Atos',jo:'João',lc:'Lucas',mt:'Mateus',sl1:'Salmos',imit:'Imitação de Cristo',didaque:'Didaqué',inacio:'Santo Inácio',diogneto:'A Diogneto',conf:'Confissões'};
+function vitCapa(l,p){const vf=`<span class="vfx" style="--p:${p.toFixed(3)}" aria-hidden="true"></span>`;
+ if(l.pre){const b=vitBook(l),cp=(b&&b.capa)||((Array.isArray(PRE)?PRE:[]).find(x=>x.id===l.pre)||{}).capa;if(cp)return `<span class="vcap img" style="background-image:${cssUrl(cp)}" aria-hidden="true">${vf}</span>`}
+ const bk=l.bib&&l.bib[0],cor=l.breve?'#4a4a4a':['Mt','Mc','Lc','Jo'].includes(bk)?'#7a1224':bk==='At'?'#1f3a5f':bk==='Sl'?'#2f5d3a':'#3d2b55';
+ return `<span class="vcap" style="background:${cor}" aria-hidden="true"><i>✝</i><b>${esc(VCAP_NOME[l.id]||l.t)}</b>${vf}</span>`}
 function vitRow(l,p,aberta){const pc=Math.round(p*100),manual=!!vitMarc()[l.id];let meta='',btn='';
  if(l.breve)meta='Em preparo';
  else if(l.bib){const [f,t]=vitBib(l);meta=`${f} de ${t} capítulos`;btn=`<button data-a="vitcap" data-id="${l.id}">Marcar capítulos</button>`}
  else if(l.pre){const b=vitBook(l);meta=b?(p>=1?'Lido':pc+'% lido'):'No leitor do Lumen';btn=`<button class="pri" data-a="vitler" data-id="${l.id}">${b&&b.pos?'Continuar':'Ler no Lumen'}</button>`}
  const acts=!aberta||l.breve?'':p>=1&&!manual?'<span class="vok">Acesa</span>':`${p<1?btn:''}<button class="vjali ${manual?'on':''}" data-a="vitjali" data-id="${l.id}" aria-pressed="${manual}">${manual?'Já li ✓':'Já li'}</button>`;
- return `<div class="vrow ${p>=1?'ok':''} ${l.breve?'breve':''}"><span class="vfx" style="--p:${p.toFixed(3)}" aria-hidden="true"></span><div class="vrt"><b>${esc(l.t)}</b><span class="small">${esc(l.d)}</span><span class="vmeta">${esc(meta)}</span>${acts?`<div class="vrb">${acts}</div>`:''}</div></div>`}
+ return `<div class="vrow ${p>=1?'ok':''} ${l.breve?'breve':''}">${vitCapa(l,p)}<div class="vrt"><b>${esc(l.t)}</b><span class="small">${esc(l.d)}</span><span class="vmeta">${esc(meta)}</span>${acts?`<div class="vrb">${acts}</div>`:''}</div></div>`}
 function vitInfo(E,i){const e=E[i],j=e.j;if(!e)return '';
  const st=e.full?j.fim:!e.aberta?`Abre quando a Janela ${E[i-1].j.n} acender inteira.`:e.breve?'As leituras desta janela estão em preparo.':`${e.done} de ${j.leit.length} leituras acesas.${e.done===j.leit.length-1?' Falta uma para a janela inteira acender.':''}`;
  return `<div class="vhead"><div><h2>Janela ${j.n} · ${esc(j.nome)}</h2><p class="small">${esc(j.sub)}</p></div><div class="vdots" role="img" aria-label="${e.done} de ${j.leit.length} leituras acesas">${e.ps.map(p=>`<i class="${p>=1?'on':p>0?'meio':''}"></i>`).join('')}</div></div>

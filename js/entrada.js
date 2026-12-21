@@ -428,7 +428,9 @@ window.AB.entradaPlano=function(r0,o){
  const g=Math.min(num('grau:'),num('tempo:')),calma=(efs.find(e=>e.startsWith('hora:'))||'hora:manha').slice(5);
  const ids=((o.base||[])[g]||[]).slice(),H=E.horarios[calma]||{},horas={};ids.forEach(k=>{if(H[k])horas[k]=H[k]});
  const uniq=(pre,fora)=>[...new Set(efs.filter(e=>e.startsWith(pre)).map(e=>e.slice(pre.length)).filter(e=>!(fora||[]).includes(e)))];
- const notas=uniq('nota:');if(efs.includes('volta'))notas.push('volta');
+ let notas=uniq('nota:');if(efs.includes('volta'))notas.push('volta');
+ /* quem já está se preparando (ou tem data) não recebe a nota de procurar a preparação na paróquia */
+ if(['preparando','data'].includes(r.prep)){const nx={comunhao:'primeira-comunhao',crisma:'crisma'}[x.prox];if(nx)notas=notas.filter(n=>n!==nx)}
  const trilhas={};efs.filter(e=>e.startsWith('trilha:prox:')).forEach(e=>{if(x.prox)trilhas[x.prox]=Math.max(trilhas[x.prox]||0,+e.slice(12))});
  let conf=null;efs.filter(e=>e.startsWith('trilha:conf:')).forEach(e=>{conf={k:r.confissao==='nunca'?'primeira':'volta',p:Math.max(conf?conf.p:0,+e.slice(12))}});
  return {grau:g,ids,horas,calma,missa:efs.includes('regra:missa-semana')?'semana':'domingo',notas,

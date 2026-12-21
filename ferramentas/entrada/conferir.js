@@ -134,7 +134,8 @@ function meuPlano(r,idade){const efs=[];const x=meuCtx(r,idade);
   if(q.falta&&!arr.includes('nenhum'))Object.entries(q.falta).forEach(([o,t])=>{if(!arr.includes(o))efs.push(t)})});
  const g=Math.min(+((efs.find(t=>t.startsWith('grau:'))||'grau:0').slice(5)),+((efs.find(t=>t.startsWith('tempo:'))||'tempo:0').slice(6)));
  const calma=(efs.find(t=>t.startsWith('hora:'))||'hora:manha').slice(5),H=E.horarios[calma],ks=GRAU_BASE[g];
- const notas=[...new Set(efs.filter(t=>t.startsWith('nota:')).map(t=>t.slice(5)).concat(efs.includes('volta')?['volta']:[]))];
+ let notas=[...new Set(efs.filter(t=>t.startsWith('nota:')).map(t=>t.slice(5)).concat(efs.includes('volta')?['volta']:[]))];
+ if(r.prep==='preparando'||r.prep==='data'){if(x.prox==='comunhao')notas=notas.filter(t=>t!=='primeira-comunhao');if(x.prox==='crisma')notas=notas.filter(t=>t!=='crisma')}
  const exame=[...new Set(efs.filter(t=>t.startsWith('exame:')).map(t=>t.slice(6)).filter(t=>t!=='luta'))];
  let tp=0;efs.filter(t=>t.startsWith('trilha:prox:')).forEach(t=>{tp=Math.max(tp,+t.slice(12))});const trilhas=x.prox&&tp?{[x.prox]:tp}:{};
  let cp=0;efs.filter(t=>t.startsWith('trilha:conf:')).forEach(t=>{cp=Math.max(cp,+t.slice(12))});const conf=cp?{k:r.confissao==='nunca'?'primeira':'volta',p:cp}:null;
