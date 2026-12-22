@@ -548,7 +548,7 @@ const MOTIVOS=['Não uso mais o app','Não encontrei o que procurava','O app tem
 let APG={motivo:''};
 function apagarPanel(msg){APG={motivo:''};panel(`<h2>${esc(T('Apagar minha conta'))}</h2>
  <div class="alerta1"><b>${esc(T('Isto não pode ser desfeito.'))}</b><span>${esc(T('Serão apagados para sempre: seu perfil, seu @nome de usuário, seu progresso, marcadores e citações, sua rotina e orações, a confissão guardada neste celular e o seu acesso à Biblioteca e à Confissão.'))}</span></div>
- <p class="small">${esc(T('Antes, se quiser, baixe uma cópia em Você, Conta, Baixar cópia dos meus dados.'))}</p>
+ <p class="small">${esc(T('Antes, se quiser, baixe uma cópia no menu, em Meus dados e privacidade.'))}</p>
  <h3>${esc(T('Por que você está saindo?'))}</h3><div class="apg-mot" role="radiogroup">${MOTIVOS.map(m=>`<button role="radio" aria-checked="false" data-lp="apgmot" data-m="${esc(m)}">${esc(T(m))}</button>`).join('')}</div>
  <textarea id="apgtx" maxlength="200" placeholder="${esc(T('Quer contar mais? (opcional)'))}" aria-label="${esc(T('Comentário'))}"></textarea>
  <p class="small">${esc(T('O motivo é guardado sem o seu nome nem e-mail, só para melhorar o Lumen.'))}</p>
@@ -669,9 +669,7 @@ window.LUMEN={
    if(old&&old!==u)F.deleteDoc(F.doc(fs,'nomes/'+old)).catch(()=>{});return 'ok'}
   catch(e){if(/permission/.test((e&&e.code)||''))return 'ok';return 'offline'}},
  lockHtml,
- voceHtml:()=>me?`<div class="sec lacct"><h3>${esc('Conta')}</h3><p class="small">${esc('Conectado como')} <b data-noi18n>${esc(me.email)}</b>${isMod?' · '+esc('moderador'):''}</p>
-  <div class="row"><button data-a="lumen" data-id="instalar">Instalar no celular</button><button data-a="lumen" data-id="importar">Importar dados</button><button data-a="lumen" data-id="exportar">Baixar cópia dos meus dados</button><button data-a="lumen" data-id="sair">Sair da conta</button></div>
-  <p class="small" style="margin-top:10px">${esc('O Lumen registra quando e por quanto tempo você usa o app. A confissão fica só neste celular. Orações, anotações e leituras ficam guardadas na sua conta para você não perder, e ninguém mais vê no app.')} <a href="privacidade.html" target="_blank" rel="noopener">${esc('Política de privacidade')}</a>${esc('')}</p>${isMod?'':`<button class="apg-link" data-a="lumen" data-id="apagar">${esc('Apagar minha conta')}</button>`}</div>`:'',
+ conta:()=>me?{email:me.email,mod:isMod}:null,
  isMod:()=>isMod&&!TESTE,
  modHtml,modFill,ajudaEnviar,
  act:(id,b)=>{if(id==='apagar')return apagarPanel();if(id==='painel'||id==='acesso')return modPanel();if(id==='pedir')return pedir(b);if(id==='instalar')return installPanel();if(id==='importar')return importPanel();if(id==='exportar')return doExport();

@@ -250,6 +250,7 @@ if(r==='mod'&&!(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod())){locatio
  if(anim){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(render.t);render.t=setTimeout(()=>{m.classList.remove('enter');document.documentElement.classList.remove('anim')},1700);if(r==='voce')countUp()}
  if(anim&&r==='hoje')FIRST=false;
  const on=$('.chips .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
+ if(MENU!==null)menuPinta();
 }
 
 /* ---------- folha, aviso, festa ---------- */
@@ -636,7 +637,7 @@ function camHtml(sid){const s=saint(sid),c=S.cam[sid],P=pack(sid);
    const ms=x.mais&&P?(P.mais&&P.mais[x.mais])||P[x.mais]:null;
    return `<div class="camst ${ok?'ok':''}"><span class="cmk" aria-hidden="true">${ok?IC.check:''}</span><div style="flex:1"><b>${esc(x.t)}</b><p class="small">${esc(x.d)}</p>${ms?`<details class="cmais"><summary>Ler</summary>${ms.map(([a,b])=>`<p>${/^\d+$/.test(a)?esc(a)+'. '+esc(b):`<b>${esc(a)}</b><br>${esc(b)}`}</p>`).join('')}</details>`:''}${act}</div></div>`}).join('')}</div>`}).join('')}
  ${c.fim?'':`<button class="lnk" data-a="camstop" data-id="${sid}">Encerrar esta caminhada</button>`}</div>`}
-function camCheck(sid){const k=camState(sid);if(!k||k.c.fim)return;if(k.feitos===k.total){k.c.fim=today();save('cam');setTimeout(()=>celebrate(k.gold?'Selo dourado conquistado com '+k.s.n+'!':'Caminhada completa com '+k.s.n+'!'),300)}}
+function camCheck(sid){const k=camState(sid);if(!k||k.c.fim)return;if(k.feitos===k.total){k.c.fim=today();save('cam');setTimeout(async()=>{if(RMOT())celebrate(k.gold?'Selo dourado conquistado com '+k.s.n+'!':'Caminhada completa com '+k.s.n+'!');else await cenaSanto(k.s,{linha:k.gold?'Selo dourado: vocês chegaram ao fim da caminhada':'Vocês completaram a caminhada',ok:'Amém'})},300)}}
 function camHoje(){const ids=Object.keys(S.cam||{}).filter(id=>!S.cam[id].fim&&saint(id));if(!ids.length)return '';
  return ids.slice(0,2).map(id=>{const k=camState(id);if(!k)return '';const nx=k.next;return `<div class="sec camhoje ${k.gold?'gold':''}"><div class="saintrow">${SP(k.s,'width:52px')}<div style="flex:1"><p class="small" style="margin:0">Caminhada com ${esc(k.s.n)}, nível ${['I','II','III'][Math.min(2,k.nivel)]}</p><h3 style="margin:2px 0">${esc(nx?nx.t:'Quase lá')}</h3><div class="bar"><i style="width:${Math.round(k.feitos/k.total*100)}%"></i></div></div></div><button style="margin-top:10px" data-a="saint" data-id="${id}">Continuar a caminhada</button></div>`}).join('')}
 /* ----- selo dourado ----- */
@@ -1085,10 +1086,48 @@ V.criadores=()=>{const L=vids(),dep=L.filter(v=>v.st!=='visto'),vis=L.filter(v=>
  <div class="sec"><h3>Adicionar criador</h3><div class="grid2"><input id="cn" placeholder="Nome do criador" aria-label="Nome do criador"><input id="cu" placeholder="https://www.youtube.com/@…" aria-label="Link do canal"><select id="cc" aria-label="Categoria">${D.canais.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select></div><div class="row" style="margin-top:10px"><button class="pri" data-a="canadd">Adicionar criador</button></div><p class="small">Sugestões de partida. Confira cada canal antes de seguir.</p></div>`};
 
 /* ----- você ----- */
-const lookHtml=()=>`<div class="sec" id="aparencia"><h3>Aparência</h3>
- <div class="seg look" role="radiogroup" aria-label="Cores do app">${[['auto','Automático','segue o celular'],['light','Branco','com dourado'],['dark','Preto','com prata']].map(([k,n,sub])=>`<button role="radio" aria-checked="${LOOK.mode===k}" data-a="look" data-k="mode" data-id="${k}" class="${LOOK.mode===k?'on':''}"><i class="lk ${k}" aria-hidden="true">${chaveSvg(k)}</i>${n}<small>${sub}</small></button>`).join('')}</div><p class="small lknota">O Branco tem a chave de ouro e o Preto a de prata, como as duas chaves do brasão do Papa.</p>
- ${LOOK.mode==='auto'?'<p class="small" style="margin-top:8px">No automático, o Lumen fica claro ou escuro junto com o seu celular.</p>':''}
-</div>`;
+/* cores: a miniatura é o Hoje da própria pessoa, com o santo e a pintura dela */
+const temaMini=k=>{const ar=topoArte(),h=agora().getHours(),sau=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+ return `<span class="mini-t ${k}" aria-hidden="true">${ar?`<img src="arte/${ar}.webp" alt="" decoding="async">`:''}<span class="mini-t-s">${SP(mySaint()||saint('fatima'))}</span><b>${sau}${S.perfil.nome?',<br>'+esc(S.perfil.nome.split(' ')[0]):''}</b><span class="mini-t-l"></span><span class="mini-t-l c"></span><span class="mini-t-c"><i></i><u></u></span><span class="mini-t-t">${'<i></i>'.repeat(5)}</span></span>`};
+const lookHtml=()=>{const au=LOOK.mode==='auto',at=effMode();
+ return `<div class="cores2" role="radiogroup" aria-label="Cores do app">${[['dark','Preto','com prata'],['light','Branco','com luz dourada']].map(([k,n,sub])=>`<button role="radio" aria-checked="${at===k}" data-a="look" data-k="mode" data-id="${k}" class="tmb ${at===k?'on':''}">${temaMini(k)}<span class="tmn"><b>${n}</b><small>${sub}</small></span></button>`).join('')}</div>
+ <button class="mnl sw" role="switch" aria-checked="${au}" data-a="look" data-k="mode" data-id="${au?at:'auto'}"><span class="mnt"><b>Seguir o celular</b><small>Claro de dia e escuro à noite, junto com o aparelho</small></span><span class="swb" aria-hidden="true"></span></button>`};
+
+/* ----- menu de três barrinhas: tudo o que é ajuste mora aqui ----- */
+let MENU=null;
+const mIc=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MIC={cor:mIc('<path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.6-2.1-.5-1.5.4-2.6 1.9-2.6H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.6" cy="11" r=".9"/><circle cx="11" cy="7.4" r=".9"/><circle cx="15.8" cy="8.6" r=".9"/>'),
+ sino:mIc('<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>'),regra:mIc('<path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+ perfil:mIc('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-3.8 3.4-5.8 7-5.8s6.4 2 7 5.8"/>'),idioma:mIc('<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.6 3.6 5.4 3.6 8.6s-1 6-3.6 8.6c-2.6-2.6-3.6-5.4-3.6-8.6s1-6 3.6-8.6z"/>'),
+ inst:mIc('<rect x="6.5" y="3" width="11" height="18" rx="2.4"/><path d="M12 7.5v6M9.5 11l2.5 2.5L14.5 11M10.5 18h3"/>'),conv:mIc('<path d="M12 15V4M8 7.5 12 3.500l4 4"/><path d="M5 12v7.500h14V12"/>'),
+ ajuda:mIc('<path d="M4 5h16v11.500H9.500L5.5 20v-3.500H4z"/><path d="M10 9.200c.3-1.2 1.1-1.7 2-1.7 1.2 0 2 .7 2 1.7 0 1.4-1.9 1.5-1.9 2.700M12.1 13.900h0"/>'),
+ dados:mIc('<path d="M12 4v10M8.5 10.5 12 14l3.5-3.5"/><path d="M4.5 15v4.500h15V15"/>'),conta:mIc('<rect x="4" y="10.5" width="16" height="10" rx="2.2"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/>'),assina:mIc('<rect x="3.5" y="6" width="17" height="12.5" rx="2.2"/><path d="M3.5 10.500h17"/>')};
+const SETA='<svg class="mns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6 15.5 12l-6 6"/></svg>';
+const contaInfo=()=>window.LUMEN&&window.LUMEN.conta?window.LUMEN.conta():null;
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const mLin=(ic,t,sub,at)=>`<button class="mnl" ${at}>${MIC[ic]}<span class="mnt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${SETA}</button>`;
+const mBot=(t,sub,at,cls)=>`<button class="mnl ${cls||''}" ${at}><span class="mnt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${SETA}</button>`;
+const menuItens=()=>{const c=contaInfo(),P=k=>`data-a="menup" data-id="${k}"`;return [
+ ['O seu Lumen',[mLin('cor','Aparência',LOOK.mode==='auto'?'Seguindo o celular':LOOK.mode==='light'?'Branco':'Preto',P('cor')),
+  mLin('regra',temRegra()?'Ajustar a regra':'Editar a rotina',temRegra()?esc(GRAUS[RG().grau][0])+', '+RG().ids.length+' práticas':'',`data-a="${temRegra()?'rgedit':'rotedit'}"`),
+  temRegra()?mLin('sino','Lembretes','No calendário do celular','data-a="rgics"'):'',
+  mLin('perfil','Perfil e país',(S.perfil.user?'@'+esc(S.perfil.user):'')+(S.perfil.pais?(S.perfil.user?' · ':'')+esc(paisNome(S.perfil.pais)):''),P('perfil')),mLin('idioma','Idioma',(D.LANG||'pt')==='es'?'Español':'Português',P('idioma'))]],
+ ['O aplicativo',[c&&!instalado()?mLin('inst','Instalar no celular','O ícone na tela de início','data-a="lumen" data-id="instalar"'):'',mLin('conv','Convidar alguém','','data-a="convmenu"'),mLin('ajuda','Ajuda','',P('ajuda'))]],
+ ['A sua conta',[PRECO_ON?mLin('assina','Assinatura','',P('assina')):'',mLin('dados','Meus dados e privacidade','',P('dados')),c?mLin('conta','Conta','',P('conta')):'']]]};
+const MPAG={cor:['Aparência',()=>lookHtml()],perfil:['Perfil e país',()=>perfilHtml()],idioma:['Idioma',()=>langHtml()],ajuda:['Ajuda',()=>ajudaHtml()],assina:['Assinatura',()=>assinaHtml()],
+ dados:['Meus dados e privacidade',()=>`<p class="mnp">A confissão fica só neste celular. Orações, anotações e leituras ficam guardadas na sua conta, e ninguém mais vê no app. O Lumen registra quando e por quanto tempo você usa o app.</p>${contaInfo()?mBot('Baixar uma cópia','Um arquivo com tudo o que é seu, menos a confissão','data-a="lumen" data-id="exportar"')+mBot('Importar dados','Trazer uma cópia que você baixou','data-a="lumen" data-id="importar"'):''}${mBot('Copiar meus dados','Para colar em outro lugar','data-a="export"')}<a class="mnl" href="privacidade.html" target="_blank" rel="noopener"><span class="mnt"><b>Política de privacidade</b></span>${SETA}</a>`],
+ conta:['Conta',()=>{const c=contaInfo();return c?`<p class="mnp">Conectado como<br><b data-noi18n>${esc(c.email)}</b>${c.mod?' · moderador':''}</p><button class="mnl" data-a="lumen" data-id="sair"><span class="mnt"><b>Sair da conta</b></span></button>${c.mod?'':'<button class="apg-link" data-a="lumen" data-id="apagar">Apagar minha conta</button>'}`:''}]};
+function menuPinta(dir){const m=$('#menu');if(!m||MENU===null)return;const pg=MPAG[MENU],c=m.querySelector('.mn-in'),y=c&&!dir?c.scrollTop:0,ms=mySaint();
+ m.innerHTML=(pg?`<div class="mn-top"><button class="mn-b" data-a="menuv" aria-label="Voltar ao menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg></button><h2 id="mnh">${pg[0]}</h2></div>`
+  :`<div class="mn-top"><span class="mn-s" aria-hidden="true">${SP(ms||saint('fatima'))}</span><h2 id="mnh">${esc(S.perfil.nome||'Menu')}</h2><button class="mn-b" data-a="menux" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></div>`)
+  +`<div class="mn-in ${dir||''} p-${MENU||'raiz'}">${pg?pg[1]():menuItens().map(([t,l])=>{l=l.filter(Boolean);return l.length?`<section><h3>${t}</h3>${l.join('')}</section>`:''}).join('')}</div>`;
+ const n=m.querySelector('.mn-in');if(n)n.scrollTop=y}
+function menuFora(v){['#app','#tabs'].forEach(q=>{const e=$(q);if(e)e.inert=v})}
+function menuAbre(p){let m=$('#menu');if(!m){document.body.insertAdjacentHTML('beforeend','<div id="mnsc" data-a="menux"></div><div id="menu" role="dialog" aria-modal="true" aria-labelledby="mnh" tabindex="-1"></div>');m=$('#menu');void m.offsetWidth}
+ MENU=p||'';m.inert=false;menuPinta();m.classList.add('on');$('#mnsc').classList.add('on');document.body.classList.add('mnon');menuFora(true);try{m.focus({preventScroll:true})}catch(e){}}
+function menuFecha(){if(MENU===null)return;MENU=null;const m=$('#menu');m.classList.remove('on');m.inert=true;$('#mnsc').classList.remove('on');document.body.classList.remove('mnon');menuFora(false);const b=$('#mbtn');if(b)try{b.focus({preventScroll:true})}catch(e){}}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||MENU===null||SH)return;e.preventDefault();MENU?A.menuv():menuFecha()});
+document.addEventListener('click',e=>{if(MENU!==null&&e.target.closest('#menu a[href^="#"]'))menuFecha()});
 
 function langHtml(){const l=D.LANG||'pt';if(!window.LUMEN_ES)return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="Idioma do app" data-noi18n><button class="on" aria-pressed="true" lang="pt">Português</button><button disabled aria-disabled="true" lang="es" style="opacity:.55">Español · em breve</button></div><p class="small" style="margin:8px 0 0">A versão em espanhol está sendo revisada com cuidado e chega em breve.</p></div>`;return `<div class="sec" id="idioma"><h3>Idioma</h3><div class="seg lang" role="group" aria-label="${l==='es'?'Idioma de la app':'Idioma do app'}" data-noi18n><button data-a="lang" data-id="pt" class="${l==='pt'?'on':''}" aria-pressed="${l==='pt'}" lang="pt">Português</button><button data-a="lang" data-id="es" class="${l==='es'?'on':''}" aria-pressed="${l==='es'}" lang="es">Español</button></div><p class="small" style="margin:8px 0 0">${l==='es'?'Toda la app y los libros que tengan versión en español cambian de idioma. Tus datos no cambian.':'O app inteiro e os livros que tiverem versão em português mudam de idioma. Seus dados não mudam.'}</p></div>`}
 /* ----- recomendar o Lumen: o link já leva a prévia com a logo ----- */
@@ -1103,15 +1142,10 @@ V.voce=()=>{const st=stats(),ms=mySaint(),have=medHave();
  const act={},add=(d,n)=>act[d]=(act[d]||0)+n;
  for(const k in S.rot.done)add(k,S.rot.done[k].length);S.ter.log.forEach(x=>add(x.d,2));S.med.log.forEach(x=>add(x.d,1));Object.values(S.esc.lidos).forEach(d=>add(d,1));(S.ter.via||[]).forEach(d=>add(d,2));
  const cells=[],tk=today();let d=new Date(start);for(let i=0;i<days+7;i++){const k=dkey(d);if(k>tk)break;const v=act[k]||0;cells.push(`<i class="${v>=5?'l3':v>=3?'l2':v>=1?'l1':''}" title="${esc(fmtD(k))}: ${v}"></i>`);d=addD(d,1)}
- return `<div class="prof">${SP(ms||saint('fatima'))}<div><h2 style="margin:0">${esc(S.perfil.nome||'Você')}</h2><p class="small" style="margin:2px 0 8px">${ms?'Devoção: '+esc(ms.n):'Ainda sem santo de devoção'}${S.perfil.desde?', desde '+esc(fmtD(S.perfil.desde)):''}</p><a href="#santos">${ms?'Trocar santo':'Escolher santo'}</a></div><button class="mais" data-a="convmenu" aria-label="Mais opções: recomendar o Lumen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+ return `<div class="prof">${SP(ms||saint('fatima'))}<div><h2 style="margin:0">${esc(S.perfil.nome||'Você')}</h2><p class="small" style="margin:2px 0 8px">${ms?'Devoção: '+esc(ms.n):'Ainda sem santo de devoção'}${S.perfil.desde?', desde '+esc(fmtD(S.perfil.desde)):''}</p><a href="#santos">${ms?'Trocar santo':'Escolher santo'}</a></div></div>
  <div class="sec"><div class="stats"><div><b class="${st.ter?'':'z'}">${st.ter}</b><span>terços</span></div><div><b class="${st.mx?'':'z'}">${st.mx}</b><span>maior sequência</span></div><div><b class="${st.med?'':'z'}">${st.med}</b><span>min meditados</span></div><div><b class="${st.caps?'':'z'}">${st.caps}</b><span>capítulos lidos</span></div><div><b>${st.lidos}</b><span>livros lidos</span></div><div><b>${st.conf}</b><span>confissões</span></div></div></div>
  <div class="sec"><h3>Constância</h3><p class="small">Cada quadrado é um dia: rotina, terço, meditação, Via-Sacra e leitura. Quanto mais escuro, mais você rezou.</p><div class="heat" role="img" aria-label="Atividade das últimas 16 semanas">${cells.join('')}</div></div>
- <div class="sec"><h3>Conquistas <span class="small">${have.size} de ${MEDALS.length}</span></h3><div class="medals">${MEDALS.map(([id,n,dsc,gl])=>`<div class="medal ${have.has(id)?'on':'off'}">${medalSvg(gl,have.has(id))}<b>${esc(n)}</b><br><span class="small">${esc(dsc)}</span></div>`).join('')}</div></div>
- ${langHtml()}${lookHtml()}
- ${perfilHtml()}
- ${assinaHtml()}${ajudaHtml()}
- <div class="sec"><h3>Ajustes</h3><div class="row">${temRegra()?'<button data-a="rgedit">Ajustar a regra</button>':'<button data-a="rotedit">Editar rotina</button>'}<button data-a="export">Copiar meus dados</button></div>
- <p class="small" style="margin-top:12px">Seus dados ficam numa área privada da sua conta. Se você compartilhar o app, cada pessoa terá a própria área.</p></div>${window.LUMEN?window.LUMEN.voceHtml():''}`};
+ <div class="sec"><h3>Conquistas <span class="small">${have.size} de ${MEDALS.length}</span></h3><div class="medals">${MEDALS.map(([id,n,dsc,gl])=>`<div class="medal ${have.has(id)?'on':'off'}">${medalSvg(gl,have.has(id))}<b>${esc(n)}</b><br><span class="small">${esc(dsc)}</span></div>`).join('')}</div></div>`};
 
 /* ----- biblioteca ----- */
 const STL={quero:'Quero ler',lendo:'Lendo',estudando:'Estudando',relendo:'Relendo',pausado:'Pausado',consulta:'Consulta',lido:'Lido',abandonado:'Abandonado'};
@@ -1528,6 +1562,7 @@ function vitEstado(){let aberta=true;return VIT().map(j=>{const ps=j.leit.map(vi
  e={j,ps,done,full:done===j.leit.length,breve:j.leit.every(l=>l.breve),aberta,luz:ps.reduce((a,p)=>a+p,0)/j.leit.length};aberta=aberta&&e.full;return e})}
 const vitAtual=E=>{const i=E.findIndex(e=>e.aberta&&!e.full);return i<0?E.length-1:i};
 async function vitSvg(id){if(VSVG[id])return VSVG[id];try{const r=await fetch('vitrais/'+id+'.svg');if(r.ok){const t=await r.text();if(t.startsWith('<svg'))VSVG[id]=t}}catch(e){}return VSVG[id]||''}
+const cenaSanto=(s,o)=>window.cenaSanto?window.cenaSanto(s,o):Promise.resolve();
 const vitPreload=()=>VIT().forEach(j=>vitSvg(j.id));
 const LOCK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* acende os pedaços; só os que acenderam desde a última visita vêm com animação */
@@ -1702,7 +1737,7 @@ const FLAG3D={VA:'<rect width="90" height="60" fill="#fff"/><rect width="45" hei
 const flag3d=c=>FLAG3D[c]?`<svg class="flag3d" viewBox="0 0 90 60" aria-hidden="true"><defs><clipPath id="fw${c}"><path d="M0 4C15 -2 30 10 45 4S75 -2 90 4V60C75 54 60 66 45 60S15 54 0 60Z"/></clipPath><linearGradient id="fs${c}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".18" stop-color="#000" stop-opacity=".18"/><stop offset=".36" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#000" stop-opacity=".2"/><stop offset=".74" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><g clip-path="url(#fw${c})">${FLAG3D[c]}<rect width="90" height="60" fill="url(#fs${c})"/></g></svg>`:'';
 const paisNome=c=>(PAISES.find(x=>x[0]===c)||[,''])[1],paisRot=c=>c?bandeira(c)+' '+paisNome(c):'';
 const paisPick=(cur,act)=>`<div class="pgrid">${PAISES.map(([c,n])=>`<button class="pflag ${cur===c?'pri':''}" data-a="${act}" data-id="${c}" aria-pressed="${cur===c}">${flag3d(c)}<span>${esc(n)}</span></button>`).join('')}</div>`;
-const paisSheet=()=>`<h2>Em que país você mora?</h2><p class="small">O app usa o horário da capital do país. Dá para trocar depois em Você.</p>${paisPick(S.perfil.pais,'setpais')}`;
+const paisSheet=()=>`<h2>Em que país você mora?</h2><p class="small">O app usa o horário da capital do país. Dá para trocar depois no menu.</p>${paisPick(S.perfil.pais,'setpais')}`;
 /* seletor de data do Lumen: três rodas (dia, mês, ano) com a faixa dourada no meio */
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DPH=46;
@@ -1913,7 +1948,7 @@ A.flip=b=>{b.classList.toggle('f')};
 A.habdel=b=>{S.rot.habits=S.rot.habits.filter(x=>x.id!==b.dataset.id);save('rot');refreshSheet();render()};
 A.habadd=()=>{const n=$('#nh').value.trim();if(!n){$('#nh').focus();return}S.rot.habits.push({id:uidg(),nome:n.slice(0,60),hora:$('#nhh').value||'12:00'});save('rot');refreshSheet();render()};
 A.saint=b=>openSheet(saintSheet(b.dataset.id));
-A.pick=b=>{S.perfil.santo=b.dataset.id;save('perfil');checkMedals();closeSheet();render();celebrate(saint(b.dataset.id).n+' agora é seu santo de devoção')};
+A.pick=async b=>{const s=saint(b.dataset.id);S.perfil.santo=s.id;save('perfil');closeSheet();render();if(RMOT())celebrate(s.n+' agora é seu santo de devoção');else await cenaSanto(s,{linha:'agora é seu santo de devoção',ok:'Amém'});checkMedals()};
 A.sf=b=>{SF=b.dataset.id;if(OB)renderOnb();else render()};
 A.obpick=b=>{OB.santo=b.dataset.id;$$('#sg .sc').forEach(e=>{e.classList.toggle('sel',e.dataset.id===OB.santo);e.setAttribute('aria-pressed',e.dataset.id===OB.santo)});const f=$('.ob .foot .pri');if(f)f.textContent='Continuar com '+saint(OB.santo).n};
 const obSay=t=>{OB.msg=t;const m=$('#obmsg');if(m){m.textContent=t;if(t)try{m.scrollIntoView({block:'center',behavior:RMOT()?'auto':'smooth'})}catch(e){}}}; /* o erro precisa aparecer: rola até ele */
@@ -1927,6 +1962,7 @@ A.obn=async b=>{const k=obKey();
    if(r==='offline'){obSay('Sem conexão para conferir o nome de usuário. Tente de novo com internet.');return}}}
  if(k==='nasc'){const dp=dpParts(),d=dp.d&&dp.m&&dp.y?dp.y+'-'+pad(dp.m)+'-'+pad(dp.d):'',a=idade(d);if(!d||a==null||a<3||a>115){obSay('Escolha o dia, o mês e o ano em que você nasceu.');return}OB.nasc=d;const l=santosDoDia(dp.m,dp.d);OB.santoDia=l.length?l[0].id:'';if(b)b.disabled=true;await tomasAprova()}
  if(k.startsWith('q:')&&k!=='q:leituras'&&!obRespondida(EQ(k.slice(2)))){obSay('Escolha uma opção para continuar.');return}
+ if(k==='santo'&&OB.santo){if(b)b.disabled=true;await cenaSanto(saint(OB.santo),{linha:'vai caminhar com você'});if(!OB)return}
  OB.msg='';obVai(1);renderOnb();$('#onb').scrollTop=0};
 A.obb=()=>{obVai(-1);OB.msg='';renderOnb();$('#onb').scrollTop=0};
 A.obq=b=>{const q=EQ(b.dataset.q),o=b.dataset.o;if(!q||!OB)return;
@@ -2225,6 +2261,7 @@ A.raa=()=>openSheet(aaSheet);
 A.rfs=b=>{RP.fs=Math.max(15,Math.min(30,RP.fs+ +b.dataset.id));lsSet('reader',RP);const p=$('#reader .page');if(p)p.style.setProperty('--fs',RP.fs+'px');refreshSheet()};
 A.missaok=b=>{const l=S.perfil.missa||[];if(!l.includes(today()))l.push(today());S.perfil.missa=l.slice(-400);save('perfil');burst&&burst();toast('Missa de hoje marcada. Deus seja louvado!');render()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-evg]')){lsSet('evg',today());autoHabit(/evangelho|b[ií]blia|escritura/i,'Evangelho do dia');setTimeout(render,400)}});
+A.menu=()=>menuAbre('');A.menux=menuFecha;A.menuv=()=>{MENU='';menuPinta('volta')};A.menup=b=>{MENU=b.dataset.id;menuPinta('vai');const h=$('#menu .mn-b');if(h)h.focus({preventScroll:true})};
 A.convmenu=()=>openSheet(conviteSheet);
 A.convguia=async()=>{const nomes=['android','iphone'];try{const fs=await Promise.all(nomes.map(async n=>{const r=await fetch('ajuda/instalar-'+n+'.jpg');return new File([await r.blob()],'Como instalar o Lumen - '+n+'.jpg',{type:'image/jpeg'})}));if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,text:'Como instalar o Lumen: '+LUMEN_URL});return}}catch(e){if(e&&e.name==='AbortError')return}window.open(LUMEN_URL+'ajuda/instalar-android.jpg','_blank','noopener');toast('Abri a imagem: salve e envie')};
 A.convshare=async()=>{try{await navigator.share({title:'Lumen',text:conviteTxt(),url:LUMEN_URL})}catch(e){if(!(e&&e.name==='AbortError'))A.convcopy()}};
@@ -2304,18 +2341,19 @@ document.addEventListener('click',e=>{const box=e.target.closest('.sc,.saintrow,
 /* o brilho em cada toque saiu: decoração no gesto mais frequente */
 let PXR=0;window.addEventListener('scroll',()=>{if(PXR||RMOT())return;PXR=requestAnimationFrame(()=>{PXR=0;const im=document.querySelector('.tabarte img');if(im)im.style.transform=`translateY(${Math.min(70,scrollY*.35).toFixed(1)}px) scale(1.06)`})},{passive:true});
 let GPREV=null;
-window.addEventListener('hashchange',()=>{closeSheet();fechaContempla();BR.on=false;clearTimeout(BR.t);const g=groupOf(cur()),gi=GROUPS.indexOf(g),pi=GPREV==null?gi:GPREV,muda=gi!==pi;GPREV=gi;
+window.addEventListener('hashchange',()=>{closeSheet();menuFecha();fechaContempla();BR.on=false;clearTimeout(BR.t);const g=groupOf(cur()),gi=GROUPS.indexOf(g),pi=GPREV==null?gi:GPREV,muda=gi!==pi;GPREV=gi;
  const go=()=>{render(false);window.scrollTo(0,0)};
  if(muda&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.dataset.dir=gi>pi?'fwd':'back';try{document.startViewTransition(go)}catch(e){go()}}else go()});
 window.addEventListener('pagehide',()=>{if(R)rProg(true)});
 
 /* ---------- início ---------- */
+window.LUMEN_CENA={SP,esc,RMOT,vitSvg};
 render(true);
 vitPreload();loadPre().then(()=>{if(PRE.length&&!R)render()});
 /* versões anteriores mandavam para a nuvem o que a entrada promete deixar só no aparelho: tira da regra e do perfil na primeira abertura */
 function limpaAparelho(){try{const r=S.regra;if(r&&Array.isArray(r.efs)){const n=r.efs.filter(e=>!/^(nota:primeira-confissao|trilha:conf:)/.test(e)&&!(e==='volta'&&r.fe!=='voltando'));if(n.length!==r.efs.length){r.efs=n;save('regra')}}
  const m=S.perfil.medals;if(Array.isArray(m)&&m.some(id=>MED_APARELHO.has(id))){S.con.medals=[...new Set([...(S.con.medals||[]),...m.filter(id=>MED_APARELHO.has(id))])];S.perfil.medals=m.filter(id=>!MED_APARELHO.has(id));save('con');save('perfil')}}catch(e){}}
-const finishBoot=()=>{if(booted)return;booted=true;limpaAparelho();if(S.perfil.ok&&S.perfil.priv!==PRIV_V)setTimeout(()=>{if(!OB)privGate()},900);lsSet('onbsempre',false);if(!OB&&!S.perfil.ok)openOnb();else if(!OB&&!RG().ev&&!RG().evAdiado)setTimeout(()=>{if(!OB&&S.perfil.ok&&!RG().ev&&!RG().evAdiado)openOnb2()},1800);sendPerfil();checkMedals()};
+const finishBoot=()=>{if(booted)return;booted=true;limpaAparelho();if(S.perfil.ok&&S.perfil.priv!==PRIV_V)setTimeout(()=>{if(!OB)privGate()},900);/* no dia da festa do santo de devoção, ele chega em cena, uma vez só */if(S.perfil.ok&&S.perfil.priv===PRIV_V&&RG().ev&&festaHoje()&&lsGet('cenafesta')!==today())setTimeout(()=>{if(OB||SH||MENU!==null)return;lsSet('cenafesta',today());cenaSanto(mySaint(),{linha:'Hoje a Igreja celebra a festa do seu santo'})},1100);lsSet('onbsempre',false);if(!OB&&!S.perfil.ok)openOnb();else if(!OB&&!RG().ev&&!RG().evAdiado)setTimeout(()=>{if(!OB&&S.perfil.ok&&!RG().ev&&!RG().evAdiado)openOnb2()},1800);sendPerfil();checkMedals()};
 (async()=>{
  if(!(window.claude&&typeof window.claude.use==='function')){status('Modo local: os dados ficam só neste aparelho');libReady=true;syncLib();finishBoot();return}
  status('Conectando à sua conta…');
