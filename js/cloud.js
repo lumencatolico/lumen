@@ -19,13 +19,14 @@ const H0=location.hash,APROV=(H0.match(/^#aprovar=([^&]+)/)||[])[1],MODH=/^#mode
 if(APROV||MODH)history.replaceState(null,'',location.pathname+location.search);
 
 /* ---------- aparência da tela de entrada ---------- */
-(function(){try{const lk=JSON.parse(localStorage.getItem('abba-look')||'{}');const m=!lk.mode?'dark':lk.mode==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):lk.mode==='black'?'dark':lk.mode; /* Preto é o padrão */document.documentElement.setAttribute('data-theme',m)}catch(e){}})();
+(function(){try{const lk=JSON.parse(localStorage.getItem('abba-look')||'{}');const m=!lk.mode?'dark':lk.mode==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):lk.mode==='black'?'dark':lk.mode; /* Preto é o padrão; no Natal, a noite é de todos */document.documentElement.setAttribute('data-theme',window.LUMEN_NOEL&&window.LUMEN_NOEL()?'dark':m)}catch(e){}})();
 const st=document.createElement('style');st.textContent=`
 #lgate{--e-bg:#fffdf9;--e-ink:#1f1a14;--e-lap:#a8834a;--e-gold:#a8834a;--e-gl:#e6cc98;--e-mute:#6b6257;--e-line:#ece4d4;--e-card:#ffffff;--e-cruz0:#a8834a;--e-cruz1:#7a5a2c;--e-corpo:#231b13;--e-raio:#cea050;--e-rec:#c9a46a;--e-glow:rgba(206,160,80,.45);--e-ease:cubic-bezier(.4,0,.2,1);position:fixed;inset:0;z-index:9999;background:radial-gradient(90% 55% at 50% 28%,color-mix(in srgb,var(--e-gl) 22%,var(--e-bg)) 0,var(--e-bg) 70%);color:var(--e-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:"Figtree",system-ui,sans-serif;overflow:auto}
 #lgate .gbtn{--e-ink:#1f1a14}
 :root[data-theme=dark] #lgate .gbtn{--e-ink:#fbfbfd}
 :root[data-theme=dark] #lgate{--e-corpo:#ffffff;--e-cruz0:#a9abb4;--e-cruz1:#55575f;--e-raio:#ffffff;--e-rec:#26272c;--e-glow:rgba(255,255,255,.55);--e-gl:#ffffff;--e-bg:#050506;--e-ink:#fbfbfd;--e-lap:#ffffff;--e-gold:#d8b76c;--e-mute:#a1a1a8;--e-line:#27272b;--e-card:#121214}
 html.natal #lgate{--e-bg:#f6f0e2;--e-card:#fffbf1;--e-line:#e6d9bd;--e-gold:#a5822b}
+html.noel[data-theme=dark] #lgate{--e-bg:#070d24;--e-gl:#8fa8ef;--e-card:#131e47;--e-line:#33417a;--e-mute:#b3bee0;--e-lap:#ffe3a0;--e-gold:#f3cf7a;--e-rec:#26305c}
 #lgate.off{display:none}
 #lgate.fade{opacity:0;transition:opacity .4s var(--e-ease)}
 #lgate .lslot{width:100%;min-height:20px}

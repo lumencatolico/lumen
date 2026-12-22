@@ -205,7 +205,7 @@ body.rd #scrim{z-index:90}body.rd #sheet{z-index:91}body.rd #toast{z-index:95}
 </style>
 
 <div id="app">
-  <div class="mbw"><button id="mbtn" data-a="menu" aria-label="Abrir o menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7.5h14M5 12h14M5 16.5h9"/></svg></button></div>
+  <div class="mbw"><div class="ngl" aria-hidden="true"><i></i><i></i></div><button id="mbtn" data-a="menu" aria-label="Abrir o menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7.5h14M5 12h14M5 16.5h9"/></svg></button></div>
   <div id="head"></div>
   <main id="view"><p class="small" style="padding:30px 0">Abrindo o Lumen…</p></main>
   <p id="st"></p>
@@ -1803,8 +1803,9 @@ html.adv .hero::before{content:"";position:absolute;inset:0 0 auto;height:150px;
 @keyframes cnCai{0%{opacity:0;transform:none}8%{opacity:.95}85%{opacity:.9}100%{opacity:0;transform:translate(var(--v),104vh) rotate(var(--g))}}
 @keyframes cnSobe{0%{opacity:0;transform:scale(.6)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--v),-66vh)}}
 @keyframes cnPis{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:none}}
-.cns-txt{position:absolute;left:0;right:0;bottom:calc(6.5vh + env(safe-area-inset-bottom));padding:0 22px;text-align:center}
+.cns-txt{position:absolute;left:0;right:0;top:calc(73.5% + 12px);padding:0 22px;text-align:center}
 .cns-txt h2{margin:0;font:500 clamp(31px,9vw,58px)/1.06 var(--fh);letter-spacing:-.02em;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.8);text-wrap:balance}
+.cns.longo .cns-txt h2{font-size:clamp(26px,7vw,46px)}
 .cw{display:inline-block;white-space:nowrap}
 .cw i{display:inline-block;font-style:normal;animation:cnLet .8s calc(2.05s + var(--l)*.035s) cubic-bezier(.16,1,.3,1) both}
 @keyframes cnLet{from{opacity:0;transform:translateY(.55em);filter:blur(7px)}}
@@ -1813,8 +1814,63 @@ html.adv .hero::before{content:"";position:absolute;inset:0 0 auto;height:150px;
 .cns-ok{margin-top:20px;min-height:50px;padding:10px 38px;border:0;border-radius:99px;background:linear-gradient(#fff,#d9d9df);color:#0b0b0d;font:600 16.5px var(--fb);box-shadow:0 10px 26px rgba(0,0,0,.5);animation:cnSub .8s calc(var(--dn) + .45s) cubic-bezier(.16,1,.3,1) both}
 .cns-b{position:absolute;left:0;right:0;top:0;height:4.5vh;background:#000;animation:cnB .9s cubic-bezier(.16,1,.3,1) both}.cns-b.b{top:auto;bottom:0;height:3vh}
 @keyframes cnB{from{height:14vh}}
-@media (orientation:landscape) and (max-height:560px){.cns-jan{height:80%;top:2%;left:26%}.cns-s{left:26%;top:86%;width:20vh}.cns-chao{left:26%;top:78%}.cns-feixe{left:26%}.cns-txt{left:48%;bottom:auto;top:50%;transform:translateY(-50%)}}
+@media (orientation:landscape) and (max-height:560px){.cns-jan{height:80%;top:2%;left:26%}.cns-s{left:26%;top:86%;width:20vh}.cns-chao{left:26%;top:78%}.cns-feixe{left:26%}.cns-txt,.cns.presepio-c .cns-txt{left:48%;top:50%;transform:translateY(-50%)}}
 
+/* ===== O app inteiro vira Natal (24/12 a 10/01): noite azul do vitral e luz da estrela. Cenário em js/noel.js ===== */
+html.noel[data-theme=dark]{--bg:#070d24;--card:#111b40;--soft:#1a2654;--ink:#fbf8ef;--mute:#b3bee0;--line:#2b3868;--red:#f6d98d;--al:#f6d98d;--band:#070d24;--gold:#f3cf7a;--leaf:#f8e6b4;--on:#131a35;--sheen:linear-gradient(180deg,#18244f 0%,#101a3d 100%);--hl:inset 0 1px 0 rgba(200,215,255,.13);--glow:0 0 30px -6px rgba(255,214,122,.55),0 6px 18px -8px rgba(0,0,0,.6);--nluz:#ffd983;--nluz2:#fff3cf}
+html.noel[data-theme=dark] #onb{--bg:#070d24;--card:#111b40;--soft:#1a2654;--ink:#fbf8ef;--mute:#b3bee0;--line:#2b3868;--red:#f6d98d;--al:#f6d98d;--on:#131a35;--gold:#f3cf7a;--leaf:#f8e6b4;background:radial-gradient(110% 55% at 50% 0,#17234f 0,var(--bg) 60%)}
+html.noel body{background:linear-gradient(180deg,#0d1738 0,#070d24 60%) fixed,#070d24}
+html.noel[data-theme=dark] .pri{background:linear-gradient(180deg,#fff3cd 0%,#efc765 100%);color:#1c1a2c;box-shadow:inset 0 1px 0 #fffbea,var(--glow)}
+html.noel[data-theme=dark] :is(h1,h2),html.noel[data-theme=dark] .top h1{color:#fffaf0;text-shadow:0 0 18px rgba(255,220,140,.24)}
+html.noel[data-theme=dark] #tabs{background:linear-gradient(180deg,#131f49 0%,#0a1230 100%)}
+html.noel[data-theme=dark] #tabs a.on{color:#ffe3a0}
+html.noel[data-theme=dark] #tabs .pill{background:linear-gradient(90deg,transparent,#ffd983,transparent)}
+html.noel[data-theme=dark] .chips a.on,html.noel[data-theme=dark] .seg button.on{background:#ffe9b5;border-color:#ffe9b5;color:#151b36}
+html.noel[data-theme=dark] #sheet{background:linear-gradient(180deg,#18244f,#0d1636)}
+html.noel[data-theme=dark] #mbtn{background:rgba(12,20,50,.82);border-color:rgba(255,226,160,.35);color:#ffeec4}
+html.noel #mnsc{background:rgba(3,7,22,.68)}
+html.noel #menu{background:linear-gradient(180deg,#121d45,#080f28)}
+html.noel[data-theme=dark] .sw[aria-checked=true] .swb{background:#f3cf7a}
+html.noel ::selection{background:rgba(255,217,131,.34)}
+/* céu, neve e Belém: atrás de tudo */
+#noel{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#noel canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#noel .ns{will-change:opacity;position:absolute;inset:0;background-repeat:repeat;background-size:230px 260px;opacity:.75;background-image:radial-gradient(1.3px 1.3px at 18px 32px,#fff,transparent),radial-gradient(1px 1px at 74px 118px,#dfe8ff,transparent),radial-gradient(1.5px 1.5px at 132px 58px,#fff4d2,transparent),radial-gradient(1px 1px at 196px 170px,#fff,transparent),radial-gradient(1.2px 1.2px at 48px 214px,#dfe8ff,transparent),radial-gradient(1px 1px at 160px 236px,#fff4d2,transparent)}
+#noel .ns.b{background-size:310px 340px;background-position:90px 40px;opacity:.5}
+@media (prefers-reduced-motion:no-preference){#noel .ns.a{animation:noelP 5.5s ease-in-out infinite alternate}#noel .ns.b{animation:noelP 7.5s 1.2s ease-in-out infinite alternate-reverse}}
+@keyframes noelP{from{opacity:.38}to{opacity:.9}}
+#noel .nb{position:absolute;left:0;right:0;bottom:calc(58px + var(--safe));height:124px;background:var(--noel-b) 50% 100%/440px 124px repeat-x;image-rendering:pixelated;opacity:.95}
+#noel.sob .nb{display:none}
+/* guirlanda no alto da página; na Confissão ela não aparece */
+.ngl{display:none}
+html.noel .ngl{display:block;position:absolute;left:0;right:0;top:0;height:34px;z-index:5;pointer-events:none;background:var(--noel-g) 50% 0/144px 34px repeat-x;image-rendering:pixelated}
+.ngl i{will-change:opacity;position:absolute;inset:0;background:var(--noel-l1) 50% 0/144px 34px repeat-x;image-rendering:pixelated}.ngl i+i{background-image:var(--noel-l2)}
+@media (prefers-reduced-motion:no-preference){.ngl i{animation:noelL 3.2s ease-in-out infinite}.ngl i+i{animation-delay:-1.6s}}
+@keyframes noelL{0%,100%{opacity:.35}50%{opacity:1}}
+html.noel.sobrio .ngl{display:none}
+html.noel #mbtn{top:calc(38px + env(safe-area-inset-top))}html.noel.sobrio #mbtn{top:calc(8px + env(safe-area-inset-top))}
+html.noel:not(.sobrio) #head .top{padding-top:42px}html.noel:not(.sobrio) .tabarte+.top{padding-top:14px}
+html.noel .hcap{top:40px;max-width:27%}html.noel .hero{padding-top:26px}html.noel .hero .hart{-webkit-mask:linear-gradient(#000 48%,transparent 96%);mask:linear-gradient(#000 48%,transparent 96%)}html.noel .week div{background:linear-gradient(#ffe7ab,#cf9f49)}html.noel:not(.sobrio) .tabarte figcaption{top:38px}
+/* neve pousada nos cartões principais do Hoje */
+html.noel #view :is(.aviso.evg,.agora,.natal-card){position:relative;overflow:visible}
+html.noel #view :is(.aviso.evg,.agora,.natal-card)::before{content:"";position:absolute;left:14px;right:14px;top:-10px;height:22px;background:var(--noel-n) 0 0/160px 22px repeat-x;image-rendering:pixelated;pointer-events:none;z-index:1;border-radius:7px 7px 0 0}
+html.noel .natal-card .presepio{border-radius:17px 17px 0 0}
+html.noel .natdeco .nluzes i:nth-child(4n+2){--nluz:#ff9d5c}html.noel .natdeco .nluzes i:nth-child(4n){--nluz:#f7f0dc}
+html.noel .nfx{color:#ffe3a0;text-shadow:0 0 8px rgba(255,217,131,.95)}
+html.noel[data-theme=dark] .coroasvg .cfl{fill:#fff0c0;filter:drop-shadow(0 0 5px rgba(255,214,122,.95))}
+/* escolha de cores durante o Natal */
+.noelcor{display:flex;gap:16px;align-items:center;margin:8px 0 26px}.noelcor .mini-t{width:118px;flex:none;padding:30px 12px 0;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--gold)}.noelcor .mini-t b{font-size:12.5px}.noelcor .mini-t-s{width:40px}.noelcor p{margin:0;line-height:1.5}
+.cns.presepio-c .cns-ok{background:linear-gradient(#fff3cd,#efc765)}
+.mini-t.noel{background:linear-gradient(#0d1738,#070d24);color:#fffaf0}.mini-t.noel img{filter:brightness(.7)}.mini-t.noel .mini-t-l{background:#55659b}.mini-t.noel .mini-t-c{background:#15204a;border:1px solid #2b3868}.mini-t.noel .mini-t-c i{background:#55659b}.mini-t.noel .mini-t-c u{background:linear-gradient(#fff3cd,#efc765)}.mini-t.noel .mini-t-t{background:#0c1533;border-top:1px solid #2b3868}.mini-t.noel .mini-t-t i{background:#4a5a90}.mini-t.noel .mini-t-t i:first-child{background:#ffd983}
+/* a chegada do santo no Natal: o vitral do presépio fica no alto e o santo chega aos pés dele */
+.cns.presepio-c .cns-txt{top:calc(72.5% + 12px)}
+.cns.presepio-c .cns-jan{top:6%;height:47%;aspect-ratio:306/486;filter:none}
+.cns.presepio-c .cns-s{top:72.5%;width:min(31vw,14.5vh,150px)}
+.cns.presepio-c .cns-chao{top:66%}.cns.presepio-c{background:#04081a}
+.cns.presepio-c .cns-vin{background:radial-gradient(120% 74% at 50% 40%,transparent 56%,rgba(4,8,26,.8)),linear-gradient(transparent 70%,rgba(4,8,26,.9) 86%)}
+@media (orientation:landscape) and (max-height:560px){.cns.presepio-c .cns-jan{height:62%}.cns.presepio-c .cns-s{top:92%;width:14vh}}
+
+@media (orientation:portrait) and (max-height:720px){.cns-jan{height:58%}.cns-s,.cns.presepio-c .cns-s{top:65%}.cns-chao{top:59%}.cns-txt,.cns.presepio-c .cns-txt{top:calc(65% + 10px)}.cns.presepio-c .cns-jan{height:41%}.cns .cns-txt h2,.cns.longo .cns-txt h2{font-size:27px}.cns-txt p{margin-top:5px;font-size:16px}.cns-ok{margin-top:12px;min-height:46px}}
 </style>
 
 
@@ -1829,7 +1885,7 @@ html.adv .hero::before{content:"";position:absolute;inset:0 0 auto;height:150px;
 <script src="js/progresso.js"></script>
 <script src="js/frases.js"></script>
 <script src="js/selo.js"></script>
-<script>/* Natal: de 25/12 até o domingo depois de 6/1 (ou prévia do moderador). Liga o visual antes de pintar a tela. */window.LUMEN_NATAL=function(){try{if(localStorage.getItem('lumen-natal')==='1')return true}catch(e){}var d=new Date(),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();if(m===11)return dd>=25;if(m===0){var j=new Date(y,0,6),b=new Date(y,0,6+(7-j.getDay()||7));return d<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1)}return false};if(window.LUMEN_NATAL())document.documentElement.classList.add('natal');</script>
+<script>/* Natal: de 25/12 até o domingo depois de 6/1 (ou prévia do moderador). Liga o visual antes de pintar a tela. */window.LUMEN_NATAL=function(){try{if(localStorage.getItem('lumen-natal')==='1')return true}catch(e){}var d=new Date(),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();if(m===11)return dd>=25;if(m===0){var j=new Date(y,0,6),b=new Date(y,0,6+(7-j.getDay()||7));return d<new Date(b.getFullYear(),b.getMonth(),b.getDate()+1)}return false};if(window.LUMEN_NATAL())document.documentElement.classList.add('natal');/* o app inteiro vira Natal: de 24/12 a 10/01 */window.LUMEN_NOEL=function(d){try{if(localStorage.getItem('lumen-natal')==='1')return true}catch(e){}d=d||new Date();var m=d.getMonth(),dd=d.getDate();return m===11&&dd>=24||m===0&&dd<=10};if(window.LUMEN_NOEL())document.documentElement.classList.add('noel');</script>
 <script>/* Espanhol em revisão: bloqueado por enquanto. Para liberar, troque para true. */window.LUMEN_ES=false;try{if(!window.LUMEN_ES&&localStorage.getItem('abba-lang')==='"es"')localStorage.setItem('abba-lang','"pt"')}catch(e){}</script>
 <script src="js/es.js"></script>
 <script src="js/sprites.js"></script>
@@ -1837,6 +1893,7 @@ html.adv .hero::before{content:"";position:absolute;inset:0 0 auto;height:150px;
 <script src="js/falas.js"></script>
 <div id="lgate" aria-live="polite"></div>
 <script src="js/cena.js"></script>
+<script src="js/noel.js"></script>
 <script src="js/config.js"></script>
 <script type="module" src="js/cloud.js"></script>
 </body>

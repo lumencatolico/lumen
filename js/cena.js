@@ -25,8 +25,8 @@ window.cenaSanto=async function(s,o){o=o||{};const {SP,esc,RMOT,vitSvg}=window.L
  const [, ,fx,cor]=((window.AB.reacoes||{})[s.id]||'reza inclina luz #ffffff').split(' ');
  const letras=[...s.n];let li=0;const nome=s.n.split(' ').map(w=>`<span class="cw">${[...w].map(c=>`<i style="--l:${li++}">${esc(c)}</i>`).join('')}</span>`).join(' ');
  return new Promise(fim=>{document.querySelectorAll('.cns').forEach(x=>x.remove());
-  document.body.insertAdjacentHTML('beforeend',`<div class="cns" role="dialog" aria-modal="true" aria-label="${esc(s.n)} ${esc(o.linha||'')}" tabindex="-1" style="--cor:${esc(cor)};--dn:${(2.35+Math.min(.9,letras.length*.035)).toFixed(2)}s">
-  <div class="cns-cam" aria-hidden="true"><div class="cns-jan">${svg.replace('class="vsvg"','class="vsvg cnsv"').replace(/vsh-fund/g,'cns-vsh')}</div><div class="cns-luzes"><div class="cns-feixe"></div><div class="cns-feixe b"></div></div><div class="cns-chao"></div>
+  document.body.insertAdjacentHTML('beforeend',`<div class="cns ${o.vitral==='natal'?'presepio-c':''} ${s.n.length>23?'longo':''}" role="dialog" aria-modal="true" aria-label="${esc(s.n)} ${esc(o.linha||'')}" tabindex="-1" style="--cor:${esc(cor)};--dn:${(2.35+Math.min(.9,letras.length*.035)).toFixed(2)}s">
+  <div class="cns-cam" aria-hidden="true"><div class="cns-jan">${svg.replace(/vsh-fund/g,'cns-vsh')}</div><div class="cns-luzes"><div class="cns-feixe"></div><div class="cns-feixe b"></div></div><div class="cns-chao"></div>
    <div class="cns-s"><span class="cns-halo"></span>${SP(s,'')}</div></div>
   <div class="cns-chuva" aria-hidden="true">${chuva(fx,cor)}</div><div class="cns-vin" aria-hidden="true"></div>
   <div class="cns-txt"><h2 aria-label="${esc(s.n)}"><span aria-hidden="true">${nome}</span></h2><p>${esc(o.linha||'vai caminhar com você')}</p><button class="cns-ok">${esc(o.ok||'Continuar')}</button></div>

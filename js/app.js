@@ -85,8 +85,10 @@ function litSeason(d0){
 const LOOK=Object.assign({mode:'dark',acc:'vinho',style:'missal'},lsGet('look')||{}); // Preto é o padrão (dez/2026)
 LOOK.style='missal';LOOK.acc='vinho';if(LOOK.mode==='black')LOOK.mode='dark'; // uma identidade só (dez/2026)
 const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
-const effMode=()=>LOOK.mode==='auto'?(mqDark&&mqDark.matches?'dark':'light'):LOOK.mode;
-const appDark=()=>effMode()!=='light';
+const corEscolhida=()=>LOOK.mode==='auto'?(mqDark&&mqDark.matches?'dark':'light'):LOOK.mode;
+const noelOn=()=>!!(window.LUMEN_NOEL&&window.LUMEN_NOEL(typeof S==='undefined'||!S?undefined:agora())); /* de 24/12 a 10/01 o app inteiro é Natal */
+const effMode=()=>document.documentElement.classList.contains('noel')?'dark':corEscolhida();
+const appDark=()=>corEscolhida()!=='light'; /* o leitor continua na cor que a pessoa escolheu */
 function applyLook(){const de=document.documentElement;
  de.setAttribute('data-theme',effMode());
  de.setAttribute('data-style','missal');
@@ -235,11 +237,13 @@ function lumenFala(r,nova){if(nova||FALA.r!==r)FALA={r,f:falaDe(r)};const f=FALA
 function modTab(){if(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod()&&!GROUPS.some(g=>g[0]==='mod')){GROUPS.push(['mod','Moderador',['mod']]);RN.mod='Moderador';IC.mod='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M12 8v8M9 11h6"/></svg>'}
  document.documentElement.style.setProperty('--ntabs',GROUPS.length);document.documentElement.dataset.ntabs=GROUPS.length}
 /* enfeite de Advento e Natal em todas as abas: luzes na borda da barra e a estrela (no Advento ela caminha até o centro, onde chega no Natal) */
+/* liga e desliga o Natal do app inteiro; a Confissão fica sóbria */
+function noelLiga(){const de=document.documentElement,on=noelOn(),sob=['confissao','mod'].includes(cur());if(on!==de.classList.contains('noel')){de.classList.toggle('noel',on);applyLook()}else if(on&&de.dataset.theme!=='dark')applyLook();de.classList.toggle('sobrio',on&&sob);if(window.LUMEN_CEU)window.LUMEN_CEU(on,sob)}
 function natDeco(){const t=$('#tabs');if(!t)return;let d=t.querySelector('.natdeco');const on=natalOn()||advOn();
  if(!on){if(d)d.remove();return}
  const nat=natalOn(),p=nat?50:Math.round(8+42*(1-Math.min(28,diasNatal())/28)),k=(nat?'n':'a')+p;if(d&&d.dataset.k===k)return;if(d)d.remove();
  t.insertAdjacentHTML('afterbegin',`<div class="natdeco ${nat?'nat':'adv'}" data-k="${k}" aria-hidden="true">${nat?'<span class="nluzes">'+'<i></i>'.repeat(17)+'</span>':''}<span class="nstar" style="--p:${p}%"><svg viewBox="0 0 24 24"><path d="M12 1.5l2 7.6 7.5 2.9-7.5 2.9-2 8.6-2-8.6-7.5-2.9 7.5-2.9z"/></svg></span></div>`)}
-function render(anim){ANIMNOW=!!anim;if(anim)document.documentElement.classList.add('anim');modTab();document.documentElement.classList.toggle('natal',natalOn());document.documentElement.classList.toggle('adv',advOn());natDeco();
+function render(anim){ANIMNOW=!!anim;if(anim)document.documentElement.classList.add('anim');modTab();document.documentElement.classList.toggle('natal',natalOn());document.documentElement.classList.toggle('adv',advOn());noelLiga();natDeco();
  const r=cur(),g=groupOf(r),gi=GROUPS.indexOf(g);
  lastSub[g[0]]=r;lsSet('lastsub',lastSub);
  document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);
@@ -273,7 +277,7 @@ const ringSvg=(p,sz)=>{const r=sz/2-5,c=2*Math.PI*r;return `<svg class="ring" wi
 
 /* ================= VIEWS ================= */
 const V={};
-V.mod=()=>(window.LUMEN&&window.LUMEN.modHtml?window.LUMEN.modHtml():'')+`<div class="sec modnat"><h3>Prévia do Natal</h3><p class="small">O visual e o presépio de Natal aparecem sozinhos de 25/12 até o Batismo do Senhor. Ligue a prévia para ver antes, só neste aparelho.</p><button data-a="natalprev">${natalPrev()?'Desligar a prévia':'Ver o Natal agora'}</button></div>`;
+V.mod=()=>(window.LUMEN&&window.LUMEN.modHtml?window.LUMEN.modHtml():'')+`<div class="sec modnat"><h3>Prévia do Natal</h3><p class="small">O app inteiro vira Natal sozinho de 24/12 a 10/01. Ligue a prévia para ver antes, só neste aparelho.</p><button data-a="natalprev">${natalPrev()?'Desligar a prévia':'Ver o Natal agora'}</button></div>`;
 function countUp(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$$('.stats b').forEach(el=>{const v=+el.textContent;if(!(v>0))return;const t0=performance.now(),dur=900;const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(v*e);if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}
 /* Topo do Hoje (Parte 3): a arte do tempo litúrgico atrás, a luz da hora do dia e o santo da pessoa na frente.
    A arte vem da lista do tempo (OBRAS), sem repetir a obra do card "Para contemplar hoje"; nas grandes festas, a obra da festa. */
@@ -357,13 +361,19 @@ function natalDiaHtml(){const n=natalHoje(agora())||{k:'natal'},N=NT(),i=doy();
 const PXG=(rows,cols,x0,y0)=>{let h='';rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(cols[c])h+=`<rect x="${x0+x}" y="${y0+y}" width="1" height="1" fill="${cols[c]}"/>`}));return h};
 function presepioSvg(){
  const maria=window.AbbaSprite({robe:'#e9e1d2',manto:'#2f5fb0',mhead:1,trim:'#c9a54e',items:[]},'px'),jose=window.AbbaSprite({hair:'curto',beard:'#5a3a22',robe:'#5c7a4e',manto:'#c48a3a',items:['cajado']},'px');
- const nest=(svg,x,y,w)=>svg.replace('<svg class="px"',`<svg x="${x}" y="${y}" width="${w}" height="${w*1.5}"`);
- const ovelha=PXG(['..www.','.wwwwk','wwwwwk','wwwww.','.w..w.'],{w:'#f2ede3',k:'#3a2f28'},7,41);
- const ovelha2=PXG(['.www..','kwwww.','kwwwww','.wwwww','.w..w.'],{w:'#efe8da',k:'#3a2f28'},66,41);
- const boi=PXG(['h....h','hbbbbh','.bbbb.','.bnnb.','..nn..','..bb..','.b..b.','.b..b.'],{h:'#e8dcc2',b:'#7a5236',n:'#5b3b27'},69,38);
- const mang=PXG(['ppppppppppp','.yyyyyyyyy.','.ymmmmmmmy.','..m.....m..','.m.......m.'],{p:'#d9b45a',y:'#c9a54e',m:'#6b4a2e'},34,40);
- const bebe=PXG(['..sss..','.wsssw.','wwwwwww','.wwwww.'],{s:'#f1c9a5',w:'#fffaf0'},36,37);
- const estrela=PXG(['..g..','..g..','ggGgg','..g..','..g..'],{g:'#e8c46a',G:'#fff6d6'},37,2);
+ const nest=(svg,x,y,w)=>svg.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w*1.5}" style="width:${w}px;height:${w*1.5}px;display:inline" `);
+ /* Menino, animais e estrela no mesmo traço fino dos santos: formas numa grade miúda, com contorno na cor da peça */
+ const U=.4,fino=(x0,y0,f,cont)=>{const G=new Map(),k=(x,y)=>x+','+y,P=(x,y,c)=>G.set(k(Math.round(x),Math.round(y)),c),
+   E=(cx,cy,rx,ry,c)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)P(x,y,c)},
+   Q=(x,y,w,a,c)=>{for(let b=0;b<a;b++)for(let d=0;d<w;d++)P(x+d,y+b,c)};f({P,E,Q});
+  if(cont)[...G.keys()].forEach(q=>{const [x,y]=q.split(',').map(Number);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(!G.has(k(x+a,y+b)))G.set(k(x+a,y+b),cont)})});
+  let o='';G.forEach((c,q)=>{const [x,y]=q.split(',').map(Number);o+=`<rect x="${(x0+x*U).toFixed(2)}" y="${(y0+y*U).toFixed(2)}" width="${U+.02}" height="${U+.02}" fill="${c}"/>`});return o};
+ const ovelhaF=esp=>({P,E,Q})=>{const X=x=>esp?20-x:x;E(X(9),7,7.4,4.8,'#f3efe6');[[4,4],[8,3],[12,4],[6,8],[11,8],[14,6]].forEach(([x,y])=>E(X(x),y,1.6,1.3,'#ffffff'));[[5,11],[8,11.6],[12,10.6]].forEach(([x,y])=>E(X(x),y,1.4,.8,'#d8d0c0'));E(X(17),6,3,3.4,'#4a3d36');E(X(16),2.6,2.2,1.2,'#f3efe6');P(X(18),5,'#fff');Q(esp?6:4,11,2,4,'#4a3d36');Q(esp?14:12,11,2,4,'#4a3d36')};
+ const ovelha=fino(5.2,40,ovelhaF(false),'#8b8172'),ovelha2='';
+ const boi=fino(67.5,36.4,({P,E,Q})=>{E(12,13,8.6,5.6,'#8a5f3e');E(12,10.6,6.5,2,'#9d7050');Q(6,17,2,6,'#6b4730');Q(10,18,2,5,'#6b4730');Q(15,18,2,5,'#6b4730');Q(18,17,2,6,'#6b4730');E(3.6,8,4,4.6,'#8a5f3e');E(2.8,11.4,3.2,2.2,'#e3cdb2');P(2,11,'#4a3125');P(4,11,'#4a3125');P(2,7,'#2b1d16');P(5,7,'#2b1d16');Q(-1,2,1,3,'#efe6d0');Q(8,2,1,3,'#efe6d0');P(0,4,'#efe6d0');P(7,4,'#efe6d0');E(-1.6,6.4,1.4,1,'#6b4730');E(8.6,6.4,1.4,1,'#6b4730')},'#4b3222');
+ const mang=fino(33.2,38.2,({P,E,Q})=>{for(let i=0;i<9;i++){P(6+i,13+i,'#5b3b27');P(7+i,13+i,'#7a5233');P(27-i,13+i,'#5b3b27');P(26-i,13+i,'#7a5233')}Q(3,9,28,4,'#7a5233');Q(3,10,28,1,'#94683f');Q(3,12,28,1,'#5b3b27');for(let x=2;x<32;x++){const a=1+((x*7)%5>2?2:((x*3)%4>1?1:0));Q(x,9-a,1,a,x%3?'#e3bd5f':'#f2d684')}},'#3c2618');
+ const bebe=fino(33.2,38.2,({P,E,Q})=>{E(10,2.5,6.2,6.2,'#f7d978');E(10,2.5,5,5,'#fdf0bd');E(19,5,8.5,3.5,'#fffaf0');E(20,6.6,7,1.7,'#dfe3ee');[14,18,22].forEach(x=>{for(let y=2;y<8;y++)P(x+(y>4?1:0),y,'#c9d2e6')});E(10.2,3,3.6,3.7,'#f5cda8');Q(8,-1,5,1,'#7a4f30');P(8,0,'#7a4f30');P(12,0,'#7a4f30');P(8.6,3,'#5b3a28');P(12,3,'#5b3a28');P(9,5,'#e9a38c');P(11,5,'#cf7f6c');P(8,4,'#f1b6a0');P(13,4,'#f1b6a0')});
+ const estrela=fino(36.6,1.2,({P,E,Q})=>{E(8,9,2.6,2.6,'#fff6d6');for(let i=0;i<9;i++){const c=i<4?'#fff6d6':i<7?'#f7d978':'#e3b33c';P(8,9-i,c);P(8,9+i*1.3,c);if(i<7){P(8-i,9,c);P(8+i,9,c)}if(i<5){P(8-i,9-i,c);P(8+i,9-i,c);P(8-i,9+i,c);P(8+i,9+i,c)}}});
  return `<svg class="presepio" viewBox="0 0 80 50" shape-rendering="crispEdges" role="img" aria-label="Presépio: Maria, José e o Menino Jesus na manjedoura">
  <defs><linearGradient id="nceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1424"/><stop offset="1" stop-color="#1b2b4a"/></linearGradient>
  <linearGradient id="nfeixe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
@@ -550,7 +560,8 @@ function voltaHtml(){
 
 /* arte sacra pelo app: faixa no topo de cada aba e a obra do dia no Hoje */
 const TABARTE={rezar:'x_angelus',confissao:'x_prodigo',estudo:'x_jeronimo',caminho:'x_emaus'};
-function tabArteHtml(g){const k=TABARTE[g];if(!k||!ARTE()[k])return '';const [autor,obra,,,w,h,foco]=ARTE()[k];
+const TABNOEL={rezar:'x_magos',estudo:'g5',caminho:'g2',voce:'g4'}; /* no Natal, as pinturas das abas contam a infância de Jesus */
+function tabArteHtml(g){const k=(noelOn()&&TABNOEL[g])||TABARTE[g];if(!k||!ARTE()[k])return '';const [autor,obra,,,w,h,foco]=ARTE()[k];
  return `<figure class="tabarte" aria-label="${esc(obra)}, de ${esc(autor)}"><img src="arte/${k}.webp" alt="" width="${w}" height="${h}" decoding="async" style="${foco?'object-position:'+foco:''}" onload="this.classList.add('ok')"><figcaption>${esc(obra)} · ${esc(autor)}</figcaption></figure>`}
 const OBRAS={advento:['g1','g2'],natal:['g3','x_magos','g4','g5'],quaresma:['d1','x_prodigo','d2','d3','d4','d5','v4','v6'],pascoa:['r1','x_emaus','r2','r3','r4'],comum:['l1','x_tempestade','l2','l3','x_angelus','l4','l5','x_jeronimo']};
 function obraDoDia(){const t=tempoLit(),L=(OBRAS[t]||OBRAS.comum).filter(k=>ARTE()[k]);return L.length?L[doy()%L.length]:null}
@@ -1089,8 +1100,8 @@ V.criadores=()=>{const L=vids(),dep=L.filter(v=>v.st!=='visto'),vis=L.filter(v=>
 /* cores: a miniatura é o Hoje da própria pessoa, com o santo e a pintura dela */
 const temaMini=k=>{const ar=topoArte(),h=agora().getHours(),sau=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
  return `<span class="mini-t ${k}" aria-hidden="true">${ar?`<img src="arte/${ar}.webp" alt="" decoding="async">`:''}<span class="mini-t-s">${SP(mySaint()||saint('fatima'))}</span><b>${sau}${S.perfil.nome?',<br>'+esc(S.perfil.nome.split(' ')[0]):''}</b><span class="mini-t-l"></span><span class="mini-t-l c"></span><span class="mini-t-c"><i></i><u></u></span><span class="mini-t-t">${'<i></i>'.repeat(5)}</span></span>`};
-const lookHtml=()=>{const au=LOOK.mode==='auto',at=effMode();
- return `<div class="cores2" role="radiogroup" aria-label="Cores do app">${[['dark','Preto','com prata'],['light','Branco','com luz dourada']].map(([k,n,sub])=>`<button role="radio" aria-checked="${at===k}" data-a="look" data-k="mode" data-id="${k}" class="tmb ${at===k?'on':''}">${temaMini(k)}<span class="tmn"><b>${n}</b><small>${sub}</small></span></button>`).join('')}</div>
+const lookHtml=()=>{const au=LOOK.mode==='auto',at=corEscolhida(),no=noelOn();
+ return `${no?`<div class="noelcor">${temaMini('noel')}<p><b>O Lumen está em festa.</b><br><span class="small">Até 10 de janeiro, a noite de Natal é de todos. Depois, a sua cor volta sozinha.</span></p></div><h3 style="margin:0 0 4px">A sua cor depois do Natal</h3>`:''}<div class="cores2" role="radiogroup" aria-label="Cores do app">${[['dark','Preto','com prata'],['light','Branco','com luz dourada']].map(([k,n,sub])=>`<button role="radio" aria-checked="${at===k}" data-a="look" data-k="mode" data-id="${k}" class="tmb ${at===k?'on':''}">${temaMini(k)}<span class="tmn"><b>${n}</b><small>${sub}</small></span></button>`).join('')}</div>
  <button class="mnl sw" role="switch" aria-checked="${au}" data-a="look" data-k="mode" data-id="${au?at:'auto'}"><span class="mnt"><b>Seguir o celular</b><small>Claro de dia e escuro à noite, junto com o aparelho</small></span><span class="swb" aria-hidden="true"></span></button>`};
 
 /* ----- menu de três barrinhas: tudo o que é ajuste mora aqui ----- */
@@ -1108,7 +1119,7 @@ const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.
 const mLin=(ic,t,sub,at)=>`<button class="mnl" ${at}>${MIC[ic]}<span class="mnt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${SETA}</button>`;
 const mBot=(t,sub,at,cls)=>`<button class="mnl ${cls||''}" ${at}><span class="mnt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${SETA}</button>`;
 const menuItens=()=>{const c=contaInfo(),P=k=>`data-a="menup" data-id="${k}"`;return [
- ['O seu Lumen',[mLin('cor','Aparência',LOOK.mode==='auto'?'Seguindo o celular':LOOK.mode==='light'?'Branco':'Preto',P('cor')),
+ ['O seu Lumen',[mLin('cor','Aparência',noelOn()?'Natal, até 10 de janeiro':LOOK.mode==='auto'?'Seguindo o celular':LOOK.mode==='light'?'Branco':'Preto',P('cor')),
   mLin('regra',temRegra()?'Ajustar a regra':'Editar a rotina',temRegra()?esc(GRAUS[RG().grau][0])+', '+RG().ids.length+' práticas':'',`data-a="${temRegra()?'rgedit':'rotedit'}"`),
   temRegra()?mLin('sino','Lembretes','No calendário do celular','data-a="rgics"'):'',
   mLin('perfil','Perfil e país',(S.perfil.user?'@'+esc(S.perfil.user):'')+(S.perfil.pais?(S.perfil.user?' · ':'')+esc(paisNome(S.perfil.pais)):''),P('perfil')),mLin('idioma','Idioma',(D.LANG||'pt')==='es'?'Español':'Português',P('idioma'))]],
@@ -1562,7 +1573,7 @@ function vitEstado(){let aberta=true;return VIT().map(j=>{const ps=j.leit.map(vi
  e={j,ps,done,full:done===j.leit.length,breve:j.leit.every(l=>l.breve),aberta,luz:ps.reduce((a,p)=>a+p,0)/j.leit.length};aberta=aberta&&e.full;return e})}
 const vitAtual=E=>{const i=E.findIndex(e=>e.aberta&&!e.full);return i<0?E.length-1:i};
 async function vitSvg(id){if(VSVG[id])return VSVG[id];try{const r=await fetch('vitrais/'+id+'.svg');if(r.ok){const t=await r.text();if(t.startsWith('<svg'))VSVG[id]=t}}catch(e){}return VSVG[id]||''}
-const cenaSanto=(s,o)=>window.cenaSanto?window.cenaSanto(s,o):Promise.resolve();
+const cenaSanto=(s,o)=>window.cenaSanto?window.cenaSanto(s,Object.assign(noelOn()?{vitral:'natal'}:{},o)):Promise.resolve();
 const vitPreload=()=>VIT().forEach(j=>vitSvg(j.id));
 const LOCK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* acende os pedaços; só os que acenderam desde a última visita vêm com animação */
