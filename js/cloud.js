@@ -97,7 +97,7 @@ html.noel[data-theme=dark] #lgate{--e-bg:#070d24;--e-gl:#8fa8ef;--e-card:#131e47
 :root #lgate.noite .gbtn{--e-ink:#fbfbfd}
 #lgate .lnat{position:absolute;inset:0;max-width:none;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 22px calc(16px + env(safe-area-inset-bottom,0px));overflow:hidden}
 #lgate .ncena{position:absolute;inset:0;z-index:0;pointer-events:none}
-#lgate .nfilme{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transform-origin:50% 56%}
+#lgate .nfilme{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;image-rendering:pixelated;transform-origin:50% 56%}
 #lgate .nfilme.ok{opacity:1}
 #lgate .lnat.vai .nfilme{animation:nPuxa 13s calc(5s - var(--ja,0s)) cubic-bezier(.3,0,.3,1) both}
 @keyframes nPuxa{from{transform:none}to{transform:scale(1.045)}}

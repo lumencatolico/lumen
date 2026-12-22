@@ -30,11 +30,11 @@ function monta(){if(feito)return;feito=true;const [g,l1,l2]=guirlanda(),de=docum
 let cv=null,cx=null,F=[],raf=0,ult=0,L=0,A=0;
 const parado=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function mede(){const d=1; /* os flocos são quadradinhos: não precisa de mais resolução */L=innerWidth;A=innerHeight;cv.width=L*d;cv.height=A*d;cx.setTransform(d,0,0,d,0,0);
- const n=Math.round(Math.min(46,L*A/9000));F=Array.from({length:n},(_,i)=>{const p=Math.random();return {x:Math.random()*L,y:Math.random()*A,t:p<.6?2:p<.9?3:4,v:9+p*17,b:Math.random()*6.28,o:.28+p*.42}})}
+ const n=Math.round(Math.min(26,L*A/14000));F=Array.from({length:n},(_,i)=>{const p=Math.random();return {x:Math.random()*L,y:Math.random()*A,t:p<.72?2:3,v:9+p*17,b:Math.random()*6.28,o:.16+p*.24}})}
 let rola=0;addEventListener('scroll',()=>{rola=performance.now()+130},{passive:true}); /* rolando a tela, a neve espera: a rolagem vem primeiro */
 function pinta(t){raf=requestAnimationFrame(pinta);if(t<rola){ult=t;return}if(t-ult<32)return;const dt=Math.min(.08,(t-ult)/1000);ult=t;cx.clearRect(0,0,L,A);cx.fillStyle='#eaf1ff';
  for(const f of F){f.y+=f.v*dt;f.b+=dt*.7;const x=f.x+Math.sin(f.b)*9;if(f.y>A+5){f.y=-6;f.x=Math.random()*L}cx.globalAlpha=f.o;cx.fillRect(Math.round(x),Math.round(f.y),f.t,f.t)}}
-function neve(liga){if(!cv)return;liga=liga&&!parado()&&!document.hidden;if(liga&&!raf){if(!F.length)mede();ult=performance.now();raf=requestAnimationFrame(pinta)}else if(!liga&&raf){cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,L,A)}}
+function neve(liga){if(!cv)return;liga=liga&&!parado()&&!document.hidden&&!document.documentElement.classList.contains('leve');if(liga&&!raf){if(!F.length)mede();ult=performance.now();raf=requestAnimationFrame(pinta)}else if(!liga&&raf){cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,L,A)}}
 let querNeve=false;
 document.addEventListener('visibilitychange',()=>neve(querNeve));
 addEventListener('resize',()=>{if(cv){mede()}});

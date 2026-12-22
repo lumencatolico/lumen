@@ -307,6 +307,9 @@ function reacaoPadrao(s){const g=window.LumenGesto(s);return g==='reza'?{m:'reza
 const cache={};
 window.LumenSprite=function(s,cls){const k=JSON.stringify(s)+(cls||'');if(!cache[k]){const ss=s.r?s:Object.assign({},s,{r:reacaoPadrao(s)});cache[k]=svg(make(s),cls,window.LumenGesto(s),ss)}return cache[k]};
 window.AbbaSprite=window.LumenSprite;
+/* a foto do santo: o mesmo desenho pintado de uma vez num canvas de 40×60 (para listas compridas) */
+window.LumenFoto=function(s,c){const {L,out,eyesO}=make(s),x=c.getContext('2d'),p=(G,a)=>{for(let y=0;y<H;y++)for(let i=0;i<W;i++)if(G[y][i]){x.globalAlpha=a||1;x.fillStyle=G[y][i];x.fillRect(i,y,1,1)}};
+ x.clearRect(0,0,W,H);p(L.so,.18);p(L.au);for(const k of ['k','b','h']){p(out[k][0]);p(out[k][1])}x.globalAlpha=1;x.fillStyle=EYE;eyesO.forEach(([a,b])=>x.fillRect(a,b,1,1));p(out.i[0]);p(out.i[1]);p(L.f)};
 /* gesto de cada santo: ergue o atributo, inclina a cabeça para rezar ou abre as mãos */
 window.LumenGesto=function(s){const it=new Set(s.items||[]);if(s.hands==='abertas')return 'abre';
   if(HELD.some(k=>it.has(k))||['cajado','cruz','cruz_alta','cruz_papal','espada','palma','lirio','lirio_e','cajado_pastor','pena','estandarte','enxada','vassoura','trevo','lanca','harpa','grelha','roda','torre','colmeia','peixe','passaro'].some(k=>it.has(k)))return 'ergue';

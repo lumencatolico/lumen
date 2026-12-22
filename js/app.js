@@ -367,7 +367,7 @@ function presepioSvg(){
    E=(cx,cy,rx,ry,c)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)P(x,y,c)},
    Q=(x,y,w,a,c)=>{for(let b=0;b<a;b++)for(let d=0;d<w;d++)P(x+d,y+b,c)};f({P,E,Q});
   if(cont)[...G.keys()].forEach(q=>{const [x,y]=q.split(',').map(Number);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(!G.has(k(x+a,y+b)))G.set(k(x+a,y+b),cont)})});
-  let o='';G.forEach((c,q)=>{const [x,y]=q.split(',').map(Number);o+=`<rect x="${(x0+x*U).toFixed(2)}" y="${(y0+y*U).toFixed(2)}" width="${U+.02}" height="${U+.02}" fill="${c}"/>`});return o};
+  const cor={},l=U+.02;G.forEach((c,q)=>{const [x,y]=q.split(',').map(Number);(cor[c]=cor[c]||[]).push(`M${(x0+x*U).toFixed(2)} ${(y0+y*U).toFixed(2)}h${l}v${l}h-${l}z`)});return Object.entries(cor).map(([c,d])=>`<path fill="${c}" d="${d.join('')}"/>`).join('')};
  const ovelhaF=esp=>({P,E,Q})=>{const X=x=>esp?20-x:x;E(X(9),7,7.4,4.8,'#f3efe6');[[4,4],[8,3],[12,4],[6,8],[11,8],[14,6]].forEach(([x,y])=>E(X(x),y,1.6,1.3,'#ffffff'));[[5,11],[8,11.6],[12,10.6]].forEach(([x,y])=>E(X(x),y,1.4,.8,'#d8d0c0'));E(X(17),6,3,3.4,'#4a3d36');E(X(16),2.6,2.2,1.2,'#f3efe6');P(X(18),5,'#fff');Q(esp?6:4,11,2,4,'#4a3d36');Q(esp?14:12,11,2,4,'#4a3d36')};
  const ovelha=fino(5.2,40,ovelhaF(false),'#8b8172'),ovelha2='';
  const boi=fino(67.5,36.4,({P,E,Q})=>{E(12,13,8.6,5.6,'#8a5f3e');E(12,10.6,6.5,2,'#9d7050');Q(6,17,2,6,'#6b4730');Q(10,18,2,5,'#6b4730');Q(15,18,2,5,'#6b4730');Q(18,17,2,6,'#6b4730');E(3.6,8,4,4.6,'#8a5f3e');E(2.8,11.4,3.2,2.2,'#e3cdb2');P(2,11,'#4a3125');P(4,11,'#4a3125');P(2,7,'#2b1d16');P(5,7,'#2b1d16');Q(-1,2,1,3,'#efe6d0');Q(8,2,1,3,'#efe6d0');P(0,4,'#efe6d0');P(7,4,'#efe6d0');E(-1.6,6.4,1.4,1,'#6b4730');E(8.6,6.4,1.4,1,'#6b4730')},'#4b3222');
@@ -607,7 +607,16 @@ V.hoje=()=>{
 let SQ='',SF='todos';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function saintGrid(sel,act){const q=norm(SQ.trim());const l=D.santos.filter(s=>(SF==='todos'||(SF==='cam'?!!(S.cam||{})[s.id]:SF==='selo'?!!pack(s.id):s.tags.includes(SF)))&&(!q||norm(s.n+' '+s.d+' '+s.pat+' '+s.ped).includes(q)));
- return l.map(s=>{const c=(S.cam||{})[s.id],g=!!pack(s.id);return `<button class="sc ${s.id===sel?'sel':''} ${c?(c.fim?'camfim':'camon'):''} ${g?'gold':''}" data-a="${act}" data-id="${s.id}" aria-pressed="${s.id===sel}">${c?`<em class="camb" aria-label="${c.fim?'Caminhada completa':'Em caminhada'}">${c.fim?'✦':camState(s.id).feitos+'/'+camState(s.id).total}</em>`:''}${SP(s)}<b>${esc(s.n)}</b><span>${esc(s.d)}</span>${g?`<span class="selot">${seloSvg(c&&c.fim?'won':'')}Selo dourado</span>`:''}</button>`}).join('')||(SF==='cam'?'<p class="empty">Nenhuma caminhada ainda. Abra um santo e toque em “Começar a caminhada”.</p>':'<p class="empty">Nenhum santo com esse nome. Tente “padroeiro” ou parte do nome.</p>')}
+ return l.map(s=>{const c=(S.cam||{})[s.id],g=!!pack(s.id);return `<button class="sc ${s.id===sel?'sel':''} ${c?(c.fim?'camfim':'camon'):''} ${g?'gold':''}" data-a="${act}" data-id="${s.id}" aria-pressed="${s.id===sel}">${c?`<em class="camb" aria-label="${c.fim?'Caminhada completa':'Em caminhada'}">${c.fim?'✦':camState(s.id).feitos+'/'+camState(s.id).total}</em>`:''}${fotoSt(s)}<b>${esc(s.n)}</b><span>${esc(s.d)}</span>${g?`<span class="selot">${seloSvg(c&&c.fim?'won':'')}Selo dourado</span>`:''}</button>`}).join('')||(SF==='cam'?'<p class="empty">Nenhuma caminhada ainda. Abra um santo e toque em “Começar a caminhada”.</p>':'<p class="empty">Nenhum santo com esse nome. Tente “padroeiro” ou parte do nome.</p>')}
+/* lista dos santos: cada cartão começa com uma foto do desenho (leve de rolar). Com a tela parada, os que estão à vista viram o desenho vivo; ao sair, voltam a ser foto */
+const FOTO_N=120,fotoSt=s=>{const i=D.santos.indexOf(s);if(D.santos.length!==FOTO_N)return SP(s);const l=Math.ceil(FOTO_N/12);return `<i class="px foto" data-foto="${s.id}" aria-hidden="true" style="background-size:1200% ${l*100}%;background-position:${(i%12/11*100).toFixed(3)}% ${(Math.floor(i/12)/(l-1)*100).toFixed(3)}%"></i>`}; /* arte/santos.webp: refazer com node ferramentas/santos/fotos.js quando mudar um santo */
+(()=>{if(typeof IntersectionObserver==='undefined')return;const vis=new Set();let t=0,rol=0;
+ const vive=()=>{clearTimeout(t);if(RMOT()||document.documentElement.classList.contains('leve'))return;t=setTimeout(function um(){if(performance.now()-rol<260){t=setTimeout(um,280);return}
+  const c=[...vis].find(x=>x.isConnected&&!x._sv);if(!c)return;const d=document.createElement('div');d.innerHTML=SP(saint(c.dataset.foto));c._sv=d.firstElementChild;c.style.display='none';c.after(c._sv);t=setTimeout(um,70)},300)};
+ const foto=c=>{if(c._sv){c._sv.remove();c._sv=null;c.style.display=''}};
+ const avista=new IntersectionObserver(es=>{es.forEach(e=>{const c=e.target.querySelector('.foto');if(!c)return;if(e.isIntersecting)vis.add(c);else{vis.delete(c);foto(c)}});vive()});
+ addEventListener('scroll',()=>{rol=performance.now()},{passive:true,capture:true});
+ let p=0;new MutationObserver(()=>{if(!p){p=1;requestAnimationFrame(()=>{p=0;for(const c of vis)if(!c.isConnected)vis.delete(c);document.querySelectorAll('.foto:not([data-l])').forEach(c=>{c.dataset.l='1';avista.observe(c.closest('.sc')||c.parentNode)})})}}).observe(document.documentElement,{childList:true,subtree:true})})();
 const saintFilters=()=>`<input class="search" type="search" placeholder="Buscar santo, padroeiro, causa" value="${esc(SQ)}" data-i="sq" aria-label="Buscar santo"><div class="seg segs">${D.grupos.map(([k,n])=>`<button data-a="sf" data-id="${k}" class="${SF===k?'on':''}">${n} <span class="small">${k==='todos'?D.santos.length:D.santos.filter(s=>s.tags.includes(k)).length}</span></button>`).join('')}<button data-a="sf" data-id="selo" class="${SF==='selo'?'on':''}">Selo dourado <span class="small">${Object.keys(D.selo||{}).length}</span></button>${Object.keys(S.cam||{}).length?`<button data-a="sf" data-id="cam" class="${SF==='cam'?'on':''}">Em caminhada <span class="small">${Object.keys(S.cam).length}</span></button>`:''}</div>`;
 /* ----- caminhada com os santos ----- */
 const CAMN=[['Conhecer','Saber quem é e o que viveu'],['Conviver','Rezar com ele e imitar sua virtude'],['Aprofundar','Estudar, perseverar e guardar o que aprendeu']];
@@ -2379,9 +2388,13 @@ document.addEventListener('click',e=>{const box=e.target.closest('.sc,.saintrow,
 /* o brilho em cada toque saiu: decoração no gesto mais frequente */
 let PXR=0;window.addEventListener('scroll',()=>{if(PXR||RMOT())return;PXR=requestAnimationFrame(()=>{PXR=0;const im=document.querySelector('.tabarte img');if(im)im.style.transform=`translateY(${Math.min(70,scrollY*.35).toFixed(1)}px) scale(1.06)`})},{passive:true});
 let GPREV=null;
+/* aparelho lento: se as trocas de tela engasgam, o Lumen fica "leve" (sem neve, sem luzes piscando e sem a passagem animada). Mede sozinho e guarda neste aparelho */
+const LEVE={n:0,on(){document.documentElement.classList.add('leve');try{localStorage.setItem('lumen-leve','1')}catch(e){}noelLiga()},
+ mede(){if(document.documentElement.classList.contains('leve')||document.hidden)return;let l=0,t0=0,r=0,k=0;const f=t=>{if(document.hidden)return;if(!t0)t0=t;else{const d=t-l;k++;if(d>50)r+=d}l=t;if(t-t0<900)requestAnimationFrame(f);else if(r>320&&++LEVE.n>=2)LEVE.on()};requestAnimationFrame(f)}};
+try{if(localStorage.getItem('lumen-leve')==='1')document.documentElement.classList.add('leve')}catch(e){}
 window.addEventListener('hashchange',()=>{closeSheet();menuFecha();fechaContempla();BR.on=false;clearTimeout(BR.t);const g=groupOf(cur()),gi=GROUPS.indexOf(g),pi=GPREV==null?gi:GPREV,muda=gi!==pi;GPREV=gi;
  const go=()=>{render(false);window.scrollTo(0,0)};
- if(muda&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.dataset.dir=gi>pi?'fwd':'back';try{document.startViewTransition(go)}catch(e){go()}}else go()});
+ LEVE.mede();if(muda&&document.startViewTransition&&!document.documentElement.classList.contains('leve')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.dataset.dir=gi>pi?'fwd':'back';try{document.startViewTransition(go)}catch(e){go()}}else go()});
 window.addEventListener('pagehide',()=>{if(R)rProg(true)});
 
 /* ---------- início ---------- */

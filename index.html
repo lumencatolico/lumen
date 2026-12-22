@@ -264,6 +264,7 @@ body.rd #scrim{z-index:90}body.rd #sheet{z-index:91}body.rd #toast{z-index:95}
 .sc::before{content:"";position:absolute;inset:5px;border:1px solid var(--gold);opacity:.55;border-radius:inherit;pointer-events:none}
 .sc:hover{transform:translateY(-3px)}
 .sc .px{width:62px;height:auto;margin:0 auto 10px}
+.sc .foto{display:block;aspect-ratio:2/3;image-rendering:pixelated;background:url(arte/santos.webp) no-repeat}
 .sc:hover .px{animation:bob 1s steps(2) infinite}
 .sc b{display:block;font-family:var(--fh);font-size:17px;line-height:1.15}
 .sc span{display:block;font-size:13px;color:var(--mute);margin-top:4px;line-height:1.3}
@@ -998,6 +999,8 @@ html.natal .hero::before{content:"";position:absolute;inset:0 0 auto;height:150p
  radial-gradient(1.4px 1.4px at 78% 22%,var(--gold),transparent 70%),radial-gradient(1.1px 1.1px at 88% 48%,var(--gold),transparent 70%),
  radial-gradient(1.3px 1.3px at 64% 8%,var(--gold),transparent 70%),radial-gradient(1px 1px at 40% 40%,var(--gold),transparent 70%);animation:natpis 4s ease-in-out infinite alternate}
 @keyframes natpis{from{opacity:.35}to{opacity:.9}}
+/* aparelho lento (html.leve, js/app.js): o cenário fica, parado */
+html.leve :is(#noel .ns,.ngl i,.natdeco *,.presepio *,.hero::before,.px2 *){animation:none!important}html.leve .natdeco .nluzes i{opacity:.8}
 .natal-card{margin:14px 0 6px;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px -24px rgba(11,20,36,.55)}
 .natcena{position:relative;background:#0b1424}
 .presepio{display:block;width:100%;height:auto;image-rendering:pixelated}
@@ -1884,8 +1887,8 @@ html.noel ::selection{background:rgba(255,217,131,.34)}
 #noel .ns{will-change:opacity;position:absolute;inset:0;background-repeat:repeat;background-size:230px 260px;opacity:.75;background-image:radial-gradient(1.3px 1.3px at 18px 32px,#fff,transparent),radial-gradient(1px 1px at 74px 118px,#dfe8ff,transparent),radial-gradient(1.5px 1.5px at 132px 58px,#fff4d2,transparent),radial-gradient(1px 1px at 196px 170px,#fff,transparent),radial-gradient(1.2px 1.2px at 48px 214px,#dfe8ff,transparent),radial-gradient(1px 1px at 160px 236px,#fff4d2,transparent)}
 #noel .ns.b{background-size:310px 340px;background-position:90px 40px;opacity:.5}
 @media (prefers-reduced-motion:no-preference){#noel .ns.a{animation:noelP 5.5s ease-in-out infinite alternate}#noel .ns.b{animation:noelP 7.5s 1.2s ease-in-out infinite alternate-reverse}}
-@keyframes noelP{from{opacity:.38}to{opacity:.9}}
-#noel .nb{position:absolute;left:0;right:0;bottom:calc(58px + var(--safe));height:124px;background:var(--noel-b) 50% 100%/440px 124px repeat-x;image-rendering:pixelated;opacity:.95}
+@keyframes noelP{from{opacity:.2}to{opacity:.5}} /* discretas: ficam atrás do texto */
+#noel .nb{position:absolute;left:0;right:0;bottom:calc(58px + var(--safe));height:124px;background:var(--noel-b) 50% 100%/440px 124px repeat-x;image-rendering:pixelated;opacity:.7}
 #noel.sob .nb{display:none}
 /* guirlanda no alto da página; na Confissão ela não aparece */
 .ngl{display:none}
