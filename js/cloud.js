@@ -92,66 +92,45 @@ html.noel[data-theme=dark] #lgate{--e-bg:#070d24;--e-gl:#8fa8ef;--e-card:#131e47
 @keyframes lRise{from{opacity:0;transform:translateY(var(--dy,10px))}to{opacity:1;transform:none}}
 @keyframes lOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#lgate .lx *,#lgate .lx{animation-delay:0s!important;animation-duration:.01s!important}#lgate .lx.done.carrega :is(.lraios,.lhalo){animation:none!important}}
-/* ===== abertura de Natal (23/12 a 10/01): a noite, o vitral da Sagrada Família acende de baixo para cima,
-   a estrela brilha, o feixe desce até o Menino e a auréola dele acende; depois Feliz Natal, Jo 1,14 e o botão (≈6 s) ===== */
-:root #lgate.noite{--e-bg:#050506;--e-ink:#fbfbfd;--e-lap:#ffffff;--e-mute:#a8a9b1;--e-line:#27272b;--e-card:#121214;--e-gl:#ffffff;background:radial-gradient(75% 48% at 50% 30%,#0d1120 0,#050506 72%);color:#fbfbfd}
+/* ===== abertura de Natal (23/12 a 10/01): o plano-sequência de js/belem.js, com os textos por cima ===== */
+:root #lgate.noite{--e-bg:#03050f;--e-ink:#fbfbfd;--e-lap:#ffffff;--e-mute:#b9bfd6;--e-line:#3a4672;--e-card:#101a3d;--e-gl:#ffffff;background:#02040c;color:#fbfbfd;padding:0;display:block;overflow:hidden}
 :root #lgate.noite .gbtn{--e-ink:#fbfbfd}
-#lgate .lnat{max-width:420px}
-#lgate .ncena{position:relative;width:100%;display:flex;flex-direction:column;align-items:center}
-#lgate .nceu{position:absolute;inset:-24px -10px auto;height:62%;pointer-events:none}
-#lgate .nceu i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:0}
-#lgate .nvid{position:relative;height:min(56vh,460px);aspect-ratio:306/486}
-#lgate .nvid svg{position:relative;z-index:1;display:block;width:100%;height:100%;overflow:visible}
-#lgate .nvsvg .vbg{fill:#070709}
-#lgate .nvsvg .vc path{fill:#0c0c10;fill:color-mix(in oklab,var(--c) 9%,#060608);stroke:#131316;stroke-width:2.2;stroke-linejoin:round;transition:fill .55s ease-out}
-#lgate .nvsvg .vc path[data-k=fino]{stroke-width:.8}
-#lgate .nvsvg .vc path:is([data-k=feixe],[data-k=aureola],[data-k=estrela]){fill:#1c1b1a;fill:color-mix(in oklab,var(--c) 22%,#0c0c10)}
-#lgate .nvsvg .vc path.on,#lgate .nvsvg .vc path.on:is([data-k]){fill:var(--c)}
-#lgate .nvsvg .vfr{fill:none;stroke:#1d1d21;stroke-width:10}
-#lgate .nvsvg .vfr2{fill:none;stroke:#9a9ca6;stroke-width:1.4;stroke-dasharray:1400;stroke-dashoffset:1400}
-#lgate .nglow{position:absolute;z-index:0;inset:-14% -24%;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(70,110,230,.42),rgba(60,90,200,.16) 55%,transparent)}
-#lgate .nflash{position:absolute;z-index:2;left:50%;top:17.7%;width:120px;height:120px;pointer-events:none;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#fff,rgba(255,250,230,.55) 22%,rgba(255,250,230,.12) 55%,transparent);mix-blend-mode:screen}
-#lgate .nflash::before,#lgate .nflash::after{content:"";position:absolute;left:50%;top:50%;width:220px;height:2px;margin:-1px 0 0 -110px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent)}
-#lgate .nflash::after{transform:rotate(90deg);width:180px;margin-left:-90px}
-#lgate .nmenino{position:absolute;z-index:2;left:45.4%;top:74.1%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,246,214,.55) 30%,rgba(255,246,214,.14) 62%,transparent);mix-blend-mode:screen}
-#lgate .nchao{position:relative;width:min(92vw,380px);height:40px;margin-top:-12px;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,244,214,.62),rgba(120,140,255,.34) 48%,rgba(90,60,200,.14) 72%,transparent);filter:blur(4px)}
-#lgate .nchao i{display:none}
-#lgate .nfeliz{font-family:"Newsreader",Georgia,serif;font-weight:400;font-size:46px;line-height:1;margin:14px 0 0;color:#fbfbfd}
-#lgate .nvers{font-family:"Newsreader",Georgia,serif;font-style:italic;font-size:17px;line-height:1.35;color:#c6c7cf;margin:8px 0 0}
-#lgate .nvers span{font-style:normal;font-family:"Figtree",system-ui,sans-serif;font-size:12.5px;color:#9c9ea7;white-space:nowrap}
-#lgate .nlumen{font-family:"Newsreader",Georgia,serif;font-size:18px;color:#d6d7dd;margin:10px 0 0;letter-spacing:.01em}
+#lgate .lnat{position:absolute;inset:0;max-width:none;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 22px calc(16px + env(safe-area-inset-bottom,0px));overflow:hidden}
+#lgate .ncena{position:absolute;inset:0;z-index:0;pointer-events:none}
+#lgate .nfilme{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transform-origin:50% 56%}
+#lgate .nfilme.ok{opacity:1}
+#lgate .lnat.vai .nfilme{animation:nPuxa 13s calc(5s - var(--ja,0s)) cubic-bezier(.3,0,.3,1) both}
+@keyframes nPuxa{from{transform:none}to{transform:scale(1.045)}}
+#lgate .nbar{position:absolute;left:0;right:0;height:7vh;background:#000;z-index:1;pointer-events:none;transform:scaleY(0)}#lgate .nbar.t{top:0;transform-origin:50% 0}#lgate .nbar.b{bottom:0;transform-origin:50% 100%}
+#lgate .lnat.vai .nbar{animation:nBar 7.9s calc(0s - var(--ja,0s)) linear both}
+@keyframes nBar{0%,88%{transform:none;animation-timing-function:cubic-bezier(.5,0,.2,1)}100%{transform:scaleY(0)}}
+#lgate .lnat>*:not(.ncena):not(.nbar):not(.nprof){position:relative;z-index:2}
+#lgate .lnat .lskip,#lgate .lnat .llang{position:absolute!important;z-index:3}
+#lgate .lnat .llang:has([disabled]){display:none}
+#lgate .nprof{position:absolute;z-index:2;left:26px;right:26px;top:44%;margin:0 auto;max-width:20em;font-family:"Newsreader",Georgia,serif;font-size:27px;line-height:1.28;color:#f3f5ff;opacity:0;text-wrap:balance;pointer-events:none}
+#lgate .nprof span{display:block;margin-top:12px;font:400 13px "Figtree",system-ui,sans-serif;color:#aab2d0}
+#lgate .lnat.vai .nprof{animation:nProf 2.35s calc(.25s - var(--ja,0s)) both}
+@keyframes nProf{0%{opacity:0;filter:blur(7px);transform:translateY(6px)}26%{opacity:1;filter:none;transform:none}78%{opacity:1;filter:none}100%{opacity:0;filter:blur(9px);transform:scale(1.05)}}
+#lgate .nfeliz{font-family:"Newsreader",Georgia,serif;font-weight:400;font-size:clamp(46px,13.5vw,68px);line-height:1;letter-spacing:-.02em;margin:0;color:#fffaf0;text-shadow:0 0 34px rgba(255,214,130,.45),0 2px 14px rgba(0,0,0,.6)}
+#lgate .nvers{font-family:"Newsreader",Georgia,serif;font-style:italic;font-size:17.5px;line-height:1.35;color:#e2e5f2;margin:9px 0 0}
+#lgate .nvers span{font-style:normal;font-family:"Figtree",system-ui,sans-serif;font-size:12.5px;color:#aeb6d2;white-space:nowrap}
+#lgate .nlumen{display:none}
+#lgate .lnat .lslot{width:100%;max-width:420px;margin-top:14px}
+#lgate .lnat .lact{margin-top:0}
 #lgate .lnat .lact,#lgate .lnat .llang,#lgate .lnat .lskip{animation:none}
-#lgate .lnat:not(.vai):not(.done) :is(.nfeliz,.nvers,.nlumen,.lact,.llang,.nchao){opacity:0}
-#lgate .lnat.vai .nceu i{animation:nPisca 2.6s ease-in-out infinite alternate;animation-delay:var(--d)}
-#lgate .lnat.vai .vfr2{animation:nMoldura .9s .15s var(--e-ease) forwards}
-#lgate .lnat.vai .nvid svg{animation:lFade .8s ease-out both}
-#lgate .lnat.vai .nglow{animation:lFade 2.6s .8s ease-out forwards}
-#lgate .lnat.vai .nchao{animation:lFade 2.6s 1s ease-out both}
-#lgate .lnat.vai .nflash{animation:nFlash 1.2s 2.85s var(--e-ease) forwards,nGira 9s 4.1s linear infinite}
-#lgate .lnat.vai .nmenino{animation:nMenino .9s 3.7s var(--e-ease) forwards,nPulso 2.8s 4.6s ease-in-out infinite alternate}
-#lgate .lnat.vai .nfeliz{animation:lNome .7s 4.1s var(--e-ease) both}
-#lgate .lnat.vai .nvers{animation:lRise .6s 4.5s var(--e-ease) both;--dy:8px}
-#lgate .lnat.vai .nlumen{animation:lFade .5s 4.85s var(--e-ease) both}
-#lgate .lnat.vai .lact{animation:lRise .5s 5.2s var(--e-ease) both}
-#lgate .lnat.vai .llang{animation:lFade .4s 5.25s both}
-#lgate .lnat.vai .lskip{animation:lOut .3s 5.8s both}
-#lgate .lnat.done .nvsvg .vc path{transition:none}
-#lgate .lnat.done .vfr2{stroke-dashoffset:0}
-#lgate .lnat.done :is(.nglow,.nchao,.nflash,.nmenino){opacity:1}
-#lgate .lnat.done .nflash{opacity:.55;animation:nGira 9s linear infinite!important}
-#lgate .lnat.done .nmenino{animation:nPulso 2.8s ease-in-out infinite alternate!important}
-#lgate .lnat.done .nceu i{opacity:.7;animation:nPisca 2.6s ease-in-out infinite alternate!important;animation-delay:var(--d)!important}
-#lgate .lnat.done.carrega .nglow{animation:lRespH 2.6s ease-in-out infinite alternate!important}
-:root #lgate.noite{justify-content:safe center;padding-top:calc(58px + env(safe-area-inset-top,0px))}
-@media (max-height:700px){#lgate .nvid{height:min(40vh,400px)}#lgate .nfeliz{font-size:36px;margin-top:8px}#lgate .nvers{font-size:15px}#lgate .nlumen{display:none}}
-@media (max-height:600px){#lgate .nvid{height:34vh}}
-@keyframes nPisca{from{opacity:.15}to{opacity:.85}}
-@keyframes nMoldura{to{stroke-dashoffset:0}}
-@keyframes nFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}}
-@keyframes nGira{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes nMenino{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.15)}100%{opacity:.9;transform:scale(1)}}
-@keyframes nPulso{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
-@media (prefers-reduced-motion:reduce){#lgate .lnat *{animation:none!important;transition:none!important}#lgate .lnat :is(.nglow,.nchao,.nmenino){opacity:1}#lgate .lnat .nflash{opacity:.55}#lgate .lnat .nceu i{opacity:.6}#lgate .lnat .vfr2{stroke-dashoffset:0}}
+#lgate .lnat:not(.vai):not(.done) :is(.nfeliz,.nvers,.lact,.llang){opacity:0}
+#lgate .lnat.vai .nfeliz{animation:nNome 1.5s calc(8.35s - var(--ja,0s)) cubic-bezier(.16,1,.3,1) both}
+@keyframes nNome{from{opacity:0;filter:blur(12px);letter-spacing:.09em;transform:translateY(10px)}to{opacity:1;filter:none;letter-spacing:-.02em;transform:none}}
+#lgate .lnat.vai .nvers{animation:lRise .9s calc(9.1s - var(--ja,0s)) var(--e-ease) both;--dy:8px}
+#lgate .lnat.vai .lact{animation:lRise .8s calc(9.6s - var(--ja,0s)) var(--e-ease) both}
+#lgate .lnat.vai .llang{animation:lFade .5s calc(9.8s - var(--ja,0s)) both}
+#lgate .lnat.vai .lskip{animation:lOut .3s calc(10.2s - var(--ja,0s)) both}
+#lgate .lnat.corte .nfilme{animation:lFade .6s both}#lgate .lnat.corte :is(.nfeliz,.nvers,.lact){animation:lRise .6s .1s var(--e-ease) both;--dy:10px}
+#lgate .lnat.done .nprof,#lgate .lnat.done .nbar,#lgate .lnat.done .lskip{display:none}
+@media (max-height:700px){#lgate .nfeliz{font-size:38px}#lgate .nvers{font-size:15px;margin-top:5px}#lgate .lnat .lslot{margin-top:8px}}
+@media (max-height:480px) and (orientation:landscape){#lgate .lnat{padding-left:50%}#lgate .ncena{right:50%;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}#lgate .nfeliz{font-size:40px}#lgate .nprof{top:30%}}
+@media (min-width:760px) and (min-height:481px){#lgate .nprof{font-size:38px;top:40%}#lgate .nfeliz{font-size:62px}}
+@media (prefers-reduced-motion:reduce){#lgate .lnat *{animation:none!important;transition:none!important}}
 #iosg{position:fixed;inset:0;z-index:10001;background:rgba(10,12,12,.58);display:flex;flex-direction:column;align-items:center;padding:16px;font-family:"Figtree",system-ui,sans-serif;--ig-card:#ffffff;--ig-ink:#1f1a14;--ig-mute:#6b6257;--ig-acc:#8a6a35;--ig-gold:#c9a46a;animation:igIn .3s cubic-bezier(.4,0,.2,1) both}
 :root[data-theme=dark] #iosg{--ig-gold:#ffffff;--ig-card:#121214;--ig-ink:#fbfbfd;--ig-mute:#a8a8af;--ig-acc:#ffffff}
 #iosg.bot{justify-content:flex-end;padding-bottom:6px}#iosg.top{justify-content:flex-start;padding-top:6px}
@@ -222,16 +201,10 @@ const lactHtml=msg=>{if(!msg&&sessionStorage.getItem('lumen-apagada')){sessionSt
 const NATAL=()=>!!(window.LUMEN_NATAL&&window.LUMEN_NATAL())&&lang0()!=='es';
 /* abertura de Natal: de 23/12 a 10/01 (ou na prévia do moderador; a prévia do app liga sempre com LUMEN_ABRE_NATAL) */
 const NATALAB=()=>{if(window.LUMEN_ABRE_NATAL!==undefined)return !!window.LUMEN_ABRE_NATAL&&lang0()!=='es';const d=new Date(),m=d.getMonth()+1,dd=d.getDate();return lang0()!=='es'&&((m===12&&dd>=23)||(m===1&&dd<=10)||NATAL())};
-const natalHtml=()=>{const est=[[8,6],[22,14],[36,4],[66,9],[80,3],[92,15],[14,30],[88,34],[4,48],[96,52],[30,22],[72,24]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--d:${(i*0.37%2.2).toFixed(2)}s"></i>`).join('');
- return `<div class="lx lnat${sessionStorage.getItem('lumen-intro')?' done':''}" id="lx"><button class="lskip" data-x="skip">${esc(T('Pular'))}</button>
- <div class="ncena" role="img" aria-label="Vitral da Sagrada Família acendendo sob a estrela de Belém"><div class="nceu">${est}</div>
- <div class="nvid" id="nvid"><span class="nglow"></span><span class="nflash"></span><span class="nmenino"></span></div><div class="nchao"><i></i><i></i><i></i></div></div>
- <h1 class="nfeliz">Feliz Natal</h1><p class="nvers">E o Verbo se fez carne e habitou entre nós. <span>Jo 1,14</span></p><p class="nlumen">Lumen</p><div class="lslot" id="lslot"></div></div>`};
-/* acende o vitral: o céu e as figuras de baixo para cima, depois a estrela, o feixe descendo e a auréola do Menino */
-function natalVidro(x,feito){const sv=x.querySelector('.nvsvg');if(!sv)return;const ps=[...sv.querySelectorAll('.vc path')];
- if(feito){ps.forEach(p=>{p.style.transitionDelay='';p.classList.add('on')});return}
- ps.forEach(p=>{const k=p.dataset.k,y=+p.dataset.y||0;const d=k==='estrela'?2900:k==='feixe'?3150+Math.max(0,700-y)*1.5:k==='aureola'?3750:700+y*2+Math.random()*180;p.style.transitionDelay=Math.round(d)+'ms'});
- requestAnimationFrame(()=>requestAnimationFrame(()=>ps.forEach(p=>p.classList.add('on'))))}
+const natalHtml=()=>`<div class="lx lnat${sessionStorage.getItem('lumen-intro')?' done':''}" id="lx"><button class="lskip" data-x="skip">${esc(T('Pular'))}</button>
+ <div class="ncena" id="ncena" role="img" aria-label="A estrela se acende, a noite desce sobre Belém e a luz nasce do Menino Jesus, com Maria e José"></div><span class="nbar t" aria-hidden="true"></span><span class="nbar b" aria-hidden="true"></span>
+ <p class="nprof">O povo que andava nas trevas viu uma grande luz.<span>Is 9,1</span></p>
+ <h1 class="nfeliz">Feliz Natal</h1><p class="nvers">E o Verbo se fez carne e habitou entre nós. <span>Jo 1,14</span></p><div class="lslot" id="lslot"></div></div>`;
 /* anúncio da 2.0 na abertura, até o fim de janeiro */
 const L20=()=>{const d=new Date();return d<new Date('2027-02-01T00:00:00')};
 const splashHtml=()=>NATALAB()?natalHtml():`<div class="lx${sessionStorage.getItem('lumen-intro')?' done':''}${NATAL()?' natal':''}" id="lx">${NATAL()?'<div class="lstar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1l2.2 8.3L22.5 12l-8.3 2.2L12 23l-2.2-8.8L1.5 12l8.3-2.7z" fill="#eef1fb"/><circle cx="12" cy="12" r="2.2" fill="#ffffff"/></svg></div>':''}
@@ -249,14 +222,15 @@ function startSplash(){T0=performance.now();gate.className='';gate.innerHTML=spl
  let jaViu=false;try{const d=new Date().toLocaleDateString('sv');jaViu=localStorage.getItem('lumen-intro-dia')===d;localStorage.setItem('lumen-intro-dia',d)}catch(e){} // a abertura completa só na primeira vez do dia
  if(jaViu||x.classList.contains('done')||matchMedia('(prefers-reduced-motion: reduce)').matches){x.classList.add('done');introFim();return}
  x.addEventListener('click',e=>{if(!e.target.closest('#lgin,#linst,[data-l]'))fim()});setTimeout(fim,2300)}
-function natalSplash(x){gate.classList.add('noite');let jaViu=false,foi=false;
- const fim=()=>{if(!x.classList.contains('done'))x.classList.add('done');natalVidro(x,true);introFim()};
- try{const d=new Date().toLocaleDateString('sv');jaViu=localStorage.getItem('lumen-intro-dia')===d;localStorage.setItem('lumen-intro-dia',d)}catch(e){}
+function natalSplash(x){gate.classList.add('noite');let jaViu=false,foi=false,filme=null;
+ const fim=()=>{if(!x.classList.contains('done')){x.classList.add('done');if(filme)filme.pula()}introFim()},pular=()=>{if(!x.classList.contains('done')){x.classList.remove('vai');x.classList.add('corte')}fim()};
+ let ja=0;try{if(localStorage.getItem('lumen-natal-filme'))ja=6900;const d=new Date().toLocaleDateString('sv');jaViu=localStorage.getItem('lumen-intro-dia')===d;localStorage.setItem('lumen-intro-dia',d)}catch(e){}
  const direto=jaViu||x.classList.contains('done')||matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(direto){x.classList.add('done');introFim()}else x.addEventListener('click',e=>{if(!e.target.closest('#lgin,#linst,[data-l]'))fim()});
- const vai=()=>{if(foi)return;foi=true;if(direto||x.classList.contains('done')){natalVidro(x,true);return}T0=performance.now();x.classList.add('vai');natalVidro(x,false);setTimeout(fim,6000)};
- fetch('vitrais/natal.svg').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const v=document.getElementById('nvid');if(v&&!v.querySelector('svg'))v.insertAdjacentHTML('beforeend',t);vai()}).catch(()=>{if(!direto)fim()});
- if(!direto)setTimeout(()=>{if(!foi){foi=true;fim()}},1500)}
+ if(direto){x.classList.add('done');introFim()}else x.addEventListener('click',e=>{if(!e.target.closest('#lgin,#linst,a,[data-l]'))pular()});
+ const cena=document.getElementById('ncena'),sl=document.getElementById('lslot');const ap=sessionStorage.getItem('lumen-apagada');sl.innerHTML=lactHtml('');if(ap)sessionStorage.setItem('lumen-apagada',ap);sl.style.minHeight=sl.offsetHeight+'px';sl.innerHTML=''; // o lugar do botão fica reservado
+ const piso=()=>cena.clientWidth<x.clientWidth*.8?cena.clientHeight*.93:x.querySelector('.nfeliz').offsetTop;
+ try{filme=window.LUMEN_FILME(cena,direto,piso);filme.pronto.then(()=>{if(foi)return;foi=true;if(direto||x.classList.contains('done'))return;T0=performance.now();try{localStorage.setItem('lumen-natal-filme','1')}catch(e){}if(ja){filme.de(ja);x.style.setProperty('--ja',ja+'ms')}x.classList.add('vai');setTimeout(fim,filme.tempos.fim-ja)}).catch(()=>{if(!direto)pular()})}catch(e){if(!direto)pular()}
+ if(!direto)setTimeout(()=>{if(!foi){foi=true;pular()}},4000)}
 function loginHtml(msg){const x=document.getElementById('lx');const l=lang0();
  const langs=`<div class="llang" role="group" aria-label="Idioma" data-noi18n><button data-l="pt" aria-pressed="${l==='pt'}" lang="pt">Português</button>${window.LUMEN_ES?`<button data-l="es" aria-pressed="${l==='es'}" lang="es">Español</button>`:`<button disabled aria-disabled="true" lang="es" style="opacity:.6">Español · em breve</button>`}</div>`;
  if(!x){startSplash();return loginHtml(msg)}
