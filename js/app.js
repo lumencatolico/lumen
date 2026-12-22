@@ -1427,7 +1427,7 @@ const rotSheet=()=>`<h2>Sua rotina</h2>${S.rot.habits.map(x=>`<div class="row" s
 
 /* ----- Assinatura: grátis até 31/12/2026; de 1º/01/2027, mensal. Reembolso: 15 dias, só na primeira cobrança. ----- */
 const PRECO_ON=false; // o Pedro liga quando decidir o valor e terminar tudo (dez/2026): até lá o app não fala em preço
-const PRECO=()=>S.perfil.pais==='BR'||!S.perfil.pais?{m:'R$ 14,90',p:'R$ 9,90'}:{m:'€ 3,99',p:'€ 2,49'};
+const PRECO=()=>S.perfil.pais==='BR'||!S.perfil.pais?{m:'R$ 19,90',p:'R$ 9,90'}:{m:'€ 4,99',p:'€ 2,49'};
 const PAGO_DESDE='2027-01-01';
 function precoHtml(){if(!PRECO_ON||today()>='2027-01-01'||lsGet('preco-ok'))return '';const P=PRECO();
  return `<div class="precoc"><button class="precox" data-a="precook" aria-label="Fechar aviso">×</button><b>O Lumen 2.0 é grátis até 31 de dezembro</b><span>A partir de 1º de janeiro, a assinatura custa ${P.m} por mês. O primeiro mês sai por ${P.p}.</span><a href="#voce" data-a="precover">Como vai funcionar</a></div>`}
