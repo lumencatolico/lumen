@@ -581,7 +581,7 @@ V.hoje=()=>{
  const nv=S.nov.list.filter(n=>!n.fim);
  /* Sua regra de hoje logo depois de 'Agora na sua regra': é o que a pessoa veio fazer */
  /* um bloco de contemplação por dia, além do versículo: a antífona quando houver; no dia de festa, a fala do santo; nos outros dias, alterna pintura e frase do santo */
- const umBloco=()=>{const an=natalOn()?'':antifonaHtml(),fa=()=>fs&&fs.fala&&!pack(fs.id)?falaHtml(fs):seloFala('',fs&&pack(fs.id)?fs.id:'');if(an)return an;if(fs)return fa();return agora().getDate()%2===0&&!natalOn()?obraHtml():fa()};
+ const umBloco=()=>{const an=natalOn()?'':antifonaHtml(),fa=()=>fs&&fs.fala&&!pack(fs.id)?falaHtml(fs):seloFala('',fs&&pack(fs.id)?fs.id:'');if(an)return an;if(fs)return fa();return (agora().getDate()%2===0||rgEfs('jeito:').includes('imagens'))&&!natalOn()?obraHtml():fa()};
  const hojeLista=()=>`
 <div class="sec"><div class="row sp"><div><h2 style="margin:0">${temRegra()?'Sua regra de hoje':'Rotina de hoje'}</h2><span class="small">${done} de ${hab.length} feitos</span></div><div style="position:relative">${ringSvg(p,60)}<b style="position:absolute;inset:0;display:grid;place-items:center;font-size:14.5px">${Math.round(p*100)}%</b></div></div>
  ${hab.slice().sort((a,b)=>a.hora.localeCompare(b.hora)).map(x=>`<label class="chk"><input type="checkbox" data-c="hab" data-id="${esc(x.id)}" ${dn.includes(x.id)?'checked':''}><span class="box">${IC.check}</span><span class="t">${esc(x.nome)}${auto[today()+':'+x.id]?`<span class="auto">automático</span>`:''}</span><span class="h">${esc(x.hora)}</span></label>`).join('')||'<p class="empty">Nenhum hábito ainda. Toque em Editar rotina.</p>'}
@@ -589,7 +589,7 @@ V.hoje=()=>{
  <div class="week ${ANIMNOW?'an':''}" aria-label="Constância dos últimos 7 dias">${week.map(([k,v],i)=>`<div title="${esc(fmtD(k))}: ${Math.round(v*100)}%" style="height:${Math.max(5,v*100)}%;opacity:${k===today()?1:.5};animation-delay:${i*60}ms"></div>`).join('')}</div>
  <div class="wl">${week.map(([k])=>`<span>${esc(parseD(k).toLocaleDateString(D.LOC||'pt-BR',{weekday:'short'}).slice(0,3))}</span>`).join('')}</div></div>
  `;
- return `${avisosHtml()}${natalHtml()}${precoHtml()}${obPendHtml()}${coroaHtml()}${agoraRegra()}${regraHojeHtml()}${hojeLista()}${lampCard(true)}${convHtml()}${marcoHtml()}${quaIdx()!=null?quaDiaHtml(quaIdx(),'hoje'):''}${paraVoceHtml()}${instalaHtml()}${umBloco()}<div class="epi"><div class="orn" aria-hidden="true">✠</div><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span> <span class="small">tradução livre da Vulgata</span></div>
+ return `${avisosHtml()}${natalHtml()}${precoHtml()}${obPendHtml()}${faltaHtml()}${coroaHtml()}${agoraRegra()}${regraHojeHtml()}${hojeLista()}${lampCard(true)}${convHtml()}${marcoHtml()}${quaIdx()!=null?quaDiaHtml(quaIdx(),'hoje'):''}${paraVoceHtml()}${instalaHtml()}${umBloco()}<div class="epi"><div class="orn" aria-hidden="true">✠</div><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span> <span class="small">tradução livre da Vulgata</span></div>
  ${fs?`<div class="feast"><div class="santinho">${SP(fs)}</div><div><p class="small" style="margin:0">Festa de hoje</p><h2 style="margin:2px 0 4px">${esc(fs.n)}</h2><p style="margin:0 0 6px">${esc(fs.bio)}</p><p class="small" style="margin:0"><i>${esc(fs.n)}, rogai por nós.</i></p>${f.santos.length>1?`<p class="small" style="margin:6px 0 0">Também hoje: ${f.santos.slice(1).map(x=>`<a href="#santos" data-a="saint" data-id="${x.id}">${esc(x.n)}</a>`).join(', ')}</p>`:''}${S.perfil.santo!==fs.id?`<button style="margin-top:10px" data-a="pick" data-id="${fs.id}">Escolher como meu santo</button>`:''}</div></div>`:f.extra?`<div class="feast"><div><p class="small" style="margin:0">Hoje a Igreja celebra</p><h2 style="margin:2px 0 0">${esc(f.extra)}</h2></div></div>`:''}
  ${temRegra()?'':agoraHtml(dn)}
  ${camHoje()}
@@ -1439,21 +1439,26 @@ const ajudaSheet=()=>`<h2>Mensagem para o Lumen</h2><p class="small">Escreva o q
 
 /* ----- o Hoje se adapta às respostas da entrada ----- */
 const PV_HOJE={oracao:['Orações para rezar melhor','#oracoes'],vitrais:['Os vitrais da formação','#vitrais'],evangelho:['O Evangelho de hoje','#escrituras'],
- exame:['O exame do dia, com a sua luta','exame'],consolo:['Nossa Senhora das Dores, consolo na dor','santo:dores'],discernir:['Santo Inácio, para discernir','santo:inacio'],lampada:['A sua lâmpada','lamp'],sacramento:['Seu caminho até o sacramento','#progresso']};
+ exame:['O exame do dia, com a sua luta','exame'],consolo:['Nossa Senhora das Dores, consolo na dor','santo:dores'],discernir:['Santo Inácio, para discernir','santo:inacio'],lampada:['A sua lâmpada','lamp'],volta:['O caminho de volta, em passos curtos','#confissao'],silencio:['Um minuto de silêncio antes de rezar','#meditacao'],seca:['São João da Cruz, para quando a oração seca','santo:joaocruz'],
+ 'jeito-ler':['Do seu jeito: ler a Palavra','#escrituras'],'jeito-silencio':['Do seu jeito: meditar em silêncio','#meditacao'],'jeito-imagens':['Do seu jeito: a Via-Sacra com arte sacra','#via'],'jeito-prontas':['Do seu jeito: as orações da Igreja','#oracoes'],sacramento:['Seu caminho até o sacramento','#progresso']};
 const INT_TXT={familia:'Pela minha família',vocacao:'Pela minha vocação',namoro:'Pelo meu namoro',viuvez:'Por quem partiu',filhos:'Pelos meus filhos',estudos:'Pelos meus estudos',trabalho:'Pelo meu trabalho'};
 const rgEfs=pre=>[...new Set((RG().efs||[]).filter(t=>t.startsWith(pre)).map(t=>t.slice(pre.length)))];
-function paraVoceHtml(){const fase=RG().fase&&diffD(RG().fase,today())<30,l0=rgEfs('hoje:').concat(fase&&!rgEfs('hoje:').includes('consolo')?['consolo']:[]);const l=l0.filter(k=>PV_HOJE[k]&&(k!=='sacramento'||pgProx()||pgTrAtivas().length)).map(k=>{let [t,h]=PV_HOJE[k];if(k==='sacramento'){const px=(pgTrAtivas()[0]||[])[0]||pgProx(),T=PG().trilhas[px];if(T)t='Seu caminho até '+T.art}
+function paraVoceHtml(){const fase=RG().fase&&diffD(RG().fase,today())<30,l0=rgEfs('jeito:').map(k=>'jeito-'+k).concat(rgEfs('hoje:').filter(k=>!(k==='oracao'&&rgEfs('jeito:').includes('prontas')||k==='evangelho'&&rgEfs('jeito:').includes('ler')||k==='silencio'&&rgEfs('jeito:').includes('silencio')))).concat(fase&&!rgEfs('hoje:').includes('consolo')?['consolo']:[]);const l=l0.filter(k=>PV_HOJE[k]&&(k!=='sacramento'||pgProx()||pgTrAtivas().length)).map(k=>{let [t,h]=PV_HOJE[k];if(k==='sacramento'){const px=(pgTrAtivas()[0]||[])[0]||pgProx(),T=PG().trilhas[px];if(T)t='Seu caminho até '+T.art}
   return h==='lamp'?`<button class="pvl" data-a="lampinfo">${esc(t)}<span aria-hidden="true">›</span></button>`:h==='exame'?`<button class="pvl" data-a="pvexame">${esc(t)}<span aria-hidden="true">›</span></button>`:h.startsWith('santo:')?`<button class="pvl" data-a="saint" data-id="${h.slice(6)}">${esc(t)}<span aria-hidden="true">›</span></button>`:`<a class="pvl" href="${h}">${esc(t)}<span aria-hidden="true">›</span></a>`});
  if(rgEfs('novena:').includes('miguel')&&!S.nov.list.some(n=>!n.fim))l.push(`<button class="pvl" data-a="novnew" data-id="miguel">Uma novena a São Miguel<span aria-hidden="true">›</span></button>`);
  if(intSug().length)l.push(`<a class="pvl" href="#intencoes">Rezar pelas suas intenções<span aria-hidden="true">›</span></a>`);
  return l.length?`<div class="sec pvoce"><p class="small" style="margin:0 0 6px">Para você</p>${l.slice(0,4).join('')}</div>`:''}
 function intSug(){const tem=new Set(S.ora.int.map(x=>norm(x.t)));return rgEfs('intencao:').filter(k=>INT_TXT[k]&&!tem.has(norm(INT_TXT[k])))}
+/* o dia seguinte a um dia sem nada da regra: o santo chama de volta no tom que a pessoa escolheu na entrada */
+function faltaHtml(){const r=RG(),tom=rgEfs('tom:')[0],ms=mySaint(),hs=temRegra()?rgHabs():[];if(!tom||tom==='nada'||!ms||!hs.length||!r.desde)return '';
+ const fez=k=>(S.rot.done[k]||[]).some(id=>hs.some(h=>h.id===id)),o=daysAgo(1);if(r.desde>=o||fez(o)||fez(today()))return '';
+ const f=((EN().falta||{})[pgSemHumor()&&tom==='leve'?'carinho':tom]||{})[pgTipo()];return f?`<div class="sec faltou"><div class="obfala sfala">${SP(ms,'width:56px')}<p>${esc(f)}</p></div></div>`:''}
 function obPendHtml(){if(OB||!S.perfil.ok||RG().ev)return '';const ms=mySaint();
  return `<div class="sec rgcta"><div class="saintrow">${ms?SP(ms,'width:48px'):''}<div style="flex:1"><h3 style="margin:0 0 2px">O Lumen 2.0 quer te conhecer</h3><p class="small" style="margin:0">Umas perguntas de um toque para montar a sua regra e o seu exame.</p></div></div><button class="pri" style="margin-top:10px" data-a="obabrir">Responder agora</button></div>`}
 /* ----- progresso: trilhas dos sacramentos, Conversa do mês que lê o cenário, marcos e a tela Seu progresso (falas em js/progresso.js) ----- */
 const PG=()=>window.AB.progresso;
 const pgTipo=()=>((window.AB.entrada||{}).santoTipo||{})[S.perfil.santo]||'pastor';
-const pgSemHumor=()=>{const r=RG();return (r.foco||[]).includes('sofrimento')||!!(r.fase&&diffD(r.fase,today())<30)};
+const pgSemHumor=()=>{const r=RG();return (r.foco||[]).includes('sofrimento')||r.motivo==='dificil'||!!(r.fase&&diffD(r.fase,today())<30)};
 function pgLinha(src,vars){if(!src)return '';const f=src.fala||src,t=pgTipo();
  let l=f.todos!==undefined?f.todos:(pgSemHumor()&&src.h&&src.h[t]&&src.serio&&src.serio[t])?src.serio[t]:(f[t]||'');
  Object.entries(vars||{}).forEach(([k,v])=>{l=l.split('{'+k+'}').join(String(v))});return l}
@@ -1795,26 +1800,10 @@ const peUserSheet=()=>`<h2>Seu nome de usuário</h2><p class="small">${esc(Voz(S
 const peNascSheet=()=>`<h2>Data de nascimento</h2>${S.perfil.nasc?`<div class="alerta1"><b>Atenção: esta é a sua única correção.</b><span>Depois de salvar, a data de nascimento não poderá mais ser mudada. Confira bem o dia, o mês e o ano.</span></div>`:'<p class="small">Gire as rodas até a data certa.</p>'}<div class="pe-dp">${dpHtml()}</div>
  ${S.perfil.nasc?`<label class="chk1"><input type="checkbox" id="peok"><span>Conferi: esta é a minha data de nascimento verdadeira.</span></label>`:''}<p class="obmsg" id="pemsg" role="alert"></p><div class="row"><button class="pri" data-a="penasave">${S.perfil.nasc?'Salvar de vez':'Salvar'}</button></div>`;
 const peSay=t=>{const m=$('#pemsg');if(m)m.textContent=t};
-/* ----- cenas com santos: Santo Tomás vigia a data, São Miguel barra nomes ofensivos, o santo do dia do aniversário aparece -----
+/* ----- cenas com santos: São Miguel barra nomes ofensivos, o santo do dia do aniversário é lembrado -----
    As falas são explicações do Lumen no jeito do santo (sem aspas). Entre aspas, só o que é real, com a fonte. */
 const santosDoDia=(m,d)=>D.santos.filter(x=>x.f===pad(m)+'-'+pad(d));
 const nomeSanto=l=>l.map(x=>x.n).join(' e ');
-function cenaTomas(){const t=saint('tomas');return `<div class="cena" id="cena" aria-live="polite"><div class="cena-fala" id="cfala">Passei a vida estudando a verdade. Gire as rodas com honestidade.</div>
- <div class="cena-t" id="ctomas">${SP(t,'width:64px')}<span class="cena-pop" id="cpop" aria-hidden="true"></span></div></div>`}
-let tomT=0;
-function dpMuda(){const c=$('#cena');if(!c)return;const p=dpParts(),f=$('#cfala'),pop=$('#cpop'),tm=$('#ctomas'),dia=$('#cdia');
- const set=(txt,cls,ic)=>{f.innerHTML=txt;f.classList.remove('in');void f.offsetWidth;f.classList.add('in');tm.className='cena-t '+(cls||'');pop.textContent=ic||'';pop.className='cena-pop'+(ic?' on':'')};
- clearTimeout(tomT);
- if(p.d&&p.m){const l=santosDoDia(p.m,p.d);if(l.length&&c.dataset.dia!==p.m+'-'+p.d){c.dataset.dia=p.m+'-'+p.d;const s0=l[0];
-   dia.innerHTML=`<div class="cena-dia-in">${SP(s0,'width:58px')}<b>Você nasceu no dia de ${esc(nomeSanto(l))}!</b><span>Festa em ${p.d} de <span>${MESES[p.m-1]}</span></span></div>`;dia.classList.remove('on');void dia.offsetWidth;dia.classList.add('on')}
-  else if(!l.length){c.dataset.dia='';dia.classList.remove('on');dia.innerHTML=''}}
- if(!(p.d&&p.m&&p.y)){set(p.d||p.m||p.y?'Continue: dia, mês e ano.':'Passei a vida estudando a verdade. Gire as rodas com honestidade.','olha');return}
- const a=idade(p.y+'-'+pad(p.m)+'-'+pad(p.d));
- if(a<7)set(`Hmm… ${a} ${a===1?'ano':'anos'}? Confira bem: mentir sobre a idade também é mentir.`,'duvida','?!');
- else if(a>95)set(`${a} anos? Que vida longa! Se não for verdade, gire de novo.`,'duvida','?');
- else tomT=setTimeout(()=>set(`${a} anos. Muito bem: a verdade antes de tudo.<small>Toda mentira é pecado? Santo Tomás responde que sim. Suma Teológica, II-II, q. 110, a. 3.</small>`,'ok','✓'),220)}
-window.dpMuda=dpMuda;
-function tomasAprova(){const tm=$('#ctomas'),f=$('#cfala');if(!tm)return Promise.resolve();tm.className='cena-t aprova';const pop=$('#cpop');pop.textContent='✓';pop.className='cena-pop on';if(f)f.innerHTML='Combinado. Pode seguir.';return new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:650))}
 /* São Miguel: aparece com o escudo quando alguém tenta um nome ofensivo */
 function saoMiguel(alvo,txt){document.querySelectorAll('.miguel').forEach(x=>x.remove());const m=saint('miguel'),rm=RMOT();
  /* cena 2.0: a tela escurece, um feixe de luz desce, São Miguel chega com a espada e as asas, o escudo de prata trava, e a mensagem aparece */
@@ -1845,12 +1834,16 @@ function openOnb2(){if(OB)return;const R=RG();OB={step:0,extra:true,nome:S.perfi
  if(R.tempo!=null&&R.grau!=null){OB.r.tempo=['5','15','30','60'][R.tempo];OB.pular.tempo=true}if(R.calma&&R.grau!=null){OB.r.calma=R.calma;OB.pular.calma=true}
  const vf=(S.cam.vit||{}).f||{};Object.keys(vf).forEach(k=>OB.vit[k]=true);OB.passos=obPassos();renderOnb()}
 function openOnb(){const g=window.LUMEN&&window.LUMEN.conta?window.LUMEN.conta():null,gn=g&&g.nome?g.nome.split(' ')[0]:'';
- OB={step:0,novo:true,nome:S.perfil.nome||gn,user:S.perfil.user||sugUser(g&&g.nome||gn),nasc:S.perfil.nasc||'',pais:S.perfil.pais||(D.LANG==='es'?'ES':''),santo:S.perfil.santo||null,msg:'',dp:null,vit:{},r:{},re:{},pular:{},semHumor:false};OB.passos=obPassos();SQ='';SF='todos';renderOnb()}
+ OB={step:0,novo:true,nome:S.perfil.nome||gn,user:S.perfil.user||sugUser(g&&g.nome||gn),nasc:S.perfil.nasc||'',pais:S.perfil.pais||paisDoAparelho(),santo:S.perfil.santo||null,msg:'',dp:null,vit:{},r:{},re:{},pular:{},semHumor:false};OB.passos=obPassos();SQ='';SF='todos';renderOnb()}
 /* ----- entrada 2.0: as perguntas vêm de js/entrada.js; o santo da pessoa conduz tudo ----- */
 const EN=()=>window.AB.entrada;
 const EQ=id=>EN().perguntas.find(q=>q.id===id);
 const obTelas=()=>EN().perguntas.filter(q=>!q.mesmaTela).map(q=>'q:'+q.id);
-const obPassos=()=>[...(OB.extra?['intro2']:['santo','nome','user','nasc','pais']),...obTelas(),'caminho'];
+/* o país já vem sugerido pelo fuso do aparelho; a pessoa confere no fim */
+const paisDoAparelho=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ return /Vatican/.test(z)?'VA':/^(Europe\/Madrid|Atlantic\/Canary|Africa\/Ceuta)$/.test(z)?'ES':/^(Europe\/Lisbon|Atlantic\/(Madeira|Azores))$/.test(z)?'PT':/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Boa_Vista|Araguaina|Santarem|Eirunepe|Noronha)$/.test(z)?'BR':''};
+/* 2.0: o santo primeiro, um cadastro curto (nome e aniversário), a conversa, e só no fim o nome de usuário e o país */
+const obPassos=()=>[...(OB.extra?['intro2']:['santo','nome']),...obTelas(),...(OB.extra?[]:['conta']),'caminho'];
 const obKey=()=>OB.passos[OB.step];
 const obMenor=()=>{const a=idade(OB.nasc||S.perfil.nasc);return a!=null&&a<18};
 const obCtx=()=>window.AB.entradaCtx(OB.r,{idade:idade(OB.nasc||S.perfil.nasc)});
@@ -1867,21 +1860,51 @@ const obMarc=(q,o)=>q.tipo==='um'?OB.r[q.id]===o:(OB.r[q.id]||[]).includes(o);
 const obOpsHtml=q=>`<div class="obops ${q.tipo==='varios'?'multi':''}" data-qb="${q.id}" role="${q.tipo==='um'?'radiogroup':'group'}" aria-label="${esc(window.AB.entradaTitulo(q,OB.r,obCtx()))}">${obOps(q).map(([o,l])=>`<button class="obop ${obMarc(q,o)?'on':''}" data-a="obq" data-q="${q.id}" data-o="${esc(o)}" aria-pressed="${obMarc(q,o)}">${esc(l)}</button>`).join('')}</div>`;
 const obRespondida=q=>q.tipo==='um'?!!OB.r[q.id]:(OB.r[q.id]||[]).length>0;
 function obFala(t,so){const sel=saint(OB.santo);if(!t)return '';if(so)return `<div class="obfala obfc"><p id="obfalat">${esc(t)}</p></div>`;return `<div class="obfala">${sel?SP(sel,'width:46px;animation:bob 1.6s steps(2) infinite'):'<span class="obmark obmk" aria-hidden="true"><i></i><i></i></span>'}<p id="obfalat">${esc(t)}</p></div>`}
-function obFalaTroca(t){const p=$('#obfalat');if(!p)return;p.textContent=t;p.classList.remove('troca');void p.offsetWidth;p.classList.add('troca')}
+/* ----- a conversa: o santo fica no palco o tempo todo, a fala dele é a pergunta, ele reage a cada resposta e o vitral atrás dele se acende ----- */
+const obTxt=t=>String(t||'').split('{nome}, ').join(OB.nome?OB.nome+', ':'').split(', {nome}').join(OB.nome?', '+OB.nome:'').split('{nome}').join(OB.nome||'');
+const obConv=k=>k==='nome'||k==='conta'||k.startsWith('q:');
+let cvT=0;const cvPara=()=>{clearTimeout(cvT);cvT=0;const c=$('#onb .cv');if(c)c.classList.remove('reage')};
+function cvFala(t,troca){const p=$('#obfalat');if(!p)return;t=obTxt(t);t=t.charAt(0).toUpperCase()+t.slice(1);p.setAttribute('aria-label',t);
+ p.innerHTML=t.split(' ').map((w,i)=>`<span class="cvw" style="--i:${i}" aria-hidden="true">${esc(w)}</span>`).join(' ');p.classList.toggle('curta',t.length<34);p.classList.toggle('longa',t.length>92);
+ if(troca){const l=$('#cvlive');if(l)l.textContent=t}}
+const obFalaTroca=t=>{if($('#onb .cv')){cvFala(t,true);cvGesto()}};
+function cvGesto(){const v=$('#onb .cv-s svg.px2');if(v)tocaSanto(v)}
+/* cada resposta acende mais um pedaço do vitral, a partir do santo */
+function cvLuz(){const c=$('#onb .cv');if(!c||!c._P)return;const N=OB.passos.length-1,k=Math.round(c._P.length*Math.min(1,Math.max(0,(OB.step+(c.classList.contains('reage')?1:0)-(OB.extra?0:1))/(N-1))));let a=0;
+ c._P.forEach((p,i)=>{const on=i<k;if(on!==p.classList.contains('on')){p.style.transitionDelay=RMOT()?'0ms':(on?(a++)*13:0)+'ms';p.classList.toggle('on',on)}})}
+function cvMonta(sel){const el=$('#onb');el.innerHTML=`<div class="ob cv" data-s="${esc(OB.santo||'')}"><div class="cv-top"><button class="cv-v" data-a="obb" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="obprog"><span id="cvcap"></span><div class="obbar" aria-hidden="true"><i id="cvbar"></i></div></div></div>
+ <div class="cv-palco" aria-hidden="true"><div class="cv-cam"><div class="cv-jan"></div><div class="cv-feixe"></div><div class="cv-chao"></div><div class="cv-s">${sel?SP(sel):`<span class="cv-vela">${IC.vela}</span>`}</div></div></div>
+ <h1 class="cv-fala" id="obfalat"></h1><div class="cv-corpo"></div><div class="foot"></div><p class="so" id="cvlive" aria-live="polite"></p></div>`;
+ vitSvg('fund').then(t=>{const c=$('#onb .cv'),g=c&&c.querySelector('.cv-jan');if(!t||!g||g.firstChild)return;g.innerHTML=t.replace(/vsh-fund/g,'cv-vsh');
+  c._P=[...g.querySelectorAll('.vc path')].map((p,i)=>{const m=/M\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(p.getAttribute('d'))||[0,100,200];return [Math.hypot(+m[1]-100,(+m[2]-215)*.8)+(i*37%29),p]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);requestAnimationFrame(()=>requestAnimationFrame(cvLuz))});
+ return el.querySelector('.cv')}
+function cvNasc(){const [y,m,d]=(OB.nasc||'--').split('-');if(!OB.dt)OB.dt={d:d?String(+d):'',m:m?String(+m):'',y:y||''};const t=OB.dt;
+ return `<fieldset class="cv-nasc"><legend>Seu aniversário</legend><div class="cv-data"><input id="obd" data-dt="d" inputmode="numeric" maxlength="2" placeholder="Dia" aria-label="Dia" autocomplete="bday-day" value="${esc(t.d)}"><input id="obm" data-dt="m" inputmode="numeric" maxlength="2" placeholder="Mês" aria-label="Mês, em número" autocomplete="bday-month" value="${esc(t.m)}"><input id="oby" data-dt="y" inputmode="numeric" maxlength="4" placeholder="Ano" aria-label="Ano" autocomplete="bday-year" value="${esc(t.y)}"></div></fieldset>`}
+function renderConversa(k){cvPara();const sel=saint(OB.santo);let c=$('#onb .cv');const novo=!c||c.dataset.s!==(OB.santo||'');if(novo)c=cvMonta(sel);
+ const q=k.startsWith('q:')?EQ(k.slice(2)):null,N=OB.passos.length,cap=q?(EN().capitulos.find(x=>x[0]===q.cap)||[])[1]:'Você';
+ $('#cvcap').textContent=cap||'';$('#cvbar').style.width=Math.round((OB.step+1)/N*100)+'%';c.querySelector('.cv-v').hidden=OB.step===0;
+ const T=EN().telas,msg=`<p class="obmsg" id="obmsg" role="alert">${esc(OB.msg||'')}</p>`;let h='',f='',bt='Continuar',dis=false,foot=true;
+ if(k==='nome'){f=obLinha(T.nome.fala);h=`<label class="oblab" for="obname">Seu nome ou apelido</label><input id="obname" value="${esc(OB.nome)}" autocomplete="given-name" maxlength="40" enterkeyhint="next">${cvNasc()}<p class="obhint">Confira bem a data: depois de entrar, só dá para corrigir uma vez. A idade só serve para o Lumen se adaptar a você.</p>${msg}`}
+ if(k==='conta'){f=obLinha(T.conta.fala);dis=!OB.pais;h=`<label class="oblab" for="obuser">Seu nome de usuário</label><div class="obuser"><span aria-hidden="true">@</span><input id="obuser" value="${esc(OB.user)}" placeholder="seu.nome" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="20"></div><p class="obhint">Só seu: ninguém mais pode usar. De 3 a 20 letras, números, ponto ou _. Depois de hoje, dá para trocar uma vez por semana.</p><p class="oblab" id="obpl">País onde você mora</p><div role="group" aria-labelledby="obpl">${paisPick(OB.pais,'obpais')}</div><p class="obhint">O app usa o horário da capital do país.</p>${msg}`}
+ if(q){const dep=EN().perguntas.filter(x=>x.mesmaTela===q.id);f=OB.re[q.id]&&obRespondida(q)&&q.tipo!=='um'?OB.re[q.id]:obAbre(q);foot=!obSozinha(q);dis=!obRespondida(q);
+  h=`${q.sub?`<p class="cv-sub">${esc(q.sub)}</p>`:''}${obOpsHtml(q)}${dep.map(x=>`<h2 class="obh2">${esc(window.AB.entradaTitulo(x,OB.r,obCtx()))}</h2>${obOpsHtml(x)}`).join('')}<p class="obmsg" id="obmsg" role="alert"></p>`}
+ const cp=c.querySelector('.cv-corpo'),ft=c.querySelector('.foot');c.classList.toggle('cheia',!!q&&(q.ops.length>6||q.tipo==='varios')||k==='conta');
+ cp.innerHTML=h;cp.classList.remove('entra');void cp.offsetWidth;cp.classList.add('entra');
+ ft.hidden=!foot;ft.innerHTML=`<button class="pri" style="width:100%" data-a="obn" ${dis?'disabled':''}>${bt}</button>`;
+ cvFala(f);cvLuz();if(novo&&sel)setTimeout(cvGesto,700)}
+/* pergunta de uma resposta só: o toque já responde. O santo reage e a conversa segue sem apertar Continuar */
+const obSozinha=q=>q.tipo==='um'&&!EN().perguntas.some(x=>x.mesmaTela===q.id);
+function cvSegue(){cvPara();if(!OB)return;OB.msg='';obVai(1);renderOnb();$('#onb').scrollTop=0}
+function cvReage(t){const c=$('#onb .cv');if(!c){cvSegue();return}cvPara();c.classList.add('reage');cvLuz();cvGesto();const el=$('#onb');if(el.scrollTop>0)el.scrollTo({top:0,behavior:RMOT()?'auto':'smooth'});
+ if(t)cvFala(t,true);const ft=c.querySelector('.foot');ft.hidden=false;ft.innerHTML=`<button class="cv-seg" data-a="cvsegue">Seguir</button>`;
+ if(!RMOT())cvT=setTimeout(cvSegue,t?Math.min(4200,1500+obTxt(t).length*30):700)} /* tempo de ler; tocar em Seguir adianta */
 function renderOnb(){const el=$('#onb');DPS=null;if(!OB){el.innerHTML='';return}if(!OB.passos)OB.passos=obPassos();
- const k=obKey(),st=OB.step,sel=saint(OB.santo),v=voz(OB.santo),N=OB.passos.length;let h='';
- const capk=k.startsWith('q:')?EQ(k.slice(2)).cap:null,cap=capk?(EN().capitulos.find(c=>c[0]===capk)||[])[1]:k==='caminho'?'Seu caminho':k==='intro2'?'Lumen 2.0':'Você';
+ const k=obKey();if(obConv(k)){renderConversa(k);return}cvPara();
+ const st=OB.step,sel=saint(OB.santo),N=OB.passos.length;let h='';
+ const cap=k==='caminho'?'Seu caminho':k==='intro2'?'Lumen 2.0':'Você';
  const prog=`<div class="obprog"><span>${esc(cap||'')}</span><div class="obbar" aria-hidden="true"><i style="width:${Math.round((st+1)/N*100)}%"></i></div></div>`;
  const foot=(btn,dis,extra)=>`<div class="foot"><button class="pri" style="width:100%" data-a="obn" ${dis?'disabled':''}>${btn}</button>${extra||''}${st>0?'<button class="obback" data-a="obb">Voltar</button>':''}</div>`;
- const fala=t=>sel?`<div class="obfala">${SP(sel,'width:46px;animation:bob 1.6s steps(2) infinite')}<p>${t}</p></div>`:'';
- const msg=`<p class="obmsg" id="obmsg" role="alert">${esc(OB.msg||'')}</p>`;
  if(k==='santo')h=`<p class="obk">Boas-vindas ao Lumen</p><h1>Quem vai caminhar com você?</h1><p class="small">Escolha seu santo de devoção. Ele te acompanha no app e conversa com você. Dá para trocar depois.</p>${saintFilters()}<div class="sgrid" id="sg">${saintGrid(OB.santo,'obpick')}</div>${foot(sel?'Seguir com '+esc(sel.n):'Escolher depois')}`;
- if(k==='nome')h=`${fala(sel?`Que alegria caminhar com você!`:'')}<h1>Como você quer que ${esc(v.n)} te chame?</h1><input id="obname" value="${esc(OB.nome)}" placeholder="Seu nome ou apelido" autocomplete="given-name" maxlength="40" aria-label="Como quer ser chamado">${msg}${foot('Continuar')}`;
- if(k==='user')h=`${fala(`${esc(OB.nome||'')}${OB.nome?', ':''}agora escolha o seu nome no Lumen.`)}<h1>Seu nome de usuário</h1><div class="obuser"><span aria-hidden="true">@</span><input id="obuser" value="${esc(OB.user)}" placeholder="seu.nome" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="20" aria-label="Nome de usuário"></div><p class="obhint">Letras, números, ponto ou _. De 3 a 20. É só seu: ninguém mais pode usar.</p>
-  <div class="obnote"><b>Pense bem</b><span>Depois de hoje, o nome de usuário só pode ser trocado uma vez por semana.</span></div>${msg}${foot('Continuar')}`;
- if(k==='nasc')h=`<h1>Quando é o seu aniversário?</h1>${cenaTomas()}${dpHtml()}<div class="cena-dia" id="cdia" aria-live="polite"></div>
-  <div class="obwarn"><b>Atenção: confira bem a data.</b><span>Depois de entrar, você só poderá corrigi-la <u>uma única vez</u>.</span></div><div class="obnote"><b>Por que perguntamos?</b><span>O Lumen não restringe nada pela idade. Saber se você tem menos ou mais de 18 anos só ajuda o app a se adaptar a você. Por favor, informe a data verdadeira.</span></div>${msg}${foot('Continuar')}`;
- if(k==='pais')h=`${fala(`E onde você mora, ${esc(OB.nome||'')}?`)}<h1>Em que país você mora?</h1><p class="small">O app usa o horário da capital do país.</p>${paisPick(OB.pais,'obpais')}${foot('Continuar',!OB.pais)}`;
  if(k==='intro2'){const ms=mySaint()||saint('fatima');h=`${obFala(`${OB.nome?esc(OB.nome)+', o':'O'} Lumen 2.0 chegou!`)}<h1>O que há de novo</h1>
  <div class="nov20">
   <div class="obcard nvc"><span class="nvi">${SP(ms,'width:40px')}</span><div><b>Santos vivos</b><span class="small">120 santos que respiram, piscam e reagem ao seu toque, cada um do seu jeito.</span></div></div>
@@ -1890,16 +1913,9 @@ function renderOnb(){const el=$('#onb');DPS=null;if(!OB){el.innerHTML='';return}
   <div class="obcard nvc"><span class="nvi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 7.1L21 11l-7.1 1.9L12 22l-1.9-9.1L3 11l7.1-1.9z" fill="currentColor"/></svg></span><div><b>Advento e Natal</b><span class="small">O app inteiro se prepara para o Natal, com presépio e uma abertura nova.</span></div></div>
  </div>
  <p class="small" style="margin-top:14px">Para montar a sua regra: umas perguntas de um toque, uns 2 minutos. As respostas ficam só na sua conta.</p>${foot('Começar',false,'<button class="obback" data-a="obadiar">Agora não</button>')}`}
- if(k.startsWith('q:')){const q=EQ(k.slice(2));
-  if(q.id==='leituras'){const j0=VIT()[0];h=j0?`${obFala(obAbre(q))}<h1>${esc(q.titulo)}</h1><p class="small">Janela ${j0.n} · ${esc(j0.nome)}. ${esc(q.sub)}</p><div class="obvit"><span class="vglass obvg" data-vj="${j0.id}">${VSVG[j0.id]||''}</span><span class="obvluz" aria-hidden="true"></span></div><div class="oblist">${j0.leit.map(l=>`<button class="obli ${OB.vit[l.id]?'on':''}" data-a="obvit" data-id="${l.id}" aria-pressed="${!!OB.vit[l.id]}"><span class="obld" aria-hidden="true"></span><b>${esc(l.t)}</b><span class="oblq">${OB.vit[l.id]?'Já li':'Ainda não'}</span></button>`).join('')}</div><p class="small">Quando a janela inteira acender, a próxima se abre. Dá para marcar depois em Estudo › Vitrais.</p>${foot('Continuar')}`:foot('Continuar')}
-  else{const dep=EN().perguntas.filter(x=>x.mesmaTela===q.id);
-   h=`${obFala(OB.re[q.id]||obAbre(q))}<h1>${esc(window.AB.entradaTitulo(q,OB.r,obCtx()))}</h1>${q.sub?`<p class="small">${esc(q.sub)}</p>`:''}${obOpsHtml(q)}${dep.map(x=>`<h2 class="obh2">${esc(window.AB.entradaTitulo(x,OB.r,obCtx()))}</h2>${x.sub?`<p class="small">${esc(x.sub)}</p>`:''}${obOpsHtml(x)}`).join('')}<p class="obmsg" id="obmsg" role="alert"></p>${foot('Continuar',!obRespondida(q))}`}}
  if(k==='caminho')h=obCaminhoHtml();
  el.innerHTML=`<div class="ob"><div class="obtop"><span class="obmark" aria-hidden="true"><i></i><i></i></span>${prog}</div><div class="obst" style="animation:obIn .45s cubic-bezier(.2,.8,.2,1)">${h}</div></div>`;
- if(k==='nasc'){DPS=null;requestAnimationFrame(()=>{dpWire();dpMuda()})}
- if(k==='q:leituras'){const g=$('.obvg');if(g){if(g.querySelector('svg'))obVitPinta(true);else vitSvg(g.dataset.vj).then(t=>{if(t&&g.isConnected){g.innerHTML=t;obVitPinta(true)}})}}
  if(k==='caminho'){const g=$('.obvg2');if(g){const pinta=()=>{const j0=VIT()[0],svg=g.querySelector('svg');if(!svg||!j0)return;svg.querySelectorAll('.vc path').forEach(p=>{const l=j0.leit[+p.dataset.g];p.classList.toggle('on',!!(l&&(OB.vit[l.id]||vitProg(l)>=1)))})};if(g.querySelector('svg'))pinta();else vitSvg(g.dataset.vj).then(t=>{if(t&&g.isConnected){g.innerHTML=t;pinta()}})}}
- const f=k==='nome'?$('#obname'):k==='user'?$('#obuser'):null;if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},120);
 }
 const EXN={casado:'casados',namoro:'quem namora',pais:'pais e mães',estudo:'estudantes',trabalho:'quem trabalha',chefe:'quem tem pessoas sob a sua responsabilidade'};
 function obCaminhoHtml(){const P=obPlano(),E=EN(),sel=saint(OB.santo);
@@ -1909,7 +1925,7 @@ function obCaminhoHtml(){const P=obPlano(),E=EN(),sel=saint(OB.santo);
  return `<div class="obcam">${sel?`<div class="santinho obcs">${SP(sel,'width:84px;margin:auto;animation:descend .9s both,bob 1.6s steps(2) 1s infinite')}</div>`:''}${obFala(obLinha(E.final.fala,E.final.h,E.final.serio),!!sel)}<h1>${esc(E.final.titulo)}</h1>
  <div class="obcard"><div class="rqgrau">${grauIc(P.grau)}<span>Degrau ${P.grau+1}: <b>${esc(GRAUS[P.grau][0])}</b>, ${esc(GRAUS[P.grau][1])}</span></div>
  <ol class="rqlist">${pr.map(([h,k],n)=>`<li style="--n:${n}"><b>${esc(RGP[k][0])}</b><span>${h} · ${RGP[k][1]} min</span></li>`).join('')}<li style="--n:${pr.length}"><b>Com a Igreja</b><span>${P.missa==='semana'?'domingo e semana':'domingo'}</span><small>${P.missa==='semana'?'A Missa no domingo e nos dias de semana em que você puder.':'A Missa de domingo e dos dias de preceito.'}</small></li></ol></div>
- <div class="obcard obcamv"><span class="vglass obvg2" data-vj="${VIT()[0]?VIT()[0].id:''}">${VIT()[0]?VSVG[VIT()[0].id]||'':''}</span><div><b>Sua primeira janela</b><span class="small">Janela I · Os fundamentos. ${nv} de 4 leituras acesas.</span></div></div>
+ <div class="obcard obcamv"><span class="vglass obvg2" data-vj="${VIT()[0]?VIT()[0].id:''}">${VIT()[0]?VSVG[VIT()[0].id]||'':''}</span><div><b>Sua primeira janela</b><span class="small">Janela I · Os fundamentos. ${nv?nv+' de 4 leituras acesas.':'Cada leitura acende um pedaço, em Estudo › Vitrais.'}</span></div></div>
  <div class="obcard"><b>Seu exame de consciência</b><span class="small">${exN.length?'Com as perguntas para '+esc(exN.join(', ')):'Com as perguntas para todos'}.</span></div>
  ${(()=>{const T=PG().trilhas,l=Object.entries(P.trilhas).map(([k,p])=>T[k]?`<li><b>${esc(T[k].n)}</b><span>${esc(T[k].passos[p])}</span></li>`:'').concat(P.conf?[`<li><b>${esc(T.conf.tipos[P.conf.k])}</b><span>${esc(T.conf.passos[P.conf.p])} · só no seu celular</span></li>`]:[]);return l.length?`<div class="obcard"><b>Seus próximos passos</b><ul class="obtr">${l.join('')}</ul><span class="small">O Lumen acompanha cada passo em Caminho › Seu progresso.</span></div>`:''})()}
  ${P.notas.map(k=>E.notas[k]?`<p class="rqnota">${esc(E.notas[k])}</p>`:'').join('')}
@@ -1964,32 +1980,39 @@ A.sf=b=>{SF=b.dataset.id;if(OB)renderOnb();else render()};
 A.obpick=b=>{OB.santo=b.dataset.id;$$('#sg .sc').forEach(e=>{e.classList.toggle('sel',e.dataset.id===OB.santo);e.setAttribute('aria-pressed',e.dataset.id===OB.santo)});const f=$('.ob .foot .pri');if(f)f.textContent='Continuar com '+saint(OB.santo).n};
 const obSay=t=>{OB.msg=t;const m=$('#obmsg');if(m){m.textContent=t;if(t)try{m.scrollIntoView({block:'center',behavior:RMOT()?'auto':'smooth'})}catch(e){}}}; /* o erro precisa aparecer: rola até ele */
 A.obn=async b=>{const k=obKey();
- if(k==='nome'){const n=($('#obname').value||'').trim().replace(/\s+/g,' ').slice(0,40);OB.nome=n;if(!n){obSay('Escreva como quer ser chamado.');return}if(nomeRuim(n)){obSay('');saoMiguel($('#onb .ob'),'Esse nome não entra no Lumen. Escolha outro.');return}}
- if(k==='user'){const u=($('#obuser').value||'').trim().replace(/^@/,'').toLowerCase();OB.user=u;
+ if(k==='nome'){const n=($('#obname').value||'').trim().replace(/\s+/g,' ').slice(0,40);OB.nome=n;if(!n){obSay('Escreva o seu nome ou apelido.');return}if(nomeRuim(n)){obSay('');saoMiguel($('#onb .ob'),'Esse nome não entra no Lumen. Escolha outro.');return}
+  const t=OB.dt||{},dd=+t.d,mm=+t.m,yy=+t.y,dt=new Date(yy,mm-1,dd),vale=dd&&mm&&String(t.y).length===4&&dt.getFullYear()===yy&&dt.getMonth()===mm-1&&dt.getDate()===dd,d=vale?yy+'-'+pad(mm)+'-'+pad(dd):'',a=idade(d);
+  if(!dd||!mm||!yy){obSay('Falta o seu aniversário: dia, mês e ano.');return}if(!d||a==null||a<3||a>115){obSay('Essa data não existe. Confira o dia, o mês e o ano com 4 números.');return}
+  if((a<7||a>95)&&OB.confere!==d){OB.confere=d;obSay(`${a} anos? Se estiver certo, toque em Continuar de novo.`);return}
+  OB.nasc=d;const l=santosDoDia(mm,dd);OB.santoDia=l.length?l[0].id:'';const T=EN().telas.nome;OB.msg='';obSay('');if(document.activeElement)document.activeElement.blur();
+  cvReage(l.length?T.festa.todos.split('{santo}').join(l[0].n):obLinha(T.reacao));return}
+ if(k==='conta'){if(!OB.pais){obSay('Escolha o país onde você mora.');return}const u=($('#obuser').value||'').trim().replace(/^@/,'').toLowerCase();OB.user=u;
   if(!/^[a-z0-9._]{3,20}$/.test(u)){obSay('O nome de usuário precisa ter de 3 a 20 letras, números, ponto ou _.');return}
   if(userRuim(u)){obSay('');saoMiguel($('#onb .ob'),'Esse nome de usuário não entra no Lumen. Escolha outro.');return}
   if(u!==S.perfil.user&&window.LUMEN&&window.LUMEN.claimUser){if(b){b.disabled=true;b.textContent='Conferindo…'}const r=await window.LUMEN.claimUser(u,S.perfil.user||'');if(b){b.disabled=false;b.textContent='Continuar'}
    if(r==='taken'){obSay('Esse nome de usuário já está em uso. Escolha outro.');return}
    if(r==='offline'){obSay('Sem conexão para conferir o nome de usuário. Tente de novo com internet.');return}}}
- if(k==='nasc'){const dp=dpParts(),d=dp.d&&dp.m&&dp.y?dp.y+'-'+pad(dp.m)+'-'+pad(dp.d):'',a=idade(d);if(!d||a==null||a<3||a>115){obSay('Escolha o dia, o mês e o ano em que você nasceu.');return}OB.nasc=d;const l=santosDoDia(dp.m,dp.d);OB.santoDia=l.length?l[0].id:'';if(b)b.disabled=true;await tomasAprova()}
- if(k.startsWith('q:')&&k!=='q:leituras'&&!obRespondida(EQ(k.slice(2)))){obSay('Escolha uma opção para continuar.');return}
+ if(k.startsWith('q:')&&!obRespondida(EQ(k.slice(2)))){obSay('Escolha uma opção para continuar.');return}
  if(k==='santo'&&OB.santo){if(b)b.disabled=true;await cenaSanto(saint(OB.santo),{linha:'vai caminhar com você'});if(!OB)return}
  OB.msg='';obVai(1);renderOnb();$('#onb').scrollTop=0};
-A.obb=()=>{obVai(-1);OB.msg='';renderOnb();$('#onb').scrollTop=0};
+A.obb=()=>{cvPara();obVai(-1);OB.msg='';renderOnb();$('#onb').scrollTop=0};
 A.obq=b=>{const q=EQ(b.dataset.q),o=b.dataset.o;if(!q||!OB)return;
  if(q.tipo==='um')OB.r[q.id]=o;
  else{let l=(OB.r[q.id]||[]).slice();const on=!l.includes(o);
   if(on){if(q.unico&&q.unico.includes(o))l=[o];else{l=l.filter(x=>!(q.unico||[]).includes(x));if(q.max&&l.length>=q.max){toast(`Escolha até ${q.max}.`);return}l.push(o);const dep=q.requer&&q.requer[o];if(dep&&!l.includes(dep))l.push(dep)}}
   else{l=l.filter(x=>x!==o);if(q.requer)Object.entries(q.requer).forEach(([a,dep])=>{if(dep===o)l=l.filter(x=>x!==a)})}
   OB.r[q.id]=l}
- if(q.id==='foco')OB.semHumor=(OB.r.foco||[]).includes('sofrimento');
+ if(q.id==='foco'||q.id==='motivo')OB.semHumor=(OB.r.foco||[]).includes('sofrimento')||OB.r.motivo==='dificil';
  const tela=q.mesmaTela?EQ(q.mesmaTela):q;let ro=o,rc=(q.reacao||{})[o];if(rc&&rc.mesmo){ro=rc.mesmo;rc=q.reacao[ro]}
- if(rc&&obMarc(q,o)){const t=obLinha(rc,(q.hr||{})[ro],(q.serioR||{})[ro]);OB.re[tela.id]=t;obFalaTroca(t)}
- else if(q.tipo==='um'&&OB.re[tela.id]){delete OB.re[tela.id];obFalaTroca(obLinha(tela.fala,tela.h,tela.serio))}
+ const so=obSozinha(q),rt=rc&&obMarc(q,o)?obLinha(rc,(q.hr||{})[ro],(q.serioR||{})[ro]):'';
+ if(so){}else if(rt){OB.re[tela.id]=rt;obFalaTroca(rt)}
+ else if(q.tipo==='um'&&OB.re[tela.id]){delete OB.re[tela.id];obFalaTroca(obAbre(tela))}
  $$(`#onb [data-q="${q.id}"]`).forEach(x=>{const on=obMarc(q,x.dataset.o);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
  EN().perguntas.filter(x=>x.mesmaTela===tela.id&&x.id!==q.id).forEach(x=>{const bx=$(`#onb [data-qb="${x.id}"]`);if(!bx)return;const ok=new Set(obOps(x).map(o=>o[0]));if(Array.isArray(OB.r[x.id]))OB.r[x.id]=OB.r[x.id].filter(v=>ok.has(v));else if(OB.r[x.id]&&!ok.has(OB.r[x.id]))delete OB.r[x.id];bx.outerHTML=obOpsHtml(x)});
  const bt=$('#onb .foot .pri');if(bt)bt.disabled=!obRespondida(tela);obSay('');
- if(navigator.vibrate)try{navigator.vibrate(6)}catch(e){}};
+ if(navigator.vibrate)try{navigator.vibrate(6)}catch(e){}
+ if(so)cvReage(rt)};
+A.cvsegue=()=>cvSegue();
 A.obadiar=()=>{const r=RG();r.evAdiado=today();save('regra');OB=null;renderOnb();render()};
 A.obabrir=()=>{const r=RG();delete r.evAdiado;openOnb2()};
 A.mesconv=()=>{const r=RG(),n=pgDias30(),fx=pgFaixa(n),pass=['intro','fe',fx==='baixo'?'atrapalhou':'tempo'];
@@ -2026,11 +2049,7 @@ A.prtr=b=>{TRK=b.dataset.id;openSheet(trSheet)};
 A.prtrp=b=>{const k=TRK,p=+b.dataset.id;TRK=null;closeSheet();if(k==='conf'){if(p>=3){location.hash='#confissao';return}pgConfSet(p);render();return}pgTrSet(k,p);render()};
 A.prtrnovo=b=>{const k=b.dataset.id;if(k==='conf'){const u=S.con.ultima;S.con.trilha={k:u==='nunca'?'primeira':'volta',p:1,d:today(),h:[[1,today()]]};save('con');toast('Combinado. O caminho está na aba Confissão.');render();return}pgTrSet(k,1);render()};
 A.intsug=b=>{const k=b.dataset.id,t=INT_TXT[k];if(!t)return;S.ora.int.unshift({id:uidg(),t,d:today(),ok:null});save('ora');render();toast('Intenção guardada')};
-function obVitPinta(entrada){const g=$('.obvg'),j0=VIT()[0];if(!g||!j0)return;const svg=g.querySelector('svg');if(!svg)return;if(entrada&&!RMOT())svg.classList.add('desenha');
- svg.querySelectorAll('.vc path').forEach(p=>{const l=j0.leit[+p.dataset.g],on=!!(l&&(OB.vit[l.id]||vitProg(l)>=1)),o=+p.dataset.o;if(on!==p.classList.contains('on')){p.style.transitionDelay=on&&!RMOT()?(Math.min(o,70)*22+(entrada?700:0))+'ms':'0ms';p.classList.toggle('on',on)}});
- const n=j0.leit.filter(l=>OB.vit[l.id]).length,lz=$('.obvluz');if(lz)lz.style.opacity=(.25+n*.19).toFixed(2)}
-A.obvit=b=>{const id=b.dataset.id;OB.vit[id]=!OB.vit[id];if(!OB.vit[id])delete OB.vit[id];const on=!!OB.vit[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const q=b.querySelector('.oblq');if(q)q.textContent=on?'Já li':'Ainda não';obVitPinta(false);if(on&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}};
-A.obpais=b=>{OB.pais=b.dataset.id;renderOnb()};
+A.obpais=b=>{OB.pais=b.dataset.id;const u=$('#obuser');if(u)OB.user=u.value;$$('#onb .pflag').forEach(x=>{const on=x.dataset.id===OB.pais;x.classList.toggle('pri',on);x.setAttribute('aria-pressed',on)});const f=$('#onb .foot .pri');if(f)f.disabled=false};
 A.setpais=b=>{if(S.perfil.pais===b.dataset.id)return;S.perfil.pais=b.dataset.id;save('perfil');sendPerfil();render();toast('País: '+paisRot(S.perfil.pais))};
 /* privacidade: aceite do dado religioso (RGPD art. 9) e, abaixo de 14 anos, autorização dos pais */
 const PRIV_V='2026-12-21';
@@ -2043,13 +2062,14 @@ A.privnao=()=>{const g=$('#privgate');if(g)g.remove();location.hash='#voce';setT
 A.obdone=()=>{if(!privConfere())return;const extra=OB.extra,P=obPlano(),R=P.r;
  if(!extra){Object.assign(S.perfil,{nome:OB.nome,user:OB.user,nasc:OB.nasc,santoDia:OB.santoDia||'',trava:{},santo:OB.santo||S.perfil.santo,pais:OB.pais||S.perfil.pais||'',ok:true,desde:S.perfil.desde||today()});save('perfil')}
  const r=RG();Object.assign(r,{grau:P.grau,vida:{conhecendo:0,voltando:0,vezes:1,dia:2,firme:3}[R.fe]||0,tempo:{'5':0,'15':1,'30':2,'60':3}[R.tempo]||0,calma:R.calma||P.calma,missa:R.missa||'',
-  fe:R.fe||'',estado:R.estado||'',tambem:R.tambem||[],sac:R.sacramentos||[],foco:R.foco||[],efs:[...new Set(P.efsNuvem||P.efs)],desde:today(),conv:today(),ev:1,subNo:null,desNo:null});delete r.conf;delete r.evAdiado;
+  fe:R.fe||'',motivo:R.motivo||'',trava:R.trava||'',jeito:P.jeito,tom:P.tom,estado:R.estado||'',tambem:R.tambem||[],sac:R.sacramentos||[],foco:R.foco||[],efs:[...new Set(P.efsNuvem||P.efs)],desde:today(),conv:today(),ev:1,subNo:null,desNo:null});delete r.conf;delete r.evAdiado;
  const tr=Object.assign({},r.trilhas||{});Object.entries(P.trilhas).forEach(([k,p])=>{const o=tr[k];if(!o||o.p<p)tr[k]={p,d:today(),h:[...((o&&o.h)||[]),[p,today()]]}});r.trilhas=tr;
  rgAplica(P.ids,P.horas);
  if(R.confissao)S.con.ultima=R.confissao;if(P.exame.length||R.estado&&R.estado!=='naodizer')S.con.est=P.exame.slice();
  if(P.conf){const o=S.con.trilha;if(!o||o.fim||o.k!==P.conf.k||o.p<P.conf.p)S.con.trilha={k:P.conf.k,p:P.conf.p,d:today(),h:[[P.conf.p,today()]]}}
  save('con');
  if(OB.vit&&Object.keys(OB.vit).length){const m=vitMarc();Object.keys(OB.vit).forEach(k=>{if(!m[k])m[k]=today()});save('cam')}
+ if(P.rapido&&!lsGet('exmodo'))lsSet('exmodo','rapido'); /* quem disse que falta tempo começa pelo exame de 3 perguntas */
  sendPerfil();OB=null;renderOnb();FIRST=true;render(true);checkMedals();setTimeout(()=>toast('Sua regra começou hoje.'),900)};
 A.obx=()=>{OB=null;renderOnb();render()};
 A.falanext=b=>{const r=cur(),old=b.closest('.lfx');FALA={r,f:falaDe(r)};const n=document.createElement('div');n.innerHTML=lumenFala(r);const nb=n.firstElementChild;if(nb&&old){old.replaceWith(nb);nb.classList.add('troca')}};
@@ -2324,6 +2344,11 @@ document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.datase
  if(c==='ppais'&&el.value){S.perfil.pais=el.value;save('perfil');sendPerfil();render();toast('País: '+paisRot(S.perfil.pais))}
  if(c==='revk'&&REV&&REV.list[+el.dataset.id])REV.list[+el.dataset.id].ok=el.checked;
 });
+/* aniversário: dia, mês e ano em números; pula sozinho para o próximo campo */
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset&&el.dataset.dt;if(!k||!OB)return;const v=el.value.replace(/\D/g,'');if(v!==el.value)el.value=v;OB.dt=Object.assign(OB.dt||{},{[k]:v});
+ const cheio=k==='y'?false:v.length===2||(k==='d'?+v>3:+v>1);if(cheio){const n=$(k==='d'?'#obm':'#oby');if(n){n.focus();n.select()}}});
+document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Backspace'&&el.dataset&&el.dataset.dt&&!el.value&&el.dataset.dt!=='d'){const n=$(el.dataset.dt==='y'?'#obm':'#obd');if(n){e.preventDefault();n.focus()}}
+ if(e.key==='Enter'&&OB&&el.id==='obname'){e.preventDefault();const n=$('#obd');if(n)n.focus()}});
 document.addEventListener('input',e=>{const el=e.target,i=el.dataset&&el.dataset.i;if(!i)return;const id=el.dataset.id;
  if(i==='habn'||i==='habh'){const h=S.rot.habits.find(x=>x.id===id);if(h){h[i==='habn'?'nome':'hora']=el.value.slice(0,60);save('rot')}}
  if(i==='cnum'){if(el.value)S.con.n[id]=el.value.slice(0,4);else delete S.con.n[id];save('con')}
@@ -2348,7 +2373,7 @@ const RMOT=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* toque em qualquer santo: pulinho, auréola acesa e faíscas (o desenho novo traz as faíscas escondidas) */
 function natFaisca(sv){if(!(natalOn()||advOn()))return;const r=sv.getBoundingClientRect();if(!r.width)return;for(let i=0;i<6;i++){const s=document.createElement('span');s.className='nfx';s.setAttribute('aria-hidden','true');s.textContent='✦';s.style.left=(r.left+r.width*(.2+.6*Math.random()))+'px';s.style.top=(r.top+r.height*.25)+'px';s.style.setProperty('--dx',(Math.random()*60-30)+'px');s.style.animationDelay=(i*70)+'ms';document.body.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 function tocaSanto(sv){if(!sv||RMOT())return;natFaisca(sv);sv.classList.remove('reage','jump');void sv.getBoundingClientRect();sv.classList.add('reage');clearTimeout(sv._tq);sv._tq=setTimeout(()=>sv.classList.remove('reage'),2200)}
-document.addEventListener('click',e=>{const box=e.target.closest('.sc,.saintrow,.prof,.santinho,.obfala,.cena-t,.feast,.rgvazio,.hero .who');if(box)tocaSanto(box.querySelector('svg.px2'))},true);
+document.addEventListener('click',e=>{const box=e.target.closest('.sc,.saintrow,.prof,.santinho,.obfala,.cv-palco,.cena-t,.feast,.rgvazio,.hero .who');if(box)tocaSanto(box.querySelector('svg.px2'))},true);
 /* o brilho em cada toque saiu: decoração no gesto mais frequente */
 let PXR=0;window.addEventListener('scroll',()=>{if(PXR||RMOT())return;PXR=requestAnimationFrame(()=>{PXR=0;const im=document.querySelector('.tabarte img');if(im)im.style.transform=`translateY(${Math.min(70,scrollY*.35).toFixed(1)}px) scale(1.06)`})},{passive:true});
 let GPREV=null;

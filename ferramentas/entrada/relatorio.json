@@ -1,7 +1,7 @@
 {
  "erros": [],
  "avisos": [],
- "nFalas": 328,
+ "nFalas": 523,
  "pessoas": [
   {
    "n": "Lucas, 22 anos",
@@ -16,16 +16,19 @@
     "Com a Igreja: Missa de domingo"
    ],
    "telas": [
+    "O que te trouxe ao Lumen?",
     "Qual é o seu estado de vida?",
-    "Como está a sua vida com Deus hoje?",
+    "E no dia a dia?",
     "Com que frequência você vai à Missa?",
     "Quais sacramentos você já recebeu?",
     "Quando foi a sua última confissão?",
     "Quer ajuda para voltar a se confessar?",
     "O que você quer viver primeiro?",
+    "O que mais te atrapalha a rezar?",
+    "Como você reza melhor?",
     "Quanto tempo por dia você consegue dar a Deus, de verdade?",
     "Em que hora do dia você tem mais calma?",
-    "Sua primeira janela"
+    "Quando você falha, o que te ajuda a voltar?"
    ],
    "exame": [
     "estudante",
@@ -33,6 +36,7 @@
    ],
    "luta": true,
    "hoje": [
+    "O caminho de volta, em passos curtos",
     "O exame do dia, com a sua luta",
     "A sua lâmpada"
    ],
@@ -45,6 +49,8 @@
     "Primeiro passo: a Missa de domingo. É o que a Igreja pede a todos os católicos e vem antes de qualquer devoção.",
     "Também: o caminho de volta à confissão, em 5 passos curtos. Está na aba Confissão."
    ],
+   "jeito": "prontas",
+   "tom": "firme",
    "trilhas": [
     "Volta à confissão: Quero me preparar (só no celular)"
    ],
@@ -54,6 +60,13 @@
     "p": 1
    },
    "opsTelas": {
+    "motivo": [
+     "Quero voltar para Deus",
+     "Quero aprender a rezar",
+     "Estou passando por um momento difícil",
+     "Já rezo e quero ir mais fundo",
+     "Quero conhecer a fé católica"
+    ],
     "estado": [
      "Solteiro(a)",
      "Namorando ou noivo(a)",
@@ -65,18 +78,11 @@
      "Prefiro não dizer"
     ],
     "tambem": [
-     "É pai ou mãe",
-     "Estuda",
-     "Trabalha",
-     "Tem pessoas sob a sua responsabilidade",
+     "Sou pai ou mãe",
+     "Estudo",
+     "Trabalho",
+     "Tenho pessoas sob a minha responsabilidade",
      "Nada disso agora"
-    ],
-    "fe": [
-     "Estou conhecendo a fé agora",
-     "Estou voltando depois de um tempo longe",
-     "Rezo de vez em quando",
-     "Rezo um pouco todo dia",
-     "Tenho uma vida de oração firme"
     ],
     "missa": [
      "Mais de uma vez por semana",
@@ -114,6 +120,21 @@
      "Discernir a vocação",
      "Ter constância"
     ],
+    "trava": [
+     "Falta de tempo",
+     "Eu me distraio fácil",
+     "Não sei o que dizer",
+     "Começo e paro",
+     "Rezo e não sinto nada",
+     "Nada, só quero continuar"
+    ],
+    "jeito": [
+     "Lendo a Palavra de Deus",
+     "Em silêncio",
+     "Olhando uma imagem sacra",
+     "Com orações prontas",
+     "Ainda não sei"
+    ],
     "tempo": [
      "Uns 5 minutos",
      "Uns 15 minutos",
@@ -125,26 +146,33 @@
      "No meio do dia",
      "À noite"
     ],
-    "leituras": [
-     "Evangelho segundo São Marcos",
-     "Catecismo Maior de São Pio X",
-     "Atos dos Apóstolos",
-     "Evangelho segundo São João"
+    "queda": [
+     "Uma palavra firme",
+     "Uma palavra de carinho",
+     "Leveza, sem drama",
+     "Nada, eu volto no meu tempo"
     ]
    },
-   "vitral": "0 de 4 leituras já acesas",
    "falas": [
+    [
+     "motivo",
+     "Ninguém chega aqui por acaso. O que te trouxe ao Lumen, {nome}?"
+    ],
+    [
+     "motivo→voltar",
+     "Voltar é comigo mesmo. Deus não desistiu de mim, e não desistiu de você."
+    ],
     [
      "estado",
      "Já fui de tudo um pouco antes de acertar o rumo. E você, hoje, está em que estado de vida?"
     ],
     [
-     "fe",
-     "Sem maquiagem, combinado? Como está a sua vida com Deus hoje?"
+     "estado→solteiro",
+     "Certo. A sua vocação também vai entrar na sua oração."
     ],
     [
-     "fe→voltando",
-     "Voltar tarde é comigo mesmo. Demorei anos, e Deus não desistiu de mim. Bora."
+     "tambem",
+     "E no resto do dia, como é a sua vida? Marque tudo o que vale."
     ],
     [
      "missa (lembra a resposta)",
@@ -168,7 +196,7 @@
     ],
     [
      "ajuda",
-     "Ninguém precisa se preparar sozinho. Eu também precisei de ajuda."
+     "Ninguém precisa se preparar sem ajuda. Eu também precisei. Posso te ajudar?"
     ],
     [
      "ajuda→sim",
@@ -176,11 +204,27 @@
     ],
     [
      "foco",
-     "Ninguém muda tudo de uma vez. Eu tentei. Escolha até 3 coisas para começar."
+     "Ninguém muda tudo de uma vez. Eu tentei. O que vem primeiro para você? Até 3."
     ],
     [
      "foco→vicio",
      "Sei bem como é. O primeiro passo é não lutar sem ajuda."
+    ],
+    [
+     "trava",
+     "Desculpa para não rezar eu sempre tive. E você, o que mais te atrapalha?"
+    ],
+    [
+     "trava→para",
+     "Começar e parar, eu conheço bem. Desta vez a gente começa menor."
+    ],
+    [
+     "jeito",
+     "Cada um encontra Deus por uma porta. Qual é a sua: como você reza melhor?"
+    ],
+    [
+     "jeito→prontas",
+     "Então as orações da Igreja vão estar sempre à mão."
     ],
     [
      "tempo",
@@ -195,8 +239,16 @@
      "Eu rezava melhor quando a casa já dormia. E você, em que hora tem mais calma?"
     ],
     [
-     "leituras",
-     "Cada leitura acende um pedaço deste vitral. Já leu alguma destas?"
+     "calma→noite",
+     "Então a noite vai ser o seu tempo mais demorado com Deus."
+    ],
+    [
+     "queda",
+     "Cair, todo mundo cai. Quando você falha, o que te ajuda a voltar?"
+    ],
+    [
+     "queda→firme",
+     "Combinado. Vou falar direto, sem rodeio."
     ],
     [
      "final",
@@ -219,15 +271,19 @@
     "Com a Igreja: Missa de domingo"
    ],
    "telas": [
+    "O que te trouxe ao Lumen?",
     "Qual é o seu estado de vida?",
+    "E no dia a dia?",
     "Como está a sua vida com Deus hoje?",
     "Com que frequência você vai à Missa?",
     "Quais sacramentos você já recebeu?",
     "Quando foi a sua última confissão?",
     "O que você quer viver primeiro?",
+    "O que mais te atrapalha a rezar?",
+    "Como você reza melhor?",
     "Quanto tempo por dia você consegue dar a Deus, de verdade?",
     "Em que hora do dia você tem mais calma?",
-    "Sua primeira janela"
+    "Quando você falha, o que te ajuda a voltar?"
    ],
    "exame": [
     "casado",
@@ -236,6 +292,7 @@
    ],
    "luta": false,
    "hoje": [
+    "Os vitrais da formação",
     "Orações para rezar melhor",
     "O Evangelho de hoje"
    ],
@@ -245,10 +302,19 @@
     "pelo seu trabalho"
    ],
    "notas": [],
+   "jeito": "ler",
+   "tom": "carinho",
    "trilhas": [],
    "trilhasRaw": {},
    "confRaw": null,
    "opsTelas": {
+    "motivo": [
+     "Quero voltar para Deus",
+     "Quero aprender a rezar",
+     "Estou passando por um momento difícil",
+     "Já rezo e quero ir mais fundo",
+     "Quero conhecer a fé católica"
+    ],
     "estado": [
      "Solteiro(a)",
      "Namorando ou noivo(a)",
@@ -260,15 +326,13 @@
      "Prefiro não dizer"
     ],
     "tambem": [
-     "É pai ou mãe",
-     "Estuda",
-     "Trabalha",
-     "Tem pessoas sob a sua responsabilidade",
+     "Sou pai ou mãe",
+     "Estudo",
+     "Trabalho",
+     "Tenho pessoas sob a minha responsabilidade",
      "Nada disso agora"
     ],
     "fe": [
-     "Estou conhecendo a fé agora",
-     "Estou voltando depois de um tempo longe",
      "Rezo de vez em quando",
      "Rezo um pouco todo dia",
      "Tenho uma vida de oração firme"
@@ -303,6 +367,21 @@
      "Atravessar um sofrimento",
      "Ter constância"
     ],
+    "trava": [
+     "Falta de tempo",
+     "Eu me distraio fácil",
+     "Não sei o que dizer",
+     "Começo e paro",
+     "Rezo e não sinto nada",
+     "Nada, só quero continuar"
+    ],
+    "jeito": [
+     "Lendo a Palavra de Deus",
+     "Em silêncio",
+     "Olhando uma imagem sacra",
+     "Com orações prontas",
+     "Ainda não sei"
+    ],
     "tempo": [
      "Uns 5 minutos",
      "Uns 15 minutos",
@@ -314,18 +393,33 @@
      "No meio do dia",
      "À noite"
     ],
-    "leituras": [
-     "Evangelho segundo São Marcos",
-     "Catecismo Maior de São Pio X",
-     "Atos dos Apóstolos",
-     "Evangelho segundo São João"
+    "queda": [
+     "Uma palavra firme",
+     "Uma palavra de carinho",
+     "Leveza, sem drama",
+     "Nada, eu volto no meu tempo"
     ]
    },
-   "vitral": "1 de 4 leituras já acesas",
    "falas": [
+    [
+     "motivo",
+     "{nome}, o que trouxe você até aqui?"
+    ],
+    [
+     "motivo→crescer",
+     "Que alegria. Vamos cuidar do que Deus já começou em você."
+    ],
     [
      "estado",
      "Quero saber da sua vida. Qual é o seu estado de vida?"
+    ],
+    [
+     "estado→casado",
+     "Que bom. O exame vai falar de casamento, e a sua família entra na oração."
+    ],
+    [
+     "tambem",
+     "E como são os seus dias? Marque o que vale para você."
     ],
     [
      "fe",
@@ -340,6 +434,10 @@
      "Jesus espera você na Missa. Com que frequência você vai?"
     ],
     [
+     "missa→sempre",
+     "Que bom. O domingo já está firme; o resto a gente constrói em volta dele."
+    ],
+    [
      "sacramentos",
      "Quais sacramentos você já recebeu?"
     ],
@@ -348,20 +446,52 @@
      "Quando foi a sua última confissão? Só você vai saber a resposta."
     ],
     [
+     "confissao→ano",
+     "Que bom. Quando quiser preparar a próxima, o exame está pronto."
+    ],
+    [
      "foco (lembra a resposta)",
      "Você já reza firme. Onde quer crescer agora? Escolha até 3."
+    ],
+    [
+     "trava",
+     "O que mais atrapalha a sua oração? Pode contar."
+    ],
+    [
+     "trava→tempo",
+     "Os dias são cheios, eu sei. Vamos começar com pouco."
+    ],
+    [
+     "jeito",
+     "Como o seu coração reza melhor?"
+    ],
+    [
+     "jeito→ler",
+     "Então a Palavra vai vir primeiro no seu dia."
     ],
     [
      "tempo (lembra a resposta)",
      "Com filhos, o tempo é pouco. Quanto você consegue dar a Deus por dia?"
     ],
     [
+     "tempo→30",
+     "Meia hora por dia é muita coisa. Vamos com constância."
+    ],
+    [
      "calma",
      "Em que hora do dia você tem mais calma?"
     ],
     [
-     "leituras (lembra a resposta)",
-     "Para entender a fé, comece por estas. Já leu alguma?"
+     "calma→manha",
+     "Então as orações mais longas vão para o começo do dia."
+    ],
+    [
+     "queda",
+     "Quando você cair, como quer que eu te chame de volta?"
+    ],
+    [
+     "queda→carinho",
+     "Combinado. Vou te chamar de volta com calma."
     ],
     [
      "final",
@@ -387,34 +517,48 @@
     "Com a Igreja: Missa no domingo e durante a semana"
    ],
    "telas": [
+    "O que te trouxe ao Lumen?",
     "Qual é o seu estado de vida?",
+    "E no dia a dia?",
     "Como está a sua vida com Deus hoje?",
     "Com que frequência você vai à Missa?",
     "Quais sacramentos você já recebeu?",
     "Quando foi a sua última confissão?",
     "O que você quer viver primeiro?",
+    "O que mais te atrapalha a rezar?",
+    "Como você reza melhor?",
     "Quanto tempo por dia você consegue dar a Deus, de verdade?",
     "Em que hora do dia você tem mais calma?",
-    "Sua primeira janela"
+    "Quando você falha, o que te ajuda a voltar?"
    ],
    "exame": [
     "estudante"
    ],
    "luta": false,
    "hoje": [
-    "Santo Inácio, para discernir",
     "Os vitrais da formação",
-    "Orações para rezar melhor"
+    "Santo Inácio, para discernir",
+    "Orações para rezar melhor",
+    "Um minuto de silêncio antes de rezar"
    ],
    "intencoes": [
     "pela sua vocação",
     "pelos seus estudos"
    ],
    "notas": [],
+   "jeito": "silencio",
+   "tom": "leve",
    "trilhas": [],
    "trilhasRaw": {},
    "confRaw": null,
    "opsTelas": {
+    "motivo": [
+     "Quero voltar para Deus",
+     "Quero aprender a rezar",
+     "Estou passando por um momento difícil",
+     "Já rezo e quero ir mais fundo",
+     "Quero conhecer a fé católica"
+    ],
     "estado": [
      "Solteiro(a)",
      "Namorando ou noivo(a)",
@@ -426,14 +570,12 @@
      "Prefiro não dizer"
     ],
     "tambem": [
-     "Estuda",
-     "Trabalha",
-     "Tem pessoas sob a sua responsabilidade",
+     "Estudo",
+     "Trabalho",
+     "Tenho pessoas sob a minha responsabilidade",
      "Nada disso agora"
     ],
     "fe": [
-     "Estou conhecendo a fé agora",
-     "Estou voltando depois de um tempo longe",
      "Rezo de vez em quando",
      "Rezo um pouco todo dia",
      "Tenho uma vida de oração firme"
@@ -469,6 +611,21 @@
      "Discernir a vocação",
      "Ter constância"
     ],
+    "trava": [
+     "Falta de tempo",
+     "Eu me distraio fácil",
+     "Não sei o que dizer",
+     "Começo e paro",
+     "Rezo e não sinto nada",
+     "Nada, só quero continuar"
+    ],
+    "jeito": [
+     "Lendo a Palavra de Deus",
+     "Em silêncio",
+     "Olhando uma imagem sacra",
+     "Com orações prontas",
+     "Ainda não sei"
+    ],
     "tempo": [
      "Uns 5 minutos",
      "Uns 15 minutos",
@@ -480,18 +637,33 @@
      "No meio do dia",
      "À noite"
     ],
-    "leituras": [
-     "Evangelho segundo São Marcos",
-     "Catecismo Maior de São Pio X",
-     "Atos dos Apóstolos",
-     "Evangelho segundo São João"
+    "queda": [
+     "Uma palavra firme",
+     "Uma palavra de carinho",
+     "Leveza, sem drama",
+     "Nada, eu volto no meu tempo"
     ]
    },
-   "vitral": "3 de 4 leituras já acesas",
    "falas": [
+    [
+     "motivo",
+     "Agora a pergunta que mais me interessa, {nome}: o que te trouxe ao Lumen?"
+    ],
+    [
+     "motivo→crescer",
+     "Que boa notícia! Então eu vou te pedir um pouco mais."
+    ],
     [
      "estado",
      "Na paróquia, a primeira coisa que eu pergunto é esta: qual é o seu estado de vida?"
+    ],
+    [
+     "estado→seminario",
+     "Que alegria. A sua vocação vai entrar na sua oração."
+    ],
+    [
+     "tambem",
+     "E a correria de todo dia, como é? Marque tudo o que vale para você."
     ],
     [
      "fe",
@@ -504,6 +676,10 @@
     [
      "missa",
      "De padre para você: com que frequência você vai à Missa?"
+    ],
+    [
+     "missa→semana",
+     "Que graça. A Missa vai ter lugar na sua semana aqui também."
     ],
     [
      "sacramentos",
@@ -519,11 +695,27 @@
     ],
     [
      "foco (lembra a resposta)",
-     "Com quem já reza firme, eu pergunto onde quer crescer. Escolha até 3."
+     "Você já reza firme. Então eu pergunto: onde quer crescer? Até 3."
     ],
     [
      "foco→vocacao",
      "Discernir é escutar. Vamos rezar por isso todos os dias."
+    ],
+    [
+     "trava",
+     "Todo mundo tem um tropeço na oração. Qual é o seu?"
+    ],
+    [
+     "trava→distracao",
+     "Acontece com todo mundo. A gente percebe, volta e segue."
+    ],
+    [
+     "jeito",
+     "Não existe um jeito só. Como você reza melhor?"
+    ],
+    [
+     "jeito→silencio",
+     "Então o silêncio vai ter lugar no seu dia."
     ],
     [
      "tempo",
@@ -538,8 +730,16 @@
      "Vou montar os seus horários. Em que hora você tem mais calma?"
     ],
     [
-     "leituras (lembra a resposta)",
-     "Para quem quer entender a fé, eu indico estas. Já leu alguma?"
+     "calma→manha",
+     "Então as orações mais longas vão para o começo do dia."
+    ],
+    [
+     "queda",
+     "Um dia você vai falhar, como todos nós. O que te ajuda a voltar?"
+    ],
+    [
+     "queda→leve",
+     "Combinado. Sem drama: a gente levanta e segue."
     ],
     [
      "final",
@@ -562,33 +762,48 @@
     "Com a Igreja: Missa de domingo"
    ],
    "telas": [
+    "O que te trouxe ao Lumen?",
     "Qual é o seu estado de vida?",
+    "E no dia a dia?",
     "Como está a sua vida com Deus hoje?",
     "Com que frequência você vai à Missa?",
     "Quais sacramentos você já recebeu?",
     "Quando foi a sua última confissão?",
     "O que você quer viver primeiro?",
+    "O que mais te atrapalha a rezar?",
+    "Como você reza melhor?",
     "Quanto tempo por dia você consegue dar a Deus, de verdade?",
     "Em que hora do dia você tem mais calma?",
-    "Sua primeira janela"
+    "Quando você falha, o que te ajuda a voltar?"
    ],
    "exame": [
     "pai ou mãe"
    ],
    "luta": false,
    "hoje": [
-    "Nossa Senhora das Dores, consolo na dor",
-    "Orações para rezar melhor"
+    "Orações para rezar melhor",
+    "Nossa Senhora das Dores, consolo na dor"
    ],
    "intencoes": [
     "por quem partiu e por você",
     "pelos seus filhos"
    ],
-   "notas": [],
+   "notas": [
+    "Se a dor pesar demais, não carregue sem ajuda: fale hoje com alguém de confiança, com um padre ou com um profissional de saúde."
+   ],
+   "jeito": "prontas",
+   "tom": "carinho",
    "trilhas": [],
    "trilhasRaw": {},
    "confRaw": null,
    "opsTelas": {
+    "motivo": [
+     "Quero voltar para Deus",
+     "Quero aprender a rezar",
+     "Estou passando por um momento difícil",
+     "Já rezo e quero ir mais fundo",
+     "Quero conhecer a fé católica"
+    ],
     "estado": [
      "Solteiro(a)",
      "Namorando ou noivo(a)",
@@ -600,10 +815,10 @@
      "Prefiro não dizer"
     ],
     "tambem": [
-     "É pai ou mãe",
-     "Estuda",
-     "Trabalha",
-     "Tem pessoas sob a sua responsabilidade",
+     "Sou pai ou mãe",
+     "Estudo",
+     "Trabalho",
+     "Tenho pessoas sob a minha responsabilidade",
      "Nada disso agora"
     ],
     "fe": [
@@ -644,6 +859,21 @@
      "Discernir a vocação",
      "Ter constância"
     ],
+    "trava": [
+     "Falta de tempo",
+     "Eu me distraio fácil",
+     "Não sei o que dizer",
+     "Começo e paro",
+     "Rezo e não sinto nada",
+     "Nada, só quero continuar"
+    ],
+    "jeito": [
+     "Lendo a Palavra de Deus",
+     "Em silêncio",
+     "Olhando uma imagem sacra",
+     "Com orações prontas",
+     "Ainda não sei"
+    ],
     "tempo": [
      "Uns 5 minutos",
      "Uns 15 minutos",
@@ -655,26 +885,48 @@
      "No meio do dia",
      "À noite"
     ],
-    "leituras": [
-     "Evangelho segundo São Marcos",
-     "Catecismo Maior de São Pio X",
-     "Atos dos Apóstolos",
-     "Evangelho segundo São João"
+    "queda": [
+     "Uma palavra firme",
+     "Uma palavra de carinho",
+     "Nada, eu volto no meu tempo"
     ]
    },
-   "vitral": "2 de 4 leituras já acesas",
    "falas": [
+    [
+     "motivo",
+     "Me conta, {nome}: o que te trouxe ao Lumen?"
+    ],
+    [
+     "motivo→aprender",
+     "Rezar é conversar com quem ama você. Vamos começar simples."
+    ],
     [
      "estado",
      "Me conta um pouco de você: qual é o seu estado de vida?"
+    ],
+    [
+     "estado→viuvo",
+     "Sinto muito pela sua perda. Vamos rezar também por quem partiu."
+    ],
+    [
+     "tambem",
+     "E como são os seus dias? Pode marcar mais de uma."
     ],
     [
      "fe",
      "Não precisa ser bonito, só verdadeiro. Como você está com Deus?"
     ],
     [
+     "fe→dia",
+     "Um pouco todo dia. É assim que o amor cresce."
+    ],
+    [
      "missa",
      "A Missa é o coração de tudo. Com que frequência você vai?"
+    ],
+    [
+     "missa→sempre",
+     "Que bom. O domingo já está firme; o resto a gente constrói em volta dele."
     ],
     [
      "sacramentos",
@@ -685,24 +937,56 @@
      "Quando foi a sua última confissão? Pode responder com calma."
     ],
     [
+     "confissao→ano",
+     "Que bom. Quando quiser preparar a próxima, o exame está pronto."
+    ],
+    [
      "foco (lembra a resposta)",
-     "Depois de tudo o que você passou, comece pelo que mais aperta o coração. Até 3."
+     "Depois de tudo o que você passou, o que mais aperta o coração? Até 3."
     ],
     [
      "foco→sofrimento",
      "Sinto muito pelo que você está passando. O Lumen vai trazer orações de consolo e salmos para esses dias."
     ],
     [
+     "trava",
+     "Na hora de rezar, o que mais te atrapalha?"
+    ],
+    [
+     "trava→nada",
+     "Que bom. Então vamos firmar o que já está de pé."
+    ],
+    [
+     "jeito",
+     "E quando a oração vai bem, como ela é?"
+    ],
+    [
+     "jeito→prontas",
+     "Então as orações da Igreja vão estar sempre à mão."
+    ],
+    [
      "tempo (lembra a resposta)",
      "Com filhos, até cinco minutos são um tesouro. Quanto você consegue por dia?"
+    ],
+    [
+     "tempo→30",
+     "Meia hora por dia é muita coisa. Vamos com constância."
     ],
     [
      "calma",
      "Em que hora do dia o seu coração fica mais quieto?"
     ],
     [
-     "leituras",
-     "Cada leitura acende um pedaço deste vitral. Já leu alguma destas?"
+     "calma→manha",
+     "Então as orações mais longas vão para o começo do dia."
+    ],
+    [
+     "queda",
+     "Quando a gente tropeça, uma palavra ajuda. Qual é a que ajuda você?"
+    ],
+    [
+     "queda→carinho",
+     "Combinado. Vou te chamar de volta com calma."
     ],
     [
      "final",
@@ -724,15 +1008,18 @@
     "Com a Igreja: Missa de domingo"
    ],
    "telas": [
+    "O que te trouxe ao Lumen?",
     "Qual é o seu estado de vida?",
-    "Como está a sua vida com Deus hoje?",
+    "E no dia a dia?",
     "Com que frequência você vai à Missa?",
     "Quais sacramentos você já recebeu?",
     "E o Batismo, em que pé está?",
     "O que você quer viver primeiro?",
+    "O que mais te atrapalha a rezar?",
+    "Como você reza melhor?",
     "Quanto tempo por dia você consegue dar a Deus, de verdade?",
     "Em que hora do dia você tem mais calma?",
-    "Sua primeira janela"
+    "Quando você falha, o que te ajuda a voltar?"
    ],
    "exame": [
     "namorando",
@@ -740,9 +1027,10 @@
    ],
    "luta": false,
    "hoje": [
-    "Seu caminho até o sacramento",
     "Os vitrais da formação",
-    "O Evangelho de hoje"
+    "Seu caminho até o sacramento",
+    "O Evangelho de hoje",
+    "Orações para rezar melhor"
    ],
    "intencoes": [
     "pelo seu namoro",
@@ -752,6 +1040,8 @@
     "Primeiro passo: a Missa de domingo. É o que a Igreja pede a todos os católicos e vem antes de qualquer devoção.",
     "O Batismo se pede na paróquia. Procure a secretaria ou o padre e pergunte pela preparação de adultos (catecumenato)."
    ],
+   "jeito": "",
+   "tom": "nada",
    "trilhas": [
     "Batismo: Quero começar"
    ],
@@ -760,6 +1050,13 @@
    },
    "confRaw": null,
    "opsTelas": {
+    "motivo": [
+     "Quero voltar para Deus",
+     "Quero aprender a rezar",
+     "Estou passando por um momento difícil",
+     "Já rezo e quero ir mais fundo",
+     "Quero conhecer a fé católica"
+    ],
     "estado": [
      "Solteiro(a)",
      "Namorando ou noivo(a)",
@@ -771,18 +1068,11 @@
      "Prefiro não dizer"
     ],
     "tambem": [
-     "É pai ou mãe",
-     "Estuda",
-     "Trabalha",
-     "Tem pessoas sob a sua responsabilidade",
+     "Sou pai ou mãe",
+     "Estudo",
+     "Trabalho",
+     "Tenho pessoas sob a minha responsabilidade",
      "Nada disso agora"
-    ],
-    "fe": [
-     "Estou conhecendo a fé agora",
-     "Estou voltando depois de um tempo longe",
-     "Rezo de vez em quando",
-     "Rezo um pouco todo dia",
-     "Tenho uma vida de oração firme"
     ],
     "missa": [
      "Mais de uma vez por semana",
@@ -815,6 +1105,21 @@
      "Discernir a vocação",
      "Ter constância"
     ],
+    "trava": [
+     "Falta de tempo",
+     "Eu me distraio fácil",
+     "Não sei o que dizer",
+     "Começo e paro",
+     "Rezo e não sinto nada",
+     "Nada, só quero continuar"
+    ],
+    "jeito": [
+     "Lendo a Palavra de Deus",
+     "Em silêncio",
+     "Olhando uma imagem sacra",
+     "Com orações prontas",
+     "Ainda não sei"
+    ],
     "tempo": [
      "Uns 5 minutos",
      "Uns 15 minutos",
@@ -826,26 +1131,33 @@
      "No meio do dia",
      "À noite"
     ],
-    "leituras": [
-     "Evangelho segundo São Marcos",
-     "Catecismo Maior de São Pio X",
-     "Atos dos Apóstolos",
-     "Evangelho segundo São João"
+    "queda": [
+     "Uma palavra firme",
+     "Uma palavra de carinho",
+     "Leveza, sem drama",
+     "Nada, eu volto no meu tempo"
     ]
    },
-   "vitral": "0 de 4 leituras já acesas",
    "falas": [
+    [
+     "motivo",
+     "Antes de sair a campo, preciso saber: o que te trouxe ao Lumen, {nome}?"
+    ],
+    [
+     "motivo→conhecer",
+     "Que bom que você chegou. Começamos pelo básico, sem pressa."
+    ],
     [
      "estado",
      "Cada um luta no seu posto. Qual é o seu?"
     ],
     [
-     "fe",
-     "Relatório de campo, sem enfeite: como está a sua vida com Deus?"
+     "estado→namoro",
+     "Que bom. O exame vai ter perguntas para quem namora, e o namoro entra na oração."
     ],
     [
-     "fe→conhecendo",
-     "Que bom que você chegou. Vamos começar pelo começo, sem pressa."
+     "tambem",
+     "E quais são os seus deveres de cada dia? Marque todos."
     ],
     [
      "missa (lembra a resposta)",
@@ -873,23 +1185,51 @@
     ],
     [
      "foco",
-     "Uma batalha de cada vez. Escolha até 3 frentes."
+     "Uma batalha de cada vez. Quais são as suas? Até 3."
     ],
     [
      "foco→sacramento",
      "Vamos juntos até esse dia. O Lumen acompanha cada passo."
     ],
     [
+     "trava",
+     "Todo combate tem um adversário. O que mais te atrapalha a rezar?"
+    ],
+    [
+     "trava→palavras",
+     "Comece pelas orações da Igreja. São armas bem testadas."
+    ],
+    [
+     "jeito",
+     "Cada um luta com a arma que conhece. Como você reza melhor?"
+    ],
+    [
+     "jeito→naosei",
+     "Sem problema. Você vai descobrir rezando."
+    ],
+    [
      "tempo",
      "Disciplina começa no realista. Quanto tempo por dia você consegue?"
+    ],
+    [
+     "tempo→15",
+     "Quinze minutos: cabem o Evangelho e uma dezena do terço."
     ],
     [
      "calma",
      "Todo plano precisa de horário. Em que hora você tem mais calma?"
     ],
     [
-     "leituras (lembra a resposta)",
-     "Para entender a fé, comece por estas. Já leu alguma?"
+     "calma→noite",
+     "Então a noite vai ser o seu tempo mais demorado com Deus."
+    ],
+    [
+     "queda",
+     "Quem luta também cai. O que te ajuda a levantar?"
+    ],
+    [
+     "queda→nada",
+     "Combinado. A porta fica aberta, sem cobrança."
     ],
     [
      "final",
@@ -911,16 +1251,20 @@
     "Com a Igreja: Missa de domingo"
    ],
    "telas": [
+    "O que te trouxe ao Lumen?",
     "Qual é o seu estado de vida?",
+    "E no dia a dia?",
     "Como está a sua vida com Deus hoje?",
     "Com que frequência você vai à Missa?",
     "Quais sacramentos você já recebeu?",
     "Quando foi a sua última confissão?",
     "Quer ajuda para voltar a se confessar?",
     "O que você quer viver primeiro?",
+    "O que mais te atrapalha a rezar?",
+    "Como você reza melhor?",
     "Quanto tempo por dia você consegue dar a Deus, de verdade?",
     "Em que hora do dia você tem mais calma?",
-    "Sua primeira janela"
+    "Quando você falha, o que te ajuda a voltar?"
    ],
    "exame": [
     "casado",
@@ -929,20 +1273,31 @@
    "luta": false,
    "hoje": [
     "Nossa Senhora das Dores, consolo na dor",
-    "Orações para rezar melhor"
+    "Orações para rezar melhor",
+    "São João da Cruz, para quando a oração seca"
    ],
    "intencoes": [
     "pela sua família",
     "pelo seu trabalho"
    ],
    "notas": [
+    "Se a dor pesar demais, não carregue sem ajuda: fale hoje com alguém de confiança, com um padre ou com um profissional de saúde.",
     "Primeiro passo: a Missa de domingo. É o que a Igreja pede a todos os católicos e vem antes de qualquer devoção.",
     "Também: o caminho de volta à confissão, em 5 passos curtos. Está na aba Confissão."
    ],
+   "jeito": "imagens",
+   "tom": "carinho",
    "trilhas": [],
    "trilhasRaw": {},
    "confRaw": null,
    "opsTelas": {
+    "motivo": [
+     "Quero voltar para Deus",
+     "Quero aprender a rezar",
+     "Estou passando por um momento difícil",
+     "Já rezo e quero ir mais fundo",
+     "Quero conhecer a fé católica"
+    ],
     "estado": [
      "Solteiro(a)",
      "Namorando ou noivo(a)",
@@ -954,10 +1309,10 @@
      "Prefiro não dizer"
     ],
     "tambem": [
-     "É pai ou mãe",
-     "Estuda",
-     "Trabalha",
-     "Tem pessoas sob a sua responsabilidade",
+     "Sou pai ou mãe",
+     "Estudo",
+     "Trabalho",
+     "Tenho pessoas sob a minha responsabilidade",
      "Nada disso agora"
     ],
     "fe": [
@@ -999,8 +1354,22 @@
      "Ler a Bíblia",
      "Vencer um vício ou pecado",
      "Família e casamento",
-     "Atravessar um sofrimento",
      "Ter constância"
+    ],
+    "trava": [
+     "Falta de tempo",
+     "Eu me distraio fácil",
+     "Não sei o que dizer",
+     "Começo e paro",
+     "Rezo e não sinto nada",
+     "Nada, só quero continuar"
+    ],
+    "jeito": [
+     "Lendo a Palavra de Deus",
+     "Em silêncio",
+     "Olhando uma imagem sacra",
+     "Com orações prontas",
+     "Ainda não sei"
     ],
     "tempo": [
      "Uns 5 minutos",
@@ -1013,22 +1382,40 @@
      "No meio do dia",
      "À noite"
     ],
-    "leituras": [
-     "Evangelho segundo São Marcos",
-     "Catecismo Maior de São Pio X",
-     "Atos dos Apóstolos",
-     "Evangelho segundo São João"
+    "queda": [
+     "Uma palavra firme",
+     "Uma palavra de carinho",
+     "Nada, eu volto no meu tempo"
     ]
    },
-   "vitral": "0 de 4 leituras já acesas",
    "falas": [
+    [
+     "motivo",
+     "Ninguém chega aqui por acaso. O que te trouxe ao Lumen, {nome}?"
+    ],
+    [
+     "motivo→dificil",
+     "Sinto muito. Deus está mais perto do que parece. Eu fico com você."
+    ],
     [
      "estado",
      "Já fui de tudo um pouco antes de acertar o rumo. E você, hoje, está em que estado de vida?"
     ],
     [
+     "estado→casado",
+     "Que bom. O exame vai falar de casamento, e a sua família entra na oração."
+    ],
+    [
+     "tambem",
+     "E no resto do dia, como é a sua vida? Marque tudo o que vale."
+    ],
+    [
      "fe",
      "Sem maquiagem, combinado? Como está a sua vida com Deus hoje?"
+    ],
+    [
+     "fe→vezes",
+     "De vez em quando já é uma porta aberta. Vamos abrir mais."
     ],
     [
      "missa",
@@ -1052,7 +1439,7 @@
     ],
     [
      "ajuda",
-     "Ninguém precisa se preparar sozinho. Eu também precisei de ajuda."
+     "Ninguém precisa se preparar sem ajuda. Eu também precisei. Posso te ajudar?"
     ],
     [
      "ajuda→depois",
@@ -1060,11 +1447,23 @@
     ],
     [
      "foco",
-     "Ninguém muda tudo de uma vez. Eu tentei. Escolha até 3 coisas para começar."
+     "O que vem primeiro para você agora? Escolha até 3, sem pressa."
     ],
     [
-     "foco→sofrimento",
-     "Sinto muito pelo que você está passando. O Lumen vai trazer orações de consolo e salmos para esses dias."
+     "trava",
+     "Rezar nem sempre é fácil. O que mais te atrapalha?"
+    ],
+    [
+     "trava→secura",
+     "Sentir é bom, mas a oração vale mesmo sem sentir. Continue."
+    ],
+    [
+     "jeito",
+     "Cada um encontra Deus por uma porta. Qual é a sua: como você reza melhor?"
+    ],
+    [
+     "jeito→imagens",
+     "Então a arte sacra vai te esperar no Hoje. Olhar também pode ser rezar."
     ],
     [
      "tempo",
@@ -1079,8 +1478,16 @@
      "Eu rezava melhor quando a casa já dormia. E você, em que hora tem mais calma?"
     ],
     [
-     "leituras",
-     "Cada leitura acende um pedaço deste vitral. Já leu alguma destas?"
+     "calma→meio",
+     "Então o meio do dia vai ter uma pausa com Deus."
+    ],
+    [
+     "queda",
+     "Cair, todo mundo cai. Quando você falha, o que te ajuda a voltar?"
+    ],
+    [
+     "queda→carinho",
+     "Combinado. Vou te chamar de volta com calma."
     ],
     [
      "final",
@@ -1102,31 +1509,38 @@
     "Com a Igreja: Missa de domingo"
    ],
    "telas": [
+    "O que te trouxe ao Lumen?",
     "Qual é o seu estado de vida?",
+    "E no dia a dia?",
     "Como está a sua vida com Deus hoje?",
     "Com que frequência você vai à Missa?",
     "Quais sacramentos você já recebeu?",
     "E a Crisma, em que pé está?",
     "Quando foi a sua última confissão?",
     "O que você quer viver primeiro?",
+    "O que mais te atrapalha a rezar?",
+    "Como você reza melhor?",
     "Quanto tempo por dia você consegue dar a Deus, de verdade?",
     "Em que hora do dia você tem mais calma?",
-    "Sua primeira janela"
+    "Quando você falha, o que te ajuda a voltar?"
    ],
    "exame": [
     "estudante"
    ],
    "luta": false,
    "hoje": [
-    "Seu caminho até o sacramento",
     "Orações para rezar melhor",
-    "A sua lâmpada"
+    "Seu caminho até o sacramento",
+    "A sua lâmpada",
+    "Um minuto de silêncio antes de rezar"
    ],
    "intencoes": [
     "pela sua vocação",
     "pelos seus estudos"
    ],
    "notas": [],
+   "jeito": "imagens",
+   "tom": "leve",
    "trilhas": [
     "Crisma: Me preparando"
    ],
@@ -1135,6 +1549,13 @@
    },
    "confRaw": null,
    "opsTelas": {
+    "motivo": [
+     "Quero voltar para Deus",
+     "Quero aprender a rezar",
+     "Estou passando por um momento difícil",
+     "Já rezo e quero ir mais fundo",
+     "Quero conhecer a fé católica"
+    ],
     "estado": [
      "Solteiro(a)",
      "Namorando ou noivo(a)",
@@ -1142,8 +1563,8 @@
      "Prefiro não dizer"
     ],
     "tambem": [
-     "Estuda",
-     "Trabalha",
+     "Estudo",
+     "Trabalho",
      "Nada disso agora"
     ],
     "fe": [
@@ -1189,6 +1610,21 @@
      "Discernir a vocação",
      "Ter constância"
     ],
+    "trava": [
+     "Falta de tempo",
+     "Eu me distraio fácil",
+     "Não sei o que dizer",
+     "Começo e paro",
+     "Rezo e não sinto nada",
+     "Nada, só quero continuar"
+    ],
+    "jeito": [
+     "Lendo a Palavra de Deus",
+     "Em silêncio",
+     "Olhando uma imagem sacra",
+     "Com orações prontas",
+     "Ainda não sei"
+    ],
     "tempo": [
      "Uns 5 minutos",
      "Uns 15 minutos",
@@ -1200,26 +1636,49 @@
      "No meio do dia",
      "À noite"
     ],
-    "leituras": [
-     "Evangelho segundo São Marcos",
-     "Catecismo Maior de São Pio X",
-     "Atos dos Apóstolos",
-     "Evangelho segundo São João"
+    "queda": [
+     "Uma palavra firme",
+     "Uma palavra de carinho",
+     "Leveza, sem drama",
+     "Nada, eu volto no meu tempo"
     ]
    },
-   "vitral": "0 de 4 leituras já acesas",
    "falas": [
+    [
+     "motivo",
+     "Toda viagem começa com um motivo. Qual é o seu, {nome}?"
+    ],
+    [
+     "motivo→aprender",
+     "Então vamos. Rezar é o primeiro passo de qualquer estrada."
+    ],
     [
      "estado",
      "Antes de partir, quero saber de onde você sai: qual é o seu estado de vida?"
+    ],
+    [
+     "estado→solteiro",
+     "Certo. A sua vocação também vai entrar na sua oração."
+    ],
+    [
+     "tambem",
+     "E o que você leva na mochila todo dia? Marque tudo o que vale."
     ],
     [
      "fe",
      "Em que ponto da estrada você está com Deus hoje?"
     ],
     [
+     "fe→vezes",
+     "Você já conhece a estrada. Agora é andar nela mais vezes."
+    ],
+    [
      "missa",
      "Já vi a Missa celebrada em cada canto do mundo. Com que frequência você vai?"
+    ],
+    [
+     "missa→sempre",
+     "Que bom. O domingo já está firme; o resto a gente constrói em volta dele."
     ],
     [
      "sacramentos",
@@ -1238,12 +1697,32 @@
      "Quando foi a sua última confissão? Sem pressa."
     ],
     [
+     "confissao→ano",
+     "Que bom. Quando quiser preparar a próxima, o exame está pronto."
+    ],
+    [
      "foco",
-     "Toda viagem começa por um destino. Escolha até 3."
+     "Toda viagem tem um destino. Qual é o seu? Escolha até 3."
     ],
     [
      "foco→sacramento",
      "Vamos juntos até esse dia. O Lumen acompanha cada passo."
+    ],
+    [
+     "trava",
+     "Toda estrada tem pedra. Qual é a sua, na hora de rezar?"
+    ],
+    [
+     "trava→distracao",
+     "O pensamento sai da estrada, a gente volta para ela. Sem drama."
+    ],
+    [
+     "jeito",
+     "Pelo mundo, cada povo reza de um jeito. E você, como reza melhor?"
+    ],
+    [
+     "jeito→imagens",
+     "Então a arte sacra vai te esperar no Hoje. Olhar também pode ser rezar."
     ],
     [
      "tempo",
@@ -1258,8 +1737,16 @@
      "Toda viagem tem hora de partir. Em que hora do dia você tem mais calma?"
     ],
     [
-     "leituras",
-     "Cada leitura acende um pedaço deste vitral. Já leu alguma destas?"
+     "calma→noite",
+     "Então a noite vai ser o seu tempo mais demorado com Deus."
+    ],
+    [
+     "queda",
+     "Vai ter dia parado na estrada. O que te ajuda a voltar a andar?"
+    ],
+    [
+     "queda→leve",
+     "Combinado. Sem drama: a gente levanta e segue."
     ],
     [
      "final",

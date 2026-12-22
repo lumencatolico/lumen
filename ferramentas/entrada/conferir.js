@@ -10,8 +10,8 @@ global.window=global;
 const E=window.AB.entrada,PG=window.AB.progresso,SANTOS=window.AB.santos,VIT=window.AB.vitrais;
 const TIPOS=Object.keys(E.tipos);
 const erros=[],avisos=[];const err=m=>{if(!erros.includes(m))erros.push(m)},av=m=>{if(!avisos.includes(m))avisos.push(m)};
-const PREF=['intencao:','exame:','santo:','nota:','grau:','tempo:','hora:','foco+:','regra:missa-','pula:','hoje:','meditacao:','frases:','vitrais:','novena:','vitral:','trilha:prox:','trilha:conf:','sac:'];
-const SOLTOS=['volta','lembretes','sem-humor','nenhum'];
+const PREF=['intencao:','exame:','santo:','nota:','grau:','tempo:','hora:','foco+:','regra:missa-','pula:','hoje:','meditacao:','frases:','vitrais:','novena:','vitral:','trilha:prox:','trilha:conf:','sac:','modo:','jeito:','tom:'];
+const SOLTOS=['volta','lembretes','sem-humor','alivia','nenhum'];
 const PROIB=['caralho','porra','merda','pqp','foda','mano','véi','vei','cacete','putz','bosta'];
 const ASPAS=/["“”«»]/;
 const SEM_HUMOR=['confissao','sofrimento'];
@@ -36,6 +36,7 @@ E.perguntas.forEach((q,i)=>{
  if(!q.titulo)err(`${q.id}: sem título`);
  if(q.se)err(`${q.id}: usa o formato antigo "se"; use cond:{se:{...}}`);
  checaCond(q.cond,q.id+'/cond',i);
+ Object.entries(q.deduz||{}).forEach(([k,m])=>{checaCond({se:{[k]:Object.keys(m)}},q.id+'/deduz',i);Object.values(m).forEach(v=>{if(!(q.ops||[]).some(o=>o[0]===v))err(`${q.id}/deduz: não existe a opção "${v}"`)})});
  (q.titulos||[]).forEach((v,n)=>{checaCond(v,`${q.id}/título ${n+1}`,i);if(!v.t)err(`${q.id}/título ${n+1}: sem texto`)});
  (q.pontes||[]).forEach((v,n)=>checaCond({se:v.se,nao:v.nao},`${q.id}/ponte ${n+1}`,i));
  if(!q.ops||q.ops.length<2)err(`${q.id}: precisa de pelo menos 2 opções`);
@@ -61,7 +62,7 @@ E.perguntas.forEach(q=>q.ops.forEach(([o,,c])=>{if(((q.efeitos||{})[o]||[]).some
 function linha(q,ctx,tipo,t,humor){
  if(typeof t!=='string'||!t.trim()){err(`${ctx}: fala vazia (${tipo})`);return}
  if(ASPAS.test(t))err(`${ctx} (${tipo}): fala com aspas. Aspas só para frase real com fonte.`);
- const t2=t.split('{n}').join('30').split('{s}').join('a Primeira Comunhão');
+ const t2=t.split('{nome}').join('Maria Eduarda').split('{santo}').join('Nossa Senhora do Perpétuo Socorro').split('{n}').join('30').split('{s}').join('a Primeira Comunhão');
  if(t2.length>150)err(`${ctx} (${tipo}): fala longa demais (${t2.length} caracteres; máximo 150)`);
  const low=' '+t.toLowerCase().replace(/[.,!?;:]/g,' ')+' ';PROIB.forEach(w=>{if(low.includes(' '+w+' '))err(`${ctx} (${tipo}): palavra proibida "${w}"`)});
  if(humor){if(SEM_HUMOR.includes(q.tema))err(`${ctx} (${tipo}): humor em tema proibido (${q.tema})`);if(E.tipos[tipo]&&E.tipos[tipo].semHumor)err(`${ctx} (${tipo}): humor na voz ${E.tipos[tipo].n}`)}}
@@ -72,6 +73,16 @@ function bloco(q,ctx,obj,hmap,serio){if(!obj){err(`${ctx}: sem falas`);return}
  Object.keys(obj).forEach(k=>{if(!E.tipos[k])err(`${ctx}: voz desconhecida ${k}`)});
  Object.keys(hmap||{}).forEach(tp=>{if(serio===undefined)return;if(!serio||!serio[tp])err(`${ctx} (${tp}): fala com humor sem versão séria`)});
  Object.entries(serio||{}).forEach(([tp,t])=>linha(q,ctx+'/séria',tp,t,false))}
+/* a fala é a pergunta: sem interrogação, a pessoa não sabe o que responder */
+const pergunta=(ctx,obj)=>{if(obj)Object.entries(obj).forEach(([tp,t])=>{if(!String(t).includes('?'))err(`${ctx} (${tp}): a fala precisa ser uma pergunta`)})};
+/* sem gênero para quem lê nem para quem fala (a mesma voz serve a santos e santas) */
+const GENERO=/\b(bem-vind[oa]|obrigad[oa]|sozinh[oa]|cansad[oa]|quiet[oa]|perdid[oa])\b/i;
+const semGenero=(ctx,obj)=>{if(obj)Object.entries(obj).forEach(([tp,t])=>{if(GENERO.test(t)&&!/seu coração fica mais quieto/.test(t))err(`${ctx} (${tp}): palavra com gênero: ${t}`)})};
+E.perguntas.forEach(q=>{if(!q.mesmaTela){pergunta(q.id+'/abertura',q.fala);pergunta(q.id+'/séria',q.serio)}(q.pontes||[]).forEach((p,n)=>{pergunta(`${q.id}/ponte ${n+1}`,p.fala);semGenero(`${q.id}/ponte ${n+1}`,p.fala)});semGenero(q.id,q.fala);
+ Object.entries(q.reacao||{}).forEach(([o,r])=>{if(!r.mesmo)semGenero(`${q.id}/reação ${o}`,r)});
+ if(q.tipo==='um'&&!q.mesmaTela)q.ops.forEach(([o])=>{if(!(q.reacao||{})[o])err(`${q.id}/${o}: o santo não reage a esta resposta`)})});
+['nome','conta'].forEach(k=>{const t=(E.telas||{})[k];if(!t){err('telas: falta '+k);return}bloco({tema:'tela'},'telas/'+k,t.fala);pergunta('telas/'+k,t.fala);semGenero('telas/'+k,t.fala);if(t.reacao){bloco({tema:'tela'},`telas/${k}/reação`,t.reacao);semGenero(`telas/${k}/reação`,t.reacao)}if(t.festa)bloco({tema:'tela'},`telas/${k}/festa`,t.festa)});
+Q('queda').ops.forEach(([o])=>{if(o==='nada')return;const b=(E.falta||{})[o];if(!b)err('falta: sem falas para o tom '+o);else{bloco({tema:'falta'},'falta/'+o,b);semGenero('falta/'+o,b)}});
 E.perguntas.forEach(q=>{
  if(!q.mesmaTela)bloco(q,`${q.id}/abertura`,q.fala,q.h);else if(q.fala)av(`${q.id}: fala ignorada (mesma tela de ${q.mesmaTela})`);
  (q.pontes||[]).forEach((p,n)=>bloco(q,`${q.id}/ponte ${n+1}`,p.fala,p.h,p.h?(p.serio||null):undefined));
@@ -122,6 +133,7 @@ function meuCtx(r,idade){const s=r.sacramentos||[];let prox='';if(s.includes('ne
 function meuSe(c,r,x){if(!c)return true;const v=k=>{const a=(k in x)?x[k]:r[k];return Array.isArray(a)?a:(a===undefined||a===null||a==='')?[]:[a]};
  for(const k in (c.se||{}))if(!c.se[k].some(t=>v(k).includes(t)))return false;
  for(const k in (c.nao||{}))if(c.nao[k].some(t=>v(k).includes(t)))return false;return true}
+const meuDeduz=(q,r)=>{for(const [k,m] of Object.entries(q.deduz||{}))if(r[k]!==undefined&&m[r[k]]!==undefined)return m[r[k]]};
 function minhasOps(q,r,x){return q.ops.filter(o=>(!x.menor||!q.menor||q.menor.includes(o[0]))&&meuSe(o[2]&&{se:o[2].se,nao:o[2].nao},r,x)).map(o=>{let t=o[1];const m=o[2]&&(o[2].rot||[]).find(v=>meuSe(v,r,x));if(m)t=m.t;if(x.menor&&q.menorRotulo&&q.menorRotulo[o[0]])t=q.menorRotulo[o[0]];return [o[0],t]})}
 const APP=fs.readFileSync('js/app.js','utf8');
 const pega=re=>{const m=APP.match(re);if(!m){err('Não achei no app: '+re);return null}return eval('('+m[1]+')')};
@@ -132,9 +144,10 @@ const RGP=Object.fromEntries(Object.entries(RGP0).map(([k,v])=>[k,[v[0],v[2]]]))
 function meuPlano(r,idade){const efs=[];const x=meuCtx(r,idade);
  E.perguntas.forEach(q=>{const a=r[q.id];if(a===undefined)return;const arr=Array.isArray(a)?a:[a];arr.forEach(o=>efs.push(...(q.efeitos[o]||[])));
   if(q.falta&&!arr.includes('nenhum'))Object.entries(q.falta).forEach(([o,t])=>{if(!arr.includes(o))efs.push(t)})});
- const g=Math.min(+((efs.find(t=>t.startsWith('grau:'))||'grau:0').slice(5)),+((efs.find(t=>t.startsWith('tempo:'))||'tempo:0').slice(6)));
+ const g00=Math.min(+((efs.find(t=>t.startsWith('grau:'))||'grau:0').slice(5)),+((efs.find(t=>t.startsWith('tempo:'))||'tempo:0').slice(6))),g=efs.includes('alivia')?Math.max(0,g00-1):g00;
  const calma=(efs.find(t=>t.startsWith('hora:'))||'hora:manha').slice(5),H=E.horarios[calma],ks=GRAU_BASE[g];
  let notas=[...new Set(efs.filter(t=>t.startsWith('nota:')).map(t=>t.slice(5)).concat(efs.includes('volta')?['volta']:[]))];
+ if(g<g00)notas.push('alivia');
  if(r.prep==='preparando'||r.prep==='data'){if(x.prox==='comunhao')notas=notas.filter(t=>t!=='primeira-comunhao');if(x.prox==='crisma')notas=notas.filter(t=>t!=='crisma')}
  const exame=[...new Set(efs.filter(t=>t.startsWith('exame:')).map(t=>t.slice(6)).filter(t=>t!=='luta'))];
  let tp=0;efs.filter(t=>t.startsWith('trilha:prox:')).forEach(t=>{tp=Math.max(tp,+t.slice(12))});const trilhas=x.prox&&tp?{[x.prox]:tp}:{};
@@ -147,6 +160,7 @@ function comparaPlano(r,idade,ctxTxt){const M=meuPlano(r,idade),AP=window.AB.ent
  if(AP.exame.slice().sort().join()!==M.exame.slice().sort().join())p.push('exame diferente');
  if(JSON.stringify(AP.trilhas)!==JSON.stringify(M.trilhas))p.push(`trilhas diferentes: ${JSON.stringify(AP.trilhas)} x ${JSON.stringify(M.trilhas)}`);
  if(JSON.stringify(AP.conf)!==JSON.stringify(M.conf))p.push(`confissão diferente: ${JSON.stringify(AP.conf)} x ${JSON.stringify(M.conf)}`);
+ const um=pre=>(M.efs.find(t=>t.startsWith(pre))||'').slice(pre.length);if(AP.jeito!==um('jeito:')||AP.tom!==um('tom:'))p.push('jeito ou tom diferentes');
  if(AP.semHumor!==M.semHumor)p.push('humor tratado diferente');
  const hs=M.ks.map(k=>M.H[k]);M.ks.forEach(k=>{if(!M.H[k])p.push(`sem horário para ${k} (${M.calma})`)});if(new Set(hs).size!==hs.length)p.push(`duas práticas no mesmo horário: ${hs.join(' ')}`);
  return p.map(t=>`${ctxTxt}: ${t}`)}
@@ -160,6 +174,9 @@ function nunca(r,x){const p=[],tem=(k,v)=>Array.isArray(r[k])?r[k].includes(v):r
  if(!tem('sacramentos','batismo')&&(r.confissao||r.ajuda))p.push('pergunta de confissão para quem não é batizado');
  if(['mes','ano'].some(v=>tem('confissao',v))&&r.ajuda)p.push('ajuda para confissão a quem se confessou há pouco');
  if(!x.prox&&(r.prep||tem('foco','sacramento')))p.push('preparação de sacramento para quem já recebeu todos');
+ if(tem('motivo','voltar')&&r.fe!==undefined&&!tem('fe','voltando'))p.push('disse que quer voltar e ficou com outra resposta de fé');
+ if(tem('motivo','crescer')&&['conhecendo','voltando'].some(v=>tem('fe',v)))p.push('quem já reza aparece como iniciante');
+ if((tem('motivo','dificil')||tem('foco','sofrimento'))&&tem('queda','leve'))p.push('leveza para quem está sofrendo');
  if(tem('sacramentos','ordem')&&r.prep)p.push('preparação de sacramento para padre');
  return p}
 /* sorteio com semente fixa: o resultado é sempre o mesmo */
@@ -170,8 +187,9 @@ const NCAMINHOS=8000;let nTelas=0;
 for(let n=0;n<NCAMINHOS;n++){
  const idade=pick([13,15,17,19,24,35,52,75]),tipo=pick(TIPOS),r={};let semHumor=false;
  for(const q of E.perguntas){
-  const x=meuCtx(r,idade),visM=meuSe(q.cond,r,x),visA=window.AB.entradaVisivel(q,r,window.AB.entradaCtx(r,{idade}));
+  const x=meuCtx(r,idade),dd=meuDeduz(q,r),visM=dd===undefined&&meuSe(q.cond,r,x),visA=window.AB.entradaVisivel(q,r,window.AB.entradaCtx(r,{idade}));
   if(visM!==visA){err(`app e conferidor discordam se "${q.id}" aparece (${JSON.stringify(r)})`);break}
+  if(dd!==undefined){r[q.id]=dd;continue}
   if(!visM)continue;
   const ops=minhasOps(q,r,x),opsA=window.AB.entradaOps(q,r,window.AB.entradaCtx(r,{idade}));
   if(JSON.stringify(ops)!==JSON.stringify(opsA)){err(`app e conferidor discordam das opções de "${q.id}"`);break}
@@ -188,7 +206,7 @@ for(let n=0;n<NCAMINHOS;n++){
    if(q.max)l=l.slice(0,q.max);if(q.requer)l.slice().forEach(o=>{const b=q.requer[o];if(b&&!l.includes(b)&&ids2.includes(b))l.push(b)});if(q.max&&l.length>q.max)l=l.slice(0,q.max);
    if(!l.length&&!q.opcional)l=[pick(ids2.filter(o=>!(q.requer||{})[o])||ids2)];a=l}
   if(a!==undefined&&(!Array.isArray(a)||a.length||!q.opcional))r[q.id]=a;
-  if(q.id==='foco'&&(a||[]).includes('sofrimento'))semHumor=true;
+  if(q.id==='foco'&&(a||[]).includes('sofrimento')||q.id==='motivo'&&a==='dificil')semHumor=true;
  }
  const x=meuCtx(r,idade),limpo=window.AB.entradaLimpa(r,{idade});
  if(JSON.stringify(Object.keys(limpo).sort())!==JSON.stringify(Object.keys(r).filter(k=>r[k]!==undefined&&!(Array.isArray(r[k])&&!r[k].length)).sort()))err(`a limpeza do app tirou respostas válidas (${JSON.stringify(r)})`);
@@ -205,24 +223,25 @@ E.perguntas.forEach(q=>{q.ops.forEach(([o,,c])=>{if(!cobre.op.has(q.id+'/'+o))er
  const l1=window.AB.entradaLimpa(Object.assign({},r,{sacramentos:['nenhum']}),{idade:30});if(l1.confissao||l1.ajuda)err('limpeza: quem desmarca o Batismo ainda fica com a confissão');
  const l2=window.AB.entradaLimpa(r,{idade:30});if((l2.foco||[]).includes('vocacao'))err('limpeza: casado ficou com "Discernir a vocação"');
  const l3=window.AB.entradaLimpa(Object.assign({},r,{sacramentos:['batismo','comunhao','crisma']}),{idade:30});if(l3.prep||(l3.foco||[]).includes('sacramento'))err('limpeza: quem recebeu todos ainda tem preparação');
+ const l5=window.AB.entradaLimpa(Object.assign({motivo:'conhecer'},r),{idade:30});if(l5.fe!=='conhecendo')err('limpeza: quem mudou o motivo ficou com a resposta de fé antiga');
  const l4=window.AB.entradaLimpa(Object.assign({},r,{confissao:'mes'}),{idade:30});if(l4.ajuda)err('limpeza: quem se confessou este mês ainda tem a pergunta de ajuda')}
 
 /* 7. pessoas simuladas */
 const GRAUS=['Semente','Raiz','Tronco','Fruto'];
 const PESSOAS=[
- {n:'Lucas, 22 anos',d:'Jovem afastado',idade:22,santo:'agostinho',r:{estado:'solteiro',tambem:['estudo','trabalho'],fe:'voltando',missa:'nunca',sacramentos:['batismo','comunhao','crisma'],confissao:'longe',ajuda:'sim',tempo:'5',calma:'noite',foco:['vicio','constancia'],leituras:[]}},
- {n:'Ana, 38 anos',d:'Mãe casada, pratica',idade:38,santo:'aparecida',r:{estado:'casado',tambem:['pais','trabalho'],fe:'firme',missa:'sempre',sacramentos:['batismo','comunhao','crisma','matrimonio'],confissao:'ano',tempo:'30',calma:'manha',foco:['familia','rezar','biblia'],leituras:['mc']}},
- {n:'Gabriel, 24 anos',d:'Seminarista',idade:24,santo:'vianney',r:{estado:'seminario',tambem:['estudo'],fe:'firme',missa:'semana',sacramentos:['batismo','comunhao','crisma'],confissao:'mes',tempo:'60',calma:'manha',foco:['vocacao','entender','rezar'],leituras:['mc','pio','jo']}},
- {n:'José, 71 anos',d:'Viúvo',idade:71,santo:'jose',r:{estado:'viuvo',tambem:['pais'],fe:'dia',missa:'sempre',sacramentos:['batismo','comunhao','crisma','matrimonio'],confissao:'ano',tempo:'30',calma:'manha',foco:['sofrimento','rezar'],leituras:['mc','jo']}},
- {n:'Camila, 29 anos',d:'Conhecendo a fé, sem Batismo',idade:29,santo:'miguel',r:{estado:'namoro',tambem:['trabalho'],fe:'conhecendo',missa:'nunca',sacramentos:['nenhum'],prep:'quero',tempo:'15',calma:'noite',foco:['sacramento','entender','biblia'],leituras:[]}},
- {n:'Marta, 45 anos',d:'De luto, pouco tempo',idade:45,santo:'expedito',r:{estado:'casado',tambem:['trabalho'],fe:'vezes',missa:'vezes',sacramentos:['batismo','comunhao','crisma','matrimonio'],confissao:'naolembro',ajuda:'depois',tempo:'5',calma:'meio',foco:['sofrimento','rezar'],leituras:[]}},
- {n:'Davi, 15 anos',d:'Adolescente, vai fazer a Crisma',idade:15,santo:'acutis',r:{estado:'solteiro',tambem:['estudo'],fe:'vezes',missa:'sempre',sacramentos:['batismo','comunhao'],prep:'preparando',confissao:'ano',tempo:'5',calma:'noite',foco:['sacramento','rezar','constancia'],leituras:[]}}
+ {n:'Lucas, 22 anos',d:'Jovem afastado',idade:22,santo:'agostinho',r:{motivo:'voltar',trava:'para',jeito:'prontas',queda:'firme',estado:'solteiro',tambem:['estudo','trabalho'],fe:'voltando',missa:'nunca',sacramentos:['batismo','comunhao','crisma'],confissao:'longe',ajuda:'sim',tempo:'5',calma:'noite',foco:['vicio','constancia']}},
+ {n:'Ana, 38 anos',d:'Mãe casada, pratica',idade:38,santo:'aparecida',r:{motivo:'crescer',trava:'tempo',jeito:'ler',queda:'carinho',estado:'casado',tambem:['pais','trabalho'],fe:'firme',missa:'sempre',sacramentos:['batismo','comunhao','crisma','matrimonio'],confissao:'ano',tempo:'30',calma:'manha',foco:['familia','rezar','biblia']}},
+ {n:'Gabriel, 24 anos',d:'Seminarista',idade:24,santo:'vianney',r:{motivo:'crescer',trava:'distracao',jeito:'silencio',queda:'leve',estado:'seminario',tambem:['estudo'],fe:'firme',missa:'semana',sacramentos:['batismo','comunhao','crisma'],confissao:'mes',tempo:'60',calma:'manha',foco:['vocacao','entender','rezar']}},
+ {n:'José, 71 anos',d:'Viúvo',idade:71,santo:'jose',r:{motivo:'aprender',trava:'nada',jeito:'prontas',queda:'carinho',estado:'viuvo',tambem:['pais'],fe:'dia',missa:'sempre',sacramentos:['batismo','comunhao','crisma','matrimonio'],confissao:'ano',tempo:'30',calma:'manha',foco:['sofrimento','rezar']}},
+ {n:'Camila, 29 anos',d:'Conhecendo a fé, sem Batismo',idade:29,santo:'miguel',r:{motivo:'conhecer',trava:'palavras',jeito:'naosei',queda:'nada',estado:'namoro',tambem:['trabalho'],fe:'conhecendo',missa:'nunca',sacramentos:['nenhum'],prep:'quero',tempo:'15',calma:'noite',foco:['sacramento','entender','biblia']}},
+ {n:'Marta, 45 anos',d:'De luto, pouco tempo',idade:45,santo:'expedito',r:{motivo:'dificil',trava:'secura',jeito:'imagens',queda:'carinho',estado:'casado',tambem:['trabalho'],fe:'vezes',missa:'vezes',sacramentos:['batismo','comunhao','crisma','matrimonio'],confissao:'naolembro',ajuda:'depois',tempo:'5',calma:'meio',foco:['rezar']}},
+ {n:'Davi, 15 anos',d:'Adolescente, vai fazer a Crisma',idade:15,santo:'acutis',r:{motivo:'aprender',trava:'distracao',jeito:'imagens',queda:'leve',estado:'solteiro',tambem:['estudo'],fe:'vezes',missa:'sempre',sacramentos:['batismo','comunhao'],prep:'preparando',confissao:'ano',tempo:'5',calma:'noite',foco:['sacramento','rezar','constancia']}}
 ];
 const PVH=pega(/const PV_HOJE=(\{[\s\S]*?\});/)||{};const HOJE=Object.fromEntries(Object.entries(PVH).map(([k,v])=>[k,v[0]]));
 const INT={vocacao:'pela sua vocação',namoro:'pelo seu namoro',familia:'pela sua família',viuvez:'por quem partiu e por você',filhos:'pelos seus filhos',estudos:'pelos seus estudos',trabalho:'pelo seu trabalho'};
 const EXAME={casado:'casado',namoro:'namorando',pais:'pai ou mãe',estudo:'estudante',trabalho:'trabalho',chefe:'com pessoas sob a sua responsabilidade'};
 function simula(P){const tipo=E.santoTipo[P.santo],santo=SANTOS.find(s=>s.id===P.santo),falas=[],telas=[],probl=[],r={},opsTelas={};let semHumor=false;
- E.perguntas.forEach(q=>{const x=meuCtx(r,P.idade);if(!meuSe(q.cond,r,x)){if(P.r[q.id]!==undefined)probl.push(`respondeu "${q.id}", que não aparece para essa pessoa`);return}
+ E.perguntas.forEach(q=>{const x=meuCtx(r,P.idade),dd=meuDeduz(q,r);if(dd!==undefined){r[q.id]=dd;if(P.r[q.id]!==undefined&&P.r[q.id]!==dd)probl.push(`respondeu "${q.id}" diferente do que já tinha dito`);P.r[q.id]=dd;return}if(!meuSe(q.cond,r,x)){if(P.r[q.id]!==undefined)probl.push(`respondeu "${q.id}", que não aparece para essa pessoa`);return}
   const a=P.r[q.id];if(a===undefined){if(!q.opcional)probl.push(`sem resposta para ${q.id}`);return}
   const arr=Array.isArray(a)?a:[a],ops=minhasOps(q,r,x);opsTelas[q.id]=ops.map(o=>o[1]);
   arr.forEach(o=>{if(!ops.some(v=>v[0]===o))probl.push(`${q.id}: a opção "${o}" não aparece para essa pessoa`)});
@@ -231,7 +250,7 @@ function simula(P){const tipo=E.santoTipo[P.santo],santo=SANTOS.find(s=>s.id===P
   if(q.requer)arr.forEach(o=>{const b=q.requer[o];if(b&&!arr.includes(b))probl.push(`${q.id}: ${o} sem ${b}`)});
   if(!q.mesmaTela){const pi=(q.pontes||[]).findIndex(v=>meuSe(v,r,x));telas.push(window.AB.entradaTitulo(q,r,window.AB.entradaCtx(r,{idade:P.idade})));
    falas.push([q.id+(pi>=0?' (lembra a resposta)':''),window.AB.entradaFala(q,r,window.AB.entradaCtx(r,{idade:P.idade}),tipo,semHumor)])}
-  r[q.id]=a;if(q.id==='foco'&&arr.includes('sofrimento'))semHumor=true;
+  r[q.id]=a;if(q.id==='foco'&&arr.includes('sofrimento')||q.id==='motivo'&&a==='dificil')semHumor=true;
   arr.forEach(o=>{let rc=(q.reacao||{})[o];if(rc&&rc.mesmo){o=rc.mesmo;rc=q.reacao[o]}if(rc){const hm=(q.hr||{})[o],se=(q.serioR||{})[o];const t=rc.todos!==undefined?rc.todos:(semHumor&&hm&&hm[tipo]&&se&&se[tipo])?se[tipo]:rc[tipo];falas.push([q.id+'→'+o,t])}})});
  falas.push(['final',semHumor&&E.final.h&&E.final.h[tipo]&&E.final.serio&&E.final.serio[tipo]?E.final.serio[tipo]:E.final.fala[tipo]]);
  nunca(P.r,meuCtx(P.r,P.idade)).forEach(t=>probl.push(t));
@@ -243,7 +262,7 @@ function simula(P){const tipo=E.santoTipo[P.santo],santo=SANTOS.find(s=>s.id===P
  return {n:P.n,d:P.d,santo:santo?santo.n:P.santo,tipo:E.tipos[tipo].n,grau:`Degrau ${M.g+1}: ${GRAUS[M.g]}`,praticas,telas,
   exame:M.exame.filter(k=>EXAME[k]).map(k=>EXAME[k]).concat(M.exame.length?[]:['geral']),luta:M.efs.includes('exame:luta'),
   hoje:[...new Set(AP.hoje.map(k=>HOJE[k]).filter(Boolean))],intencoes:[...new Set(AP.intencoes.map(k=>INT[k]).filter(Boolean))],
-  notas:M.notas.map(k=>E.notas[k]),trilhas,trilhasRaw:M.trilhas,confRaw:M.conf,opsTelas,vitral:`${(P.r.leituras||[]).length} de 4 leituras já acesas`,falas,probl}}
+  notas:M.notas.map(k=>E.notas[k]),jeito:AP.jeito,tom:AP.tom,trilhas,trilhasRaw:M.trilhas,confRaw:M.conf,opsTelas,falas,probl}}
 const sim=PESSOAS.map(simula);
 sim.forEach(s=>s.probl.forEach(p=>err(`${s.n}: ${p}`)));
 
@@ -254,7 +273,7 @@ console.log(`${NCAMINHOS} caminhos de respostas percorridos (${nTelas} telas), a
 console.log(erros.length?`\n${erros.length} problema(s):\n- `+erros.slice(0,60).join('\n- '):'\nNenhum problema.');
 if(avisos.length)console.log(`\nAvisos:\n- `+avisos.join('\n- '));
 console.log('\nPessoas simuladas:');
-sim.forEach(s=>{console.log(`\n${s.n} (${s.d}) · ${s.santo} · voz: ${s.tipo}\n  Telas: ${s.telas.join(' › ')}\n  ${s.grau}\n  Práticas: ${s.praticas.join(' | ')}\n  Exame: ${s.exame.join(', ')}${s.luta?' · luta em destaque':''}\n  Trilhas: ${s.trilhas.join(' | ')||'(nenhuma)'}\n  Hoje: ${s.hoje.join(' | ')||'(padrão)'}\n  Intenções: ${s.intencoes.join(', ')||'(nenhuma)'}\n  Notas: ${s.notas.length?s.notas.map(x=>x.split('.')[0]).join(' | '):'(nenhuma)'}\n  Vitral: ${s.vitral}`);
+sim.forEach(s=>{console.log(`\n${s.n} (${s.d}) · ${s.santo} · voz: ${s.tipo}\n  Telas: ${s.telas.join(' › ')}\n  ${s.grau}\n  Práticas: ${s.praticas.join(' | ')}\n  Exame: ${s.exame.join(', ')}${s.luta?' · luta em destaque':''}\n  Trilhas: ${s.trilhas.join(' | ')||'(nenhuma)'}\n  Hoje: ${s.hoje.join(' | ')||'(padrão)'}\n  Intenções: ${s.intencoes.join(', ')||'(nenhuma)'}\n  Notas: ${s.notas.length?s.notas.map(x=>x.split('.')[0]).join(' | '):'(nenhuma)'}\n  Reza melhor: ${s.jeito||'-'} · tom: ${s.tom||'-'}`);
  s.falas.forEach(([k,t])=>console.log(`   ${k}: ${t}`))});
 fs.writeFileSync(path.join('ferramentas','entrada','relatorio.json'),JSON.stringify({erros,avisos,nFalas,pessoas:sim},null,1));
 process.exit(erros.length?1:0);
