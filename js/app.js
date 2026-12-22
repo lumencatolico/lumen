@@ -246,6 +246,7 @@ function natDeco(){const t=$('#tabs');if(!t)return;let d=t.querySelector('.natde
  const nat=natalOn(),p=nat?50:Math.round(8+42*(1-Math.min(28,diasNatal())/28)),k=(nat?'n':'a')+p;if(d&&d.dataset.k===k)return;if(d)d.remove();
  t.insertAdjacentHTML('afterbegin',`<div class="natdeco ${nat?'nat':'adv'}" data-k="${k}" aria-hidden="true">${nat?'<span class="nluzes">'+'<i></i>'.repeat(17)+'</span>':''}<span class="nstar" style="--p:${p}%"><svg viewBox="0 0 24 24"><path d="M12 1.5l2 7.6 7.5 2.9-7.5 2.9-2 8.6-2-8.6-7.5-2.9 7.5-2.9z"/></svg></span></div>`)}
 function render(anim){ANIMNOW=!!anim;if(anim)document.documentElement.classList.add('anim');modTab();document.documentElement.classList.toggle('natal',natalOn());document.documentElement.classList.toggle('adv',advOn());noelLiga();natDeco();
+ {const tv=travado();document.documentElement.classList.toggle('trava',tv);if(tv){if(SH)closeSheet();$('#head').innerHTML='';$('#view').innerHTML=travaHtml();return}}
  const r=cur(),g=groupOf(r),gi=GROUPS.indexOf(g);
  lastSub[g[0]]=r;lsSet('lastsub',lastSub);
  document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);
@@ -1138,7 +1139,7 @@ const menuItens=()=>{const c=contaInfo(),P=k=>`data-a="menup" data-id="${k}"`;re
   temRegra()?mLin('sino','Lembretes','No calendário do celular','data-a="rgics"'):'',
   mLin('perfil','Perfil e país',(S.perfil.user?'@'+esc(S.perfil.user):'')+(S.perfil.pais?(S.perfil.user?' · ':'')+esc(paisNome(S.perfil.pais)):''),P('perfil')),mLin('idioma','Idioma',(D.LANG||'pt')==='es'?'Español':'Português',P('idioma'))]],
  ['O aplicativo',[c&&!instalado()?mLin('inst','Instalar no celular','O ícone na tela de início','data-a="lumen" data-id="instalar"'):'',mLin('conv','Convidar alguém','','data-a="convmenu"'),mLin('ajuda','Ajuda','',P('ajuda'))]],
- ['A sua conta',[PRECO_ON?mLin('assina','Assinatura','',P('assina')):'',mLin('dados','Meus dados e privacidade','',P('dados')),c?mLin('conta','Conta','',P('conta')):'']]]};
+ ['A sua conta',[ASSI().on?mLin('assina','Assinatura',ASSI().ate>Date.now()?'Ativa até '+assDia(ASSI().ate):'',P('assina')):'',mLin('dados','Meus dados e privacidade','',P('dados')),c?mLin('conta','Conta','',P('conta')):'']]]};
 const MPAG={cor:['Aparência',()=>lookHtml()],perfil:['Perfil e país',()=>perfilHtml()],idioma:['Idioma',()=>langHtml()],ajuda:['Ajuda',()=>ajudaHtml()],assina:['Assinatura',()=>assinaHtml()],
  dados:['Meus dados e privacidade',()=>`<p class="mnp">A confissão fica só neste celular. Orações, anotações e leituras ficam guardadas na sua conta, e ninguém mais vê no app. O Lumen registra quando e por quanto tempo você usa o app.</p>${contaInfo()?mBot('Baixar uma cópia','Um arquivo com tudo o que é seu, menos a confissão','data-a="lumen" data-id="exportar"')+mBot('Importar dados','Trazer uma cópia que você baixou','data-a="lumen" data-id="importar"'):''}${mBot('Copiar meus dados','Para colar em outro lugar','data-a="export"')}<a class="mnl" href="privacidade.html" target="_blank" rel="noopener"><span class="mnt"><b>Política de privacidade</b></span>${SETA}</a>`],
  conta:['Conta',()=>{const c=contaInfo();return c?`<p class="mnp">Conectado como<br><b data-noi18n>${esc(c.email)}</b>${c.mod?' · moderador':''}</p><button class="mnl" data-a="lumen" data-id="sair"><span class="mnt"><b>Sair da conta</b></span></button>${c.mod?'':'<button class="apg-link" data-a="lumen" data-id="apagar">Apagar minha conta</button>'}`:''}]};
@@ -1159,7 +1160,7 @@ function langHtml(){const l=D.LANG||'pt';if(!window.LUMEN_ES)return `<div class=
 const LUMEN_URL='https://lumencatolico.github.io/lumen/';
 const conviteTxt=()=>['Oi! Quero te indicar o Lumen, um app católico para viver a fé no dia a dia: rezar com constância, se preparar para a confissão e estudar a fé.',
  'No app você encontra:\n• Uma regra de vida do seu tamanho, que o app monta com você\n• Terço guiado, Via-Sacra, novenas e orações\n• 120 santos, com a vida e a intercessão de cada um\n• Exame de consciência e preparação para a confissão\n• Uma biblioteca católica com leitor',
- 'Já vem tudo liberado, inclusive a Confissão e a Biblioteca.',
+ ...(ASSI().on&&ASSI().vale?[]:['Já vem tudo liberado, inclusive a Confissão e a Biblioteca.']),
  'Abra o link, entre com a sua conta Google e pronto:'].join('\n\n');
 const conviteSheet=()=>`<h2>Recomende o Lumen</h2><p class="small" style="margin:0 0 14px">Vai uma mensagem apresentando o app, com o link e a prévia da logo.</p><div class="convite">${navigator.share?`<button class="pri" data-a="convshare">${IC.enviar}Compartilhar</button>`:''}<button data-a="convzap">WhatsApp</button><button data-a="convcopy">Copiar convite</button><button data-a="convguia">Enviar o passo a passo (imagens)</button></div>`;
 V.voce=()=>{const st=stats(),ms=mySaint(),have=medHave();
@@ -1441,13 +1442,34 @@ const rotSheet=()=>`<h2>Sua rotina</h2>${S.rot.habits.map(x=>`<div class="row" s
 
 
 /* ----- Assinatura: grátis até 31/12/2026; de 1º/01/2027, mensal. Reembolso: 15 dias, só na primeira cobrança. ----- */
-const PRECO_ON=false; // o Pedro liga quando decidir o valor e terminar tudo (dez/2026): até lá o app não fala em preço
-const PRECO=()=>S.perfil.pais==='BR'||!S.perfil.pais?{m:'R$ 19,90',p:'R$ 9,90'}:{m:'€ 4,99',p:'€ 2,49'};
-const PAGO_DESDE='2027-01-01';
-function precoHtml(){if(!PRECO_ON||today()>='2027-01-01'||lsGet('preco-ok'))return '';const P=PRECO();
- return `<div class="precoc"><button class="precox" data-a="precook" aria-label="Fechar aviso">×</button><b>O Lumen 2.0 é grátis até 31 de dezembro</b><span>A partir de 1º de janeiro, a assinatura custa ${P.m} por mês. O primeiro mês sai por ${P.p}.</span><a href="#voce" data-a="precover">Como vai funcionar</a></div>`}
-function assinaHtml(){if(!PRECO_ON)return '';const P=PRECO(),pago=today()>=PAGO_DESDE;
- return `<div class="sec" id="assina"><h3>Assinatura</h3>${pago?'':'<p><b>Grátis até 31 de dezembro.</b></p>'}<p class="small">A partir de 1º de janeiro: ${P.m} por mês, e o primeiro mês sai por ${P.p}. O pagamento será por Pix ou cartão, e o app se libera sozinho assim que o pagamento for aprovado.</p><p class="small">Desistiu? Em até 15 dias depois da primeira cobrança, o valor volta inteiro. Dá para cancelar quando quiser; as renovações seguintes não são devolvidas.</p></div>`}
+/* Ligada e desligada no painel do moderador (config/assina). Desligada, o app não fala em preço. */
+const ASSI=()=>(window.LUMEN&&window.LUMEN.assina&&window.LUMEN.assina())||{on:false};
+const travado=()=>{const a=ASSI();return !!a.trava&&(!!a.teste||!!S.perfil.ok&&!OB)};
+const PRECO=()=>{const br=S.perfil.pais==='BR',p=(ASSI().precos||{})[br?'BR':'EU']||{m:0,p:0},f=c=>(br?'R$ ':'€ ')+(c/100).toFixed(2).replace('.',',');return {m:f(p.m),p:f(p.p),br,desc:p.p<p.m}};
+const assDia=t=>{const d=new Date(t);return d.getDate()+' de '+MESES[d.getMonth()]};
+const zapAss=t=>{const a=ASSI();return a.whats?`https://wa.me/${a.whats}?text=${encodeURIComponent(t+' Meu usuário é @'+(S.perfil.user||'')+'.')}`:'mailto:app.lumencatolico@gmail.com?subject=Assinatura%20do%20Lumen'};
+const zapBot=(rot,msg,cls)=>`<a class="btn ${cls||'pri'}" href="${esc(zapAss(msg))}" target="_blank" rel="noopener">${rot}</a>`;
+function precoHtml(){const a=ASSI();if(!a.on||a.livre)return '';const P=PRECO();
+ if(!a.vale)return lsGet('preco-ok')?'':`<div class="precoc"><button class="precox" data-a="precook" aria-label="Fechar aviso">×</button><b>O Lumen é grátis até ${esc(assDia(a.desde-1))}</b><span>Depois, a assinatura custa ${P.m} por mês${P.desc?`, e o primeiro mês sai por ${P.p}`:''}.</span><button class="lnk precol" data-a="assver">Como vai funcionar</button></div>`;
+ if(a.dias<0||a.dias>3)return '';
+ return `<div class="precoc"><b>${a.dias===0?'A sua assinatura termina hoje':`A sua assinatura termina em ${a.dias} ${a.dias===1?'dia':'dias'}`}</b><span>Renove quando quiser: os dias que faltam não se perdem.</span>${zapBot('Renovar por '+P.m,'Olá! Quero renovar a minha assinatura do Lumen.','precob')}</div>`}
+const assRegras=()=>`<p class="small">Nada é cobrado sozinho: a cada mês, você decide se renova. Desistiu? Em até 15 dias depois do primeiro pagamento, o valor volta inteiro.</p>`;
+function assinaHtml(){const a=ASSI();if(!a.on)return '';const P=PRECO(),preco=`${P.desc&&!a.n?`${P.p} no primeiro mês, depois ${P.m} por mês`:`${P.m} por mês`}`;
+ if(a.livre)return `<div class="sec" id="assina"><p><b>O seu acesso é uma cortesia.</b></p><p>Você usa o Lumen inteiro sem pagar.</p></div>`;
+ if(!a.vale)return `<div class="sec" id="assina"><p><b>O Lumen é grátis até ${esc(assDia(a.desde-1))}.</b></p><p>Depois: ${preco}. O pagamento é ${P.br?'por Pix':'combinado'} no WhatsApp do Lumen, e o app abre assim que for confirmado.</p>${assRegras()}</div>`;
+ return `<div class="sec" id="assina"><p><b>${a.ate>Date.now()?'Assinatura ativa até '+esc(assDia(a.ate)):'Assinatura terminada'}.</b></p><p>${P.m} por mês${P.br?', por Pix':''}. Renovando antes, os dias que faltam não se perdem.</p>${zapBot('Renovar pelo WhatsApp','Olá! Quero renovar a minha assinatura do Lumen.')}${assRegras()}</div>`}
+/* a tela trancada: aparece depois da entrada (a pessoa já tem a sua regra) ou quando a assinatura termina */
+function travaHtml(){const a=ASSI(),P=PRECO(),ms=mySaint()||saint('fatima'),volta=a.ate>0,nome=esc((S.perfil.nome||'').split(' ')[0]),avisou=lsGet('pagou')===today();
+ return `<section class="trv" aria-labelledby="trvt">${a.teste?'<button class="trvx" data-a="travafim">Sair desta visualização</button>':''}
+ <div class="trv-s" aria-hidden="true">${SP(ms)}</div>
+ <h1 id="trvt">${volta?`Que bom te ver${nome?', '+nome:''}.`:temRegra()?'A sua regra está pronta.':'Falta um passo.'}</h1>
+ <p class="trv-l">${volta?`A sua assinatura terminou em ${esc(assDia(a.ate))}. Tudo o que você guardou continua aqui.`:`${esc(ms.n)} já está ao seu lado${nome?', '+nome:''}. Para caminhar todos os dias, assine o Lumen.`}</p>
+ <div class="trv-p"><b>${a.n||!P.desc?P.m:P.p}</b><span>${a.n||!P.desc?'por mês':`no primeiro mês. Depois, ${P.m} por mês.`}</span></div>
+ ${zapBot(volta?'Renovar pelo WhatsApp':'Assinar pelo WhatsApp',volta?'Olá! Quero renovar a minha assinatura do Lumen.':'Olá! Quero assinar o Lumen.','pri trv-b')}
+ <ol class="trv-o"><li>O WhatsApp abre com a mensagem pronta. É só enviar.</li><li>${P.br?'Você recebe a chave e paga por Pix.':'Você recebe as formas de pagar em euro.'}</li><li>Quando o pagamento for confirmado, o app abre sozinho.</li></ol>
+ <button class="trv-pg" data-a="japaguei" ${avisou?'disabled':''}>${avisou?'Aviso enviado. Já vamos conferir.':'Já paguei'}</button>
+ ${assRegras()}
+ <p class="trv-f"><button class="lnk" data-a="travamenu" data-id="dados">Meus dados</button><button class="lnk" data-a="travamenu" data-id="conta">Conta</button><button class="lnk" data-a="ajuda">Ajuda</button></p></section>`}
 const SUP=()=>window.LUMEN_SUPORTE||{};
 function ajudaHtml(){const s=SUP();return `<div class="sec"><h3>Ajuda</h3><p class="small">Algo não funciona ou ficou difícil de entender? Conte aqui. A mensagem chega para quem cuida do Lumen, com o seu @nome de usuário.</p><div class="row"><button data-a="ajuda">Escrever uma mensagem</button>${s.whats?`<a class="btn" href="https://wa.me/${esc(s.whats)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${s.email?`<a class="btn" href="mailto:${esc(s.email)}">E-mail</a>`:''}</div></div>`}
 const ajudaSheet=()=>`<h2>Mensagem para o Lumen</h2><p class="small">Escreva o que aconteceu e em que tela. Não coloque nada da sua confissão.</p><textarea id="ajtx" maxlength="600" rows="5" placeholder="O que aconteceu?" aria-label="Mensagem"></textarea><input id="ajct" maxlength="80" placeholder="Se quiser resposta: seu WhatsApp ou e-mail (opcional)" aria-label="Contato para resposta (opcional)"><p class="small">O contato só é enviado se você escrever aqui.</p><p class="obmsg" id="ajmsg" role="alert"></p><div class="row"><button class="pri" data-a="ajudaenv">Enviar</button></div>`;
@@ -1953,7 +1975,8 @@ function obCaminhoHtml(){const P=obPlano(),E=EN(),sel=saint(OB.santo);
 /* ================= AÇÕES ================= */
 const A={};
 A.precook=()=>{lsSet('preco-ok',today());const c=$('.precoc');if(c)c.remove()};
-A.precover=()=>{setTimeout(()=>{const e=$('#assina');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},450)};
+A.assver=()=>menuAbre('assina');A.travamenu=b=>menuAbre(b.dataset.id);A.travafim=()=>window.LUMEN.verTravaFim();
+A.japaguei=async b=>{b.disabled=true;b.textContent='Enviando…';const ok=await window.LUMEN.avisaPago();if(ok){if(!ASSI().teste)lsSet('pagou',today());b.textContent='Aviso enviado. Já vamos conferir.'}else{b.disabled=false;b.textContent='Já paguei';toast('Não foi possível avisar agora. Confira a internet.')}};
 A.ajuda=()=>openSheet(ajudaSheet);
 A.ajudaenv=async b=>{const t=(($('#ajtx')||{}).value||'').trim(),c=(($('#ajct')||{}).value||'').trim(),m=$('#ajmsg');if(t.length<5){if(m)m.textContent='Escreva um pouco mais sobre o que aconteceu.';return}
  if(!(window.LUMEN&&window.LUMEN.ajudaEnviar)){if(m)m.textContent='Sem conexão com a nuvem agora. Tente de novo com internet.';return}

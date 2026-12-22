@@ -1712,6 +1712,21 @@ html.adv .hero::before{content:"";position:absolute;inset:0 0 auto;height:150px;
 .brvc svg{width:13px;height:13px;flex:none}
 .brvi{width:92px;height:auto;flex:none;border-radius:3px 8px 8px 3px}
 .brvn{display:flex;gap:10px;align-items:flex-start;margin-top:18px}.brvn svg{width:20px;height:20px;flex:none;margin-top:2px}
+/* assinatura: a tela trancada e os avisos */
+html.trava :is(#tabs,#mbtn,#head,#noel){display:none!important}
+.trv{max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 4px 40px;text-align:center}
+.trv-s{position:relative;pointer-events:none;width:128px;margin:0 auto 16px}.trv-s::before{content:"";position:absolute;inset:-34% -46%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 15%,transparent),transparent)}.trv-s svg{position:relative;display:block;width:100%;height:auto}
+.trv h1{font-size:clamp(31px,8.4vw,40px);margin:0 0 10px;letter-spacing:-.01em}
+.trv-l{font-size:17px;color:var(--mute);margin:0 auto 22px;max-width:34ch;text-wrap:pretty}
+.trv-p{margin:0 0 16px}.trv-p b{display:block;font-family:var(--fv);font-weight:500;font-size:46px;line-height:1.05}.trv-p span{font-size:15.5px;color:var(--mute)}
+.btn.trv-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;font-size:17px;text-decoration:none}
+.trv-o{text-align:left;margin:24px 0 18px;padding:0 0 0 22px;font-size:15.5px;line-height:1.5}.trv-o li{padding:5px 0 5px 4px}.trv-o li::marker{color:var(--mute);font-weight:600}
+.trv-pg{width:100%;margin-bottom:16px}
+.trv-f{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin-top:20px}.trv-f .lnk{min-height:44px;margin:0;display:inline-flex;align-items:center}
+.trvx{margin:0 auto 22px;display:block}
+.precoc .precob{align-self:flex-start;margin-top:10px}.precoc .lnk.precol{align-self:flex-start;margin:0;min-height:44px;padding:0}
+.modpg h4{margin:16px 0 2px;font-size:15px}
+.aviso+.precoc{margin-top:12px}
 .bibq{margin-top:22px}
 /* aprender: a Pergunta do dia */
 .pg{padding:26px 0 24px;border-bottom:1px solid var(--line)}

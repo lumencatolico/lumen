@@ -21,10 +21,25 @@ service cloud.firestore {
       allow update, delete: if dono();
       allow delete: if entrou() && mail() == email;
     }
-    // Chave dos livros: todo mundo que entrou com a conta Google (biblioteca aberta para todos desde 15/12/2026).
+    // Chave dos livros: todo mundo que entrou com a conta Google; com a cobrança ligada, só quem está em dia.
     match /livros/{doc=**} {
-      allow read: if entrou();
+      allow read: if entrou() && (!cobra() || emDia());
       allow write: if dono();
+    }
+    // Assinatura: config/assina liga e desliga a cobrança. Cada pessoa lê só a própria linha; só o dono libera.
+    function cfgAssina() { return /databases/$(database)/documents/config/assina; }
+    function minhaAssina() { return /databases/$(database)/documents/assina/$(request.auth.uid); }
+    function cobra() { return exists(cfgAssina()) && get(cfgAssina()).data.on == true && request.time.toMillis() >= get(cfgAssina()).data.desde; }
+    function emDia() { return liberado() || (exists(minhaAssina()) && get(minhaAssina()).data.ate > request.time.toMillis()); }
+    match /assina/{uid} {
+      allow get: if dono() || (entrou() && request.auth.uid == uid);
+      allow list: if dono();
+      allow create, update: if dono();
+      allow delete: if dono() || (entrou() && request.auth.uid == uid);
+    }
+    // Conta do mês: quantos pagaram e como. Só o dono.
+    match /pagos/{mes} {
+      allow read, write: if dono();
     }
     // Dados de cada pessoa: só ela lê e grava.
     match /users/{uid}/{doc=**} {

@@ -1,5 +1,5 @@
 /* Lumen: funciona sem internet. Guarda o app no aparelho e serve os arquivos enviados só neste aparelho. */
-const V='lumen-v76';
+const V='lumen-v77';
 const CORE=['arte/santos.webp','privacidade.html','fontes/newsreader-latin-opsz-normal.woff2','fontes/newsreader-latin-opsz-italic.woff2','fontes/figtree-latin-400-normal.woff2','fontes/figtree-latin-600-normal.woff2','fontes/figtree-latin-700-normal.woff2','fontes/eb-garamond-latin-500-normal.woff2','fontes/eb-garamond-latin-500-italic.woff2','./','index.html','manifest.webmanifest','js/config.js','js/cloud.js','js/app.js','js/data.js','js/exame.js','js/examedia.js','js/arte.js','js/natal.js','js/quaresma.js','js/vitrais.js','js/perguntas.js','js/entrada.js','js/progresso.js','js/frases.js','vitrais/fund.svg','vitrais/ora.svg','vitrais/pad.svg','vitrais/natal.svg','js/selo.js','js/es.js','js/sprites.js','js/reacoes.js','js/cena.js','js/noel.js','js/belem.js','js/filtro.js','js/falas.js','livros/index.json','livros/confissoes.jpg','livros/spe-salvi.jpg','livros/catecismo-maior-de-sao-pio-x.jpg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const CDN=['www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
