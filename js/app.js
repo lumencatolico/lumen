@@ -184,16 +184,18 @@ const IC={
 ,marca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',enviar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',outra:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>'};
 
 /* ---------- rotas ---------- */
-const GROUPS=[['hoje','Hoje',['hoje']],['rezar','Rezar',['terco','via','novenas','oracoes','intencoes','diario','meditacao']],['confissao','Confissão',['confissao']],['estudo','Estudo',['vitrais','biblioteca','citacoes','escrituras','criadores']],['caminho','Caminho',['caminho','progresso']],['voce','Você',['voce','santos']]];
-const RN={vitrais:'Vitrais',hoje:'Hoje',terco:'Terço',via:'Via-Sacra',novenas:'Novenas',oracoes:'Orações',intencoes:'Intenções',diario:'Diário',meditacao:'Meditação',confissao:'Confissão',biblioteca:'Biblioteca',citacoes:'Citações',escrituras:'Escrituras',criadores:'Criadores',voce:'Perfil',santos:'Santos',caminho:'Caminho',progresso:'Seu progresso'};
-const ALIAS={inicio:'hoje',oracao:'intencoes',canais:'criadores'};
+const GROUPS=[['hoje','Hoje',['hoje']],['rezar','Rezar',['terco','via','novenas','oracoes','intencoes','diario','meditacao']],['confissao','Confissão',['confissao']],['estudo','Estudo',['aprender','biblioteca','vitrais','escrituras','citacoes']],['caminho','Caminho',['caminho','progresso']],['voce','Você',['voce','santos']]];
+/* páginas que moram dentro de outra: sem botão próprio no alto, com volta */
+const DENTRO={escrituras:'biblioteca',citacoes:'biblioteca'};
+const RN={aprender:'Aprender',vitrais:'Vitrais',hoje:'Hoje',terco:'Terço',via:'Via-Sacra',novenas:'Novenas',oracoes:'Orações',intencoes:'Intenções',diario:'Diário',meditacao:'Meditação',confissao:'Confissão',biblioteca:'Biblioteca',citacoes:'Citações',escrituras:'Escrituras',voce:'Perfil',santos:'Santos',caminho:'Caminho',progresso:'Seu progresso'};
+const ALIAS={inicio:'hoje',oracao:'intencoes',canais:'aprender',criadores:'aprender',estudo:'aprender'};
 const cur=()=>{let h=location.hash.slice(1);h=ALIAS[h]||h;return RN[h]?h:'hoje'};
 const groupOf=r=>GROUPS.find(g=>g[2].includes(r));
 const lastSub=lsGet('lastsub')||{};
 let FIRST=true,ANIMNOW=false;
 /* ----- falas do Lumen: escolhidas pelo momento (aba, hora, tempo litúrgico, sequência, volta, aniversário, festa do santo) ----- */
 const FALAS=window.LUMEN_FALAS||{};
-const ABAS_FALA=['hoje','terco','via','novenas','oracoes','intencoes','diario','meditacao','confissao','biblioteca','citacoes','escrituras','criadores','voce','santos'];
+const ABAS_FALA=['hoje','terco','via','novenas','oracoes','intencoes','diario','meditacao','confissao','biblioteca','citacoes','escrituras','voce','santos'];
 function visitas(){let v=lsGet('visitas')||[];const t=today();if(v[v.length-1]!==t){v.push(t);v=v.slice(-150);lsSet('visitas',v)}return v}
 function sequencia(){const v=new Set(visitas());let n=0,d=agora();while(v.has(dkey(d))){n++;d=addD(d,-1)}return n}
 function sumiu(){const v=visitas();if(v.length<2)return 0;const a=new Date(v[v.length-2]+'T12:00:00'),b=new Date(v[v.length-1]+'T12:00:00');return Math.round((b-a)/864e5)}
@@ -223,9 +225,9 @@ function falaDe(r){const seq=sequencia(),pools=[];const add=(k,w)=>{if(FALAS[k]&
   rec.push(id);lsSet('falarec',rec.slice(-120));return {k,txt}}
  return null}
 let FALA={r:'',f:null};
-const SELO_R=['oracoes','intencoes','confissao','biblioteca']; // estas telas já trazem a citação de um santo
-const FALA_M={hoje:'Para hoje',terco:'Terço',via:'Via-Sacra',novenas:'Novenas',oracoes:'Oração',intencoes:'Intenções',diario:'Diário',meditacao:'Meditação',confissao:'Confissão',biblioteca:'Leitura',citacoes:'Citações',escrituras:'Escrituras',criadores:'Formação',voce:'Seu caminho',santos:'Santos',manha:'Manhã',tarde:'Tarde',noite:'Noite',madrugada:'Madrugada',advento:'Advento',natal:'Natal',quaresma:'Quaresma',pascoa:'Tempo pascal',comum:'Tempo comum',volta:'Que bom que voltou',firme:'Dias seguidos',domingo:'Domingo',aniver:'Seu aniversário',festa:'Festa do seu santo',espera:'Enquanto espera',entrada:'Lumen'};
-const FALA_P={hoje:'A santidade se constrói no dia comum. Esta frase é um empurrão para hoje.',terco:'O terço medita a vida de Jesus com os olhos de Maria: cinco mistérios, cada um com dez Ave-Marias.',via:'A Via-Sacra acompanha Jesus em 14 estações, do julgamento ao sepulcro. É rezada sobretudo às sextas e na Quaresma.',novenas:'Novena são nove dias de oração por uma intenção, como os apóstolos que rezaram com Maria à espera do Espírito Santo.',oracoes:'As orações da Igreja ensinam a rezar quando faltam palavras. Rezadas com atenção, viram conversa com Deus.',intencoes:'Rezar pelos outros é uma obra de misericórdia. Anotar ajuda a cumprir a promessa de rezar.',diario:'Escrever o que Deus fez no dia ajuda a perceber a graça e a ver o caminho com o tempo.',meditacao:'Meditar é ler devagar e deixar uma palavra de Deus descer ao coração. O silêncio é o primeiro passo.',confissao:'Na confissão, Cristo perdoa pelo padre. Basta o arrependimento, dizer os pecados e cumprir a penitência.',biblioteca:'Estudar a fé ajuda a amar o que se crê e a responder a quem pergunta.',citacoes:'Frases guardadas viram companhia nos dias difíceis. Releia as suas.',escrituras:'A Bíblia é Palavra de Deus escrita por autores humanos inspirados. A Igreja ensina a lê-la junto com a Tradição.',criadores:'Bons conteúdos ajudam na formação, mas não substituem a oração, os sacramentos e o estudo.',voce:'Os números mostram constância, não santidade. Servem para você não desistir.',santos:'Os santos estão vivos em Deus e rezam por nós. Pedir a ajuda deles é pedir a oração de um amigo.',manha:'Oferecer o dia logo cedo coloca tudo o que vem depois nas mãos de Deus.',tarde:'Uma pausa no meio do dia, como o Angelus ao meio-dia ou a Hora da Misericórdia às 15h, devolve o dia a Deus.',noite:'À noite, o exame de consciência é rever o dia: agradecer, ver onde falhou e pedir perdão.',madrugada:'Rezar um pouco e descansar também é confiar. O sono faz parte do cuidado de Deus com você.',advento:'O Advento são as quatro semanas antes do Natal: tempo de preparar o coração para a vinda de Cristo.',natal:'No Natal, Deus se fez homem em Jesus. O tempo do Natal vai até o Batismo do Senhor.',quaresma:'A Quaresma são 40 dias de preparação para a Páscoa, com oração, jejum e esmola.',pascoa:'O tempo pascal são 50 dias de festa pela Ressurreição, da Páscoa até Pentecostes.',comum:'O tempo comum é a maior parte do ano: tempo de crescer na fé no dia a dia. A cor da liturgia é o verde.',volta:'Voltar é sempre possível. Deus não conta as faltas: espera o retorno.',firme:'Constância é virtude: repetir o bem todos os dias faz dele um hábito.',domingo:'O domingo é o dia da Ressurreição. Ir à Missa é o primeiro mandamento da Igreja.',aniver:'Cada ano de vida é um dom de Deus. Agradecer é a melhor forma de comemorar.',festa:'Em geral, a festa de um santo lembra o dia em que ele entrou no céu. É um bom dia para pedir a sua intercessão.',espera:'Seu pedido de acesso foi enviado ao moderador. Enquanto isso, o resto do app está aberto.',entrada:'Lumen quer dizer luz, em latim.'};
+const SELO_R=['aprender','oracoes','intencoes','confissao','biblioteca']; // estas telas já trazem a citação de um santo
+const FALA_M={hoje:'Para hoje',terco:'Terço',via:'Via-Sacra',novenas:'Novenas',oracoes:'Oração',intencoes:'Intenções',diario:'Diário',meditacao:'Meditação',confissao:'Confissão',biblioteca:'Leitura',citacoes:'Citações',escrituras:'Escrituras',voce:'Seu caminho',santos:'Santos',manha:'Manhã',tarde:'Tarde',noite:'Noite',madrugada:'Madrugada',advento:'Advento',natal:'Natal',quaresma:'Quaresma',pascoa:'Tempo pascal',comum:'Tempo comum',volta:'Que bom que voltou',firme:'Dias seguidos',domingo:'Domingo',aniver:'Seu aniversário',festa:'Festa do seu santo',espera:'Enquanto espera',entrada:'Lumen'};
+const FALA_P={hoje:'A santidade se constrói no dia comum. Esta frase é um empurrão para hoje.',terco:'O terço medita a vida de Jesus com os olhos de Maria: cinco mistérios, cada um com dez Ave-Marias.',via:'A Via-Sacra acompanha Jesus em 14 estações, do julgamento ao sepulcro. É rezada sobretudo às sextas e na Quaresma.',novenas:'Novena são nove dias de oração por uma intenção, como os apóstolos que rezaram com Maria à espera do Espírito Santo.',oracoes:'As orações da Igreja ensinam a rezar quando faltam palavras. Rezadas com atenção, viram conversa com Deus.',intencoes:'Rezar pelos outros é uma obra de misericórdia. Anotar ajuda a cumprir a promessa de rezar.',diario:'Escrever o que Deus fez no dia ajuda a perceber a graça e a ver o caminho com o tempo.',meditacao:'Meditar é ler devagar e deixar uma palavra de Deus descer ao coração. O silêncio é o primeiro passo.',confissao:'Na confissão, Cristo perdoa pelo padre. Basta o arrependimento, dizer os pecados e cumprir a penitência.',biblioteca:'Estudar a fé ajuda a amar o que se crê e a responder a quem pergunta.',citacoes:'Frases guardadas viram companhia nos dias difíceis. Releia as suas.',escrituras:'A Bíblia é Palavra de Deus escrita por autores humanos inspirados. A Igreja ensina a lê-la junto com a Tradição.',voce:'Os números mostram constância, não santidade. Servem para você não desistir.',santos:'Os santos estão vivos em Deus e rezam por nós. Pedir a ajuda deles é pedir a oração de um amigo.',manha:'Oferecer o dia logo cedo coloca tudo o que vem depois nas mãos de Deus.',tarde:'Uma pausa no meio do dia, como o Angelus ao meio-dia ou a Hora da Misericórdia às 15h, devolve o dia a Deus.',noite:'À noite, o exame de consciência é rever o dia: agradecer, ver onde falhou e pedir perdão.',madrugada:'Rezar um pouco e descansar também é confiar. O sono faz parte do cuidado de Deus com você.',advento:'O Advento são as quatro semanas antes do Natal: tempo de preparar o coração para a vinda de Cristo.',natal:'No Natal, Deus se fez homem em Jesus. O tempo do Natal vai até o Batismo do Senhor.',quaresma:'A Quaresma são 40 dias de preparação para a Páscoa, com oração, jejum e esmola.',pascoa:'O tempo pascal são 50 dias de festa pela Ressurreição, da Páscoa até Pentecostes.',comum:'O tempo comum é a maior parte do ano: tempo de crescer na fé no dia a dia. A cor da liturgia é o verde.',volta:'Voltar é sempre possível. Deus não conta as faltas: espera o retorno.',firme:'Constância é virtude: repetir o bem todos os dias faz dele um hábito.',domingo:'O domingo é o dia da Ressurreição. Ir à Missa é o primeiro mandamento da Igreja.',aniver:'Cada ano de vida é um dom de Deus. Agradecer é a melhor forma de comemorar.',festa:'Em geral, a festa de um santo lembra o dia em que ele entrou no céu. É um bom dia para pedir a sua intercessão.',espera:'Seu pedido de acesso foi enviado ao moderador. Enquanto isso, o resto do app está aberto.',entrada:'Lumen quer dizer luz, em latim.'};
 const falasSalvas=()=>lsGet('falas-salvas')||[];
 function lumenFala(r,nova){if(nova||FALA.r!==r)FALA={r,f:falaDe(r)};const f=FALA.f;if(!f)return '';
  const m=f.txt.match(/^(.*?)("[^"]+")\s*(\([^)]+\))(.*)$/);let wi=0;
@@ -247,8 +249,8 @@ function render(anim){ANIMNOW=!!anim;if(anim)document.documentElement.classList.
  const r=cur(),g=groupOf(r),gi=GROUPS.indexOf(g);
  lastSub[g[0]]=r;lsSet('lastsub',lastSub);
  document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);
- $('#tabs .in').innerHTML=`<span class="pill" style="transform:translateX(${gi*100}%)"></span>`+GROUPS.map(([k,n,rs])=>`<a href="#${lastSub[k]&&rs.includes(lastSub[k])?lastSub[k]:rs[0]}" class="${k===g[0]?'on':''}" ${k===g[0]?'aria-current="page"':''}>${IC[k]}<span>${n}</span></a>`).join('');
- $('#head').innerHTML=(r==='hoje'?heroHtml(anim&&FIRST):`${r==='vitrais'?'':tabArteHtml(g[0])}<div class="top"><h1>${g[1]}</h1></div>${g[2].length>1?`<div class="chips">${g[2].map(x=>`<a href="#${x}" class="${x===r?'on':''}">${RN[x]}</a>`).join('')}</div>`:''}`)+(r==='vitrais'||SELO_R.includes(r)?'':lumenFala(r,anim));
+ $('#tabs .in').innerHTML=`<span class="pill" style="transform:translateX(${gi*100}%)"></span>`+GROUPS.map(([k,n,rs])=>`<a href="#${k!=='estudo'&&lastSub[k]&&rs.includes(lastSub[k])?lastSub[k]:rs[0]}" class="${k===g[0]?'on':''}" ${k===g[0]?'aria-current="page"':''}>${IC[k]}<span>${n}</span></a>`).join('');
+ $('#head').innerHTML=(r==='hoje'?heroHtml(anim&&FIRST):`${r==='vitrais'?'':tabArteHtml(g[0])}<div class="top"><h1>${g[1]}</h1></div>${g[2].length>1?`<div class="chips">${g[2].filter(x=>!DENTRO[x]).map(x=>`<a href="#${x}" class="${x===r||x===DENTRO[r]?'on':''}">${RN[x]}</a>`).join('')}</div>`:''}${DENTRO[r]?`<a class="dvolta" href="#${DENTRO[r]}"><span aria-hidden="true">‹</span> ${RN[DENTRO[r]]}</a>`:''}`)+(r==='vitrais'||SELO_R.includes(r)?'':lumenFala(r,anim));
 if(r==='mod'&&!(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod())){location.hash='#hoje';return}
  const m=$('#view');m.innerHTML=r==='confissao'&&libLocked()&&window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml('confissao'):V[r]();if(window.LUMEN&&window.LUMEN.esperaLiga)window.LUMEN.esperaLiga();if(r==='mod'&&window.LUMEN.modFill)window.LUMEN.modFill();if(r==='vitrais')vitLiga();
  if(anim){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(render.t);render.t=setTimeout(()=>{m.classList.remove('enter');document.documentElement.classList.remove('anim')},1700);if(r==='voce')countUp()}
@@ -478,9 +480,6 @@ V.caminho=()=>{
  ${anoSec()}${comIgrejaHtml()}
  <div class="sec"><p class="small">A regra não é voto nem promessa a Deus: é um apoio. O Lumen não substitui o diretor espiritual. Mostre a sua ao seu confessor e ajuste com ele.</p><button class="lnk" data-a="rgq" data-id="0">Refazer as perguntas</button></div>`};
 const anoSec=()=>`<div class="sec"><h2 style="margin:0 0 8px">O ano da Igreja</h2>${anoIgreja()}</div>`;
-const estudoAtalhos=()=>`<div class="sec"><h2 style="margin:0 0 8px">Estudo</h2><div class="quick estq">
- <a href="#biblioteca">${IC.estudo}<b>Biblioteca</b><span>Livros para ler aqui</span></a><a href="#escrituras">${IC.estudo}<b>Escrituras</b><span>Um capítulo por dia</span></a>
- <a href="#citacoes">${IC.estudo}<b>Citações</b><span>O que você guardou</span></a><a href="#criadores">${IC.estudo}<b>Criadores</b><span>Vídeos católicos</span></a></div></div>`;
 /* perguntas: o santo pergunta, uma por tela */
 let RQ=null;
 const RQSV={vida:{conhecendo:0,voltando:0,vezes:1,dia:2,firme:3},tempo:{'5':0,'15':1,'30':2,'60':3}};
@@ -598,7 +597,7 @@ V.hoje=()=>{
   <a href="#terco">${IC.rezar}<b>Santo Terço</b><span>Mistérios ${mist.toLowerCase()}, ${terStreak()} ${terStreak()===1?'dia seguido':'dias seguidos'}</span></a>
   <a href="#confissao">${IC.confissao}<b>Exame de consciência</b><span>${S.con.last?'Última confissão '+lastTxt():'Prepare sua confissão'}${conCount()?', '+conCount()+(conCount()>1?' itens na lista':' item na lista'):''}</span></a>
   <a href="#meditacao">${IC.vela}<b>Meditar</b><span>${last7(S.med.log).reduce((a,x)=>a+x.min,0)} min nesta semana</span></a>
-  ${lendo?`<a href="#biblioteca" data-a="${lendo.txt?'read':'bopen'}" data-id="${esc(lendo.id)}">${IC.estudo}<b>Continuar leitura</b><span>${esc(lendo.tit)}${lendo.pos?', '+Math.round((lendo.pos.p||0)*100)+'%':''}</span></a>`:`<a href="#biblioteca">${IC.estudo}<b>Biblioteca</b><span>Livros revisados para ler aqui</span></a>`}
+  ${lendo?`<a href="#biblioteca" data-a="${lendo.txt?'read':'bopen'}" data-id="${esc(lendo.id)}">${IC.estudo}<b>Continuar leitura</b><span>${esc(lendo.tit)}${lendo.pos?', '+Math.round((lendo.pos.p||0)*100)+'%':''}</span></a>`:`<a href="#aprender">${IC.estudo}<b>Pergunta do dia</b><span>${perguntouHoje()?'Já respondida hoje':'Dois minutos de estudo'}</span></a>`}
  </div>
  <div class="sec"><h3>Próximas festas</h3>${nextFeasts(3).map(({s,d})=>`<div class="saintrow" style="padding:8px 0;cursor:pointer" data-a="saint" data-id="${s.id}">${SP(s,'width:40px')}<div style="flex:1"><b>${esc(s.n)}</b><br><span class="small">${esc(fmtDM(d))}, ${esc(s.d.charAt(0).toLowerCase()+s.d.slice(1))}</span></div></div>`).join('')}<p style="margin:10px 0 0"><a href="#santos">Ver todos os santos</a></p></div>`;
 };
@@ -617,7 +616,7 @@ const FOTO_N=120,fotoSt=s=>{const i=D.santos.indexOf(s);if(D.santos.length!==FOT
  const avista=new IntersectionObserver(es=>{es.forEach(e=>{const c=e.target.querySelector('.foto');if(!c)return;if(e.isIntersecting)vis.add(c);else{vis.delete(c);foto(c)}});vive()});
  addEventListener('scroll',()=>{rol=performance.now()},{passive:true,capture:true});
  let p=0;new MutationObserver(()=>{if(!p){p=1;requestAnimationFrame(()=>{p=0;for(const c of vis)if(!c.isConnected)vis.delete(c);document.querySelectorAll('.foto:not([data-l])').forEach(c=>{c.dataset.l='1';avista.observe(c.closest('.sc')||c.parentNode)})})}}).observe(document.documentElement,{childList:true,subtree:true})})();
-const saintFilters=()=>`<input class="search" type="search" placeholder="Buscar santo, padroeiro, causa" value="${esc(SQ)}" data-i="sq" aria-label="Buscar santo"><div class="seg segs">${D.grupos.map(([k,n])=>`<button data-a="sf" data-id="${k}" class="${SF===k?'on':''}">${n} <span class="small">${k==='todos'?D.santos.length:D.santos.filter(s=>s.tags.includes(k)).length}</span></button>`).join('')}<button data-a="sf" data-id="selo" class="${SF==='selo'?'on':''}">Selo dourado <span class="small">${Object.keys(D.selo||{}).length}</span></button>${Object.keys(S.cam||{}).length?`<button data-a="sf" data-id="cam" class="${SF==='cam'?'on':''}">Em caminhada <span class="small">${Object.keys(S.cam).length}</span></button>`:''}</div>`;
+const saintFilters=()=>`<input class="search" type="search" placeholder="Buscar santo, padroeiro, causa" value="${esc(SQ)}" data-i="sq" aria-label="Buscar santo"><div class="seg segs">${D.grupos.map(([k,n])=>`<button data-a="sf" data-id="${k}" class="${SF===k?'on':''}">${n} <span class="small">${k==='todos'?D.santos.length:D.santos.filter(s=>s.tags.includes(k)).length}</span></button>`).join('')}<button data-a="sf" data-id="selo" class="${SF==='selo'?'on':''}">Selo dourado <span class="small">${Object.keys(D.selo||{}).length}</span></button>${Object.keys(S.cam||{}).some(saint)?`<button data-a="sf" data-id="cam" class="${SF==='cam'?'on':''}">Em caminhada <span class="small">${Object.keys(S.cam).filter(saint).length}</span></button>`:''}</div>`;
 /* ----- caminhada com os santos ----- */
 const CAMN=[['Conhecer','Saber quem é e o que viveu'],['Conviver','Rezar com ele e imitar sua virtude'],['Aprofundar','Estudar, perseverar e guardar o que aprendeu']];
 const ehEla=s=>s.g==='m'||/^(Santa|Nossa Senhora|Beata|Imaculada)/.test(s.n);
@@ -1080,30 +1079,36 @@ V.escrituras=()=>{const [ref,txt]=verseFor(0),pl=D.planos[S.esc.plano]?S.esc.pla
  ${livros.map(([ab,n,nm])=>`<h3 style="margin-top:16px">${esc(nm)}</h3><div class="caps">${[...Array(n)].map((_,i)=>`<button data-a="cap" data-id="${ab}-${i+1}" class="${S.esc.lidos[ab+'-'+(i+1)]?'f':''}" aria-pressed="${!!S.esc.lidos[ab+'-'+(i+1)]}" aria-label="${esc(nm)} ${i+1}">${i+1}</button>`).join('')}</div>`).join('')}</div>
  <div class="sec"><h3>Versículos dos últimos dias</h3>${[1,2,3,4,5,6].map(o=>{const [r,tx]=verseFor(o);return `<p><span class="ref">${esc(r)}</span> ${esc(tx)}</p>`}).join('')}</div>`};
 
-/* ----- criadores ----- */
-let CRT=lsGet('critab')||'depois',CRF='';
-const ytId=u=>{const m=/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/.exec(u||'');return m?m[1]:null};
-const sugAll=()=>D.canais.flatMap(([cat,cs])=>cs.map(([n,d,l])=>({nome:n,desc:d,lang:l,cat,url:'https://www.youtube.com/results?search_query='+encodeURIComponent(n)})));
-const seguidos=()=>[...sugAll().filter(c=>(S.can.seg||[]).includes(c.nome)),...S.can.mine.map(x=>({nome:x.nome,desc:x.cat,cat:x.cat,url:x.url,mine:x.id}))];
-const vids=()=>S.can.vids||(S.can.vids=[]);
-const curDate=d=>parseD(d).toLocaleDateString(D.LOC||'pt-BR',{day:'numeric',month:'short'});
-function vidCard(v){const yt=ytId(v.url),vis=v.st==='visto';
- return `<div class="vid ${vis?'vis':''}"><a class="vth" href="${esc(httpsOk(v.url)?v.url:'#')}" target="_blank" rel="noopener" aria-label="Abrir o vídeo ${esc(v.tit)}">${yt?`<img class="vimg" src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy">`:''}<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></a>
- <div class="vinfo"><b>${esc(v.tit)}</b><span class="small">${v.cri?esc(v.cri)+', ':''}${vis?'assistido em '+esc(curDate(v.vis)):'guardado em '+esc(curDate(v.add))}</span>
- ${vis?`<div class="stars" role="radiogroup" aria-label="Sua nota">${[1,2,3,4,5].map(n=>`<button role="radio" aria-checked="${v.nota===n}" aria-label="${n} de 5" data-a="vidnota" data-id="${v.id}:${n}" class="${n<=(v.nota||0)?'on':''}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/></svg></button>`).join('')}</div>
-  <input data-i="vidobs" data-id="${v.id}" value="${esc(v.obs||'')}" placeholder="O que ficou deste vídeo (opcional)" aria-label="Anotação sobre o vídeo">`:''}
- <div class="row" style="margin-top:8px">${vis?`<button data-a="viddepois" data-id="${v.id}">Voltar para assistir depois</button>`:`<button class="pri" data-a="vidvisto" data-id="${v.id}">Já assisti</button>`}<button data-a="viddel" data-id="${v.id}">Remover</button></div></div></div>`}
-V.criadores=()=>{const L=vids(),dep=L.filter(v=>v.st!=='visto'),vis=L.filter(v=>v.st==='visto'),seg=seguidos();
- const tabs=`<div class="seg crt" role="tablist">${[['depois','Assistir depois',dep.length],['vistos','Assistidos',vis.length],['criadores','Criadores',seg.length]].map(([k,n,c])=>`<button role="tab" aria-selected="${CRT===k}" data-a="crt" data-id="${k}" class="${CRT===k?'on':''}">${n} <span class="small">${c}</span></button>`).join('')}</div>`;
- const opts=`<option value="">Criador (opcional)</option>${seg.map(c=>`<option>${esc(c.nome)}</option>`).join('')}`;
- if(CRT==='depois')return tabs+`<div class="sec"><h3>Guardar um vídeo</h3><div class="grid2"><input id="vu" type="url" inputmode="url" placeholder="Cole o link do vídeo" aria-label="Link do vídeo"><input id="vt" placeholder="Título (opcional)" aria-label="Título do vídeo"><select id="vc" aria-label="Criador">${opts}</select></div><div class="row" style="margin-top:10px"><button class="pri" data-a="vidadd">Guardar para assistir depois</button></div></div>
- ${dep.length?dep.slice().reverse().map(vidCard).join(''):'<p class="empty">Nada para assistir depois. Cole aqui o link de um vídeo que você quer ver com calma.</p>'}`;
- if(CRT==='vistos'){const cr=[...new Set(vis.map(v=>v.cri).filter(Boolean))],fl=vis.filter(v=>!CRF||v.cri===CRF);
-  return tabs+(cr.length>1?`<div class="seg">${['',...cr].map(c=>`<button data-a="crf" data-id="${esc(c)}" class="${CRF===c?'on':''}">${c?esc(c):'Todos'}</button>`).join('')}</div>`:'')+(fl.length?fl.slice().sort((a,b)=>(b.vis||'').localeCompare(a.vis||'')).map(vidCard).join(''):'<p class="empty">Quando você marcar um vídeo como assistido, ele aparece aqui com a sua nota e o que ficou dele.</p>')}
- const segs=new Set(S.can.seg||[]);
- return tabs+`<div class="sec"><h3>Quem você segue</h3>${seg.length?seg.map(c=>{const n=L.filter(v=>v.cri===c.nome).length;return `<div class="chn"><a href="${esc(httpsOk(c.url)?c.url:'#')}" target="_blank" rel="noopener"><b>${esc(c.nome)}</b></a>${c.lang?` <span class="tag g-leve">${c.lang}</span>`:''}<br><span class="small">${esc((c.desc||'').replace(/\.$/,''))}${n?`. ${n} ${n>1?'vídeos':'vídeo'} na sua lista`:''}</span><div class="row" style="margin-top:6px">${c.mine?`<button data-a="candel" data-id="${esc(c.mine)}">Remover</button>`:`<button data-a="cseg" data-id="${esc(c.nome)}">Deixar de seguir</button>`}</div></div>`}).join(''):'<p class="empty">Siga criadores abaixo para escolhê-los ao guardar um vídeo.</p>'}</div>
- ${D.canais.map(([cat,cs])=>{const rest=cs.filter(([n])=>!segs.has(n));return rest.length?`<div class="sec"><h3>${esc(cat)}</h3>${rest.map(([n,d,l])=>`<div class="chn"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n)}" target="_blank" rel="noopener"><b>${esc(n)}</b></a> <span class="tag g-leve">${l}</span><br><span class="small">${esc(d)}</span><div class="row" style="margin-top:6px"><button data-a="cseg" data-id="${esc(n)}">Seguir</button></div></div>`).join('')}</div>`:''}).join('')}
- <div class="sec"><h3>Adicionar criador</h3><div class="grid2"><input id="cn" placeholder="Nome do criador" aria-label="Nome do criador"><input id="cu" placeholder="https://www.youtube.com/@…" aria-label="Link do canal"><select id="cc" aria-label="Categoria">${D.canais.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select></div><div class="row" style="margin-top:10px"><button class="pri" data-a="canadd">Adicionar criador</button></div><p class="small">Sugestões de partida. Confira cada canal antes de seguir.</p></div>`};
+/* ----- aprender: a Pergunta do dia (js/perguntas.js) e o que a pessoa deixou pela metade -----
+   S.cam.perg = {v:{id:{d:dia, ok:1 já sabia | 0 aprendi, n:vezes, r:dia de rever}}, dias:{dia:1}}. Uma pergunta nova por vez, na ordem da lista;
+   o que a pessoa aprendeu agora volta para rever em 3, 10 e 30 dias. */
+const PERGS=()=>(D.perguntas&&D.perguntas.lista)||[],PERG=()=>{const p=S.cam.perg=S.cam.perg||{};p.v=p.v||{};p.dias=p.dias||{};return p};
+const perguntouHoje=()=>!!(S.cam.perg&&S.cam.perg.dias&&S.cam.perg.dias[today()]);
+const pergDe=id=>PERGS().find(x=>x[0]===id),pergNova=()=>PERGS().find(x=>!PERG().v[x[0]]);
+const pergRever=()=>{const v=PERG().v,t=today();return PERGS().filter(x=>v[x[0]]&&v[x[0]].r&&v[x[0]].r<=t&&v[x[0]].d!==t).sort((a,b)=>v[a[0]].r<v[b[0]].r?-1:1)[0]};
+let PQ=null; /* {id, ab: resposta aberta} */
+const PSEMI=[3,10,30];
+const pergResp=x=>`<p class="pgr">${esc(x[3])}</p><p class="pgl">${esc(x[4])}</p><p class="small pgf">Para ir mais fundo: Catecismo da Igreja Católica, ${esc(x[5])}</p>`;
+function pergHtml(){const L=PERGS();if(!L.length)return '';const p=PERG(),n=L.filter(x=>p.v[x[0]]).length,hj=perguntouHoje();
+ if(PQ&&PQ.auto&&!PQ.ab)PQ=null; /* os dados podem ter chegado da nuvem depois da primeira pintura */
+ if(!PQ&&!hj){const x=pergNova()||pergRever();if(x)PQ={id:x[0],ab:false,auto:1}}
+ const barra=`<div class="pgb"><div class="bar"><i style="width:${Math.round(n/L.length*100)}%"></i></div><span class="small">${n} de ${L.length} estudadas</span></div>`;
+ if(!PQ){const nv=pergNova(),rv=pergRever();
+  return `<section class="pg feito" aria-labelledby="pgt"><p class="pgk">Pergunta do dia</p><h2 class="pgq" id="pgt" tabindex="-1">${hj?'Por hoje, está feito.':'Você estudou todas as perguntas.'}</h2><p class="pgr">${hj?'O que você aprendeu hoje pôs azeite na sua lâmpada.':'Novas chegam aos poucos. Enquanto isso, reveja as que quiser, logo abaixo.'}</p>
+  ${nv||rv?`<div class="row">${rv?`<button data-a="pgrever" data-id="${rv[0]}">Rever uma de antes</button>`:''}${nv?'<button data-a="pgmais">Mais uma pergunta</button>':''}</div>`:''}${barra}</section>`}
+ const x=pergDe(PQ.id);if(!x){PQ=null;return pergHtml()}const rev=!!p.v[x[0]];
+ return `<section class="pg" aria-labelledby="pgt"><p class="pgk">${rev?'Para rever':'Pergunta do dia'} · ${esc(D.perguntas.temas[x[1]])}</p><h2 class="pgq" id="pgt" tabindex="-1">${esc(x[2])}</h2>
+ ${PQ.ab?`<div class="pga" id="pga" tabindex="-1">${pergResp(x)}</div><div class="row pgs"><button data-a="pgsei" data-id="0" class="pri">${rev?'Ainda preciso rever':'Aprendi agora'}</button><button data-a="pgsei" data-id="1">${rev?'Agora eu sei':'Já sabia'}</button></div>`
+ :`<p class="small pgi">Pense um pouco. Como você explicaria isso a um amigo?</p><button class="pri" data-a="pgver">Ver a resposta</button>`}${barra}</section>`}
+function continuarHtml(){const lk=libLocked(),rd=S.liv.books.filter(b=>b.txt&&b.pos&&(b.pos.p||0)<.995).sort((a,b)=>(b.pos.t||0)-(a.pos.t||0))[0],l=[];
+ if(rd&&!lk)l.push(`<button class="ctl" data-a="read" data-id="${esc(rd.id)}">${rd.capa?`<img src="${esc(rd.capa)}" alt="" width="400" height="600" decoding="async">`:`<span class="ctlc">${IC.estudo}</span>`}<span><small>Continuar lendo</small><b>${esc(rd.tit)}</b><span class="small">${rd.pos.pg?'Página '+rd.pos.pg+' · ':''}${Math.round((rd.pos.p||0)*100)}% lido</span></span><span class="cts" aria-hidden="true">›</span></button>`);
+ const E=vitEstado(),i=E.length?vitAtual(E):-1,e=E[i];if(e&&!e.full){const k=e.ps.findIndex(p=>p<1),t=e.j.leit[k];if(t)l.push(`<a class="ctl" href="#vitrais"><span class="ctlc">${IC.estudo}</span><span><small>${e.ps.some(p=>p>0)?'Continuar o vitral':'Estudo longo: os vitrais'}</small><b>${esc(e.j.nome)}</b><span class="small">${e.ps.some(p=>p>0)?'Próxima leitura':'Comece por'}: ${esc(t.t)}</span></span><span class="cts" aria-hidden="true">›</span></a>`)}
+ if(!rd||lk)l.push(`<a class="ctl" href="#biblioteca"><span class="ctlc">${IC.marca}</span><span><small>Biblioteca</small><b>Escolher um livro</b><span class="small">Para ler aqui, no seu ritmo</span></span><span class="cts" aria-hidden="true">›</span></a>`);
+ return `<div class="sec"><h3>${rd&&!lk?'Continue de onde parou':'Quando tiver mais tempo'}</h3>${l.join('')}</div>`}
+function estudadasHtml(){const v=PERG().v,L=PERGS().filter(x=>v[x[0]]);if(!L.length)return '';
+ return `<details class="sec pgd"><summary><b>O que você já estudou</b> <span class="small">${L.length}</span></summary>${Object.entries(D.perguntas.temas).map(([k,n])=>{const l=L.filter(x=>x[1]===k);return l.length?`<h3>${esc(n)}</h3>${l.map(x=>`<button class="pvl" data-a="pgsheet" data-id="${x[0]}">${esc(x[2])}<span aria-hidden="true">›</span></button>`).join('')}`:''}).join('')}</details>`}
+V.aprender=()=>pergHtml()+continuarHtml()+estudadasHtml();
+const pergPinta=foco=>{const el=$('#view .pg');if(!el||cur()!=='aprender')return render();el.outerHTML=pergHtml();const f=$(foco);if(f)f.focus({preventScroll:true})};
 
 /* ----- você ----- */
 /* cores: a miniatura é o Hoje da própria pessoa, com o santo e a pintura dela */
@@ -1190,14 +1195,15 @@ V.biblioteca=()=>{const q=norm(LQ.trim());let bs=S.liv.books.filter(b=>(livFil==
  const lk=window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml('biblioteca'):'';
  return `${lk}
  ${rd&&!lk?`<div class="card"><div class="row sp"><div><p class="small" style="margin:0">Continuar lendo</p><h3 style="margin:2px 0">${esc(rd.tit)}</h3><span class="small">${rd.pos.pg?'Página '+rd.pos.pg+', ':''}${esc(rd.pos.cht||'')}, ${Math.round((rd.pos.p||0)*100)}% do livro</span></div><button class="pri" data-a="read" data-id="${esc(rd.id)}">Abrir</button></div></div>`:''}
- ${seloFala('leitura','','mini')}
  ${S.liv.books.length>3?`<input class="search" type="search" placeholder="Buscar por título, autor ou tema" value="${esc(LQ)}" data-i="lq" aria-label="Buscar livro">`:''}
  ${S.liv.books.length?'':preHtml()}
  ${S.liv.books.length?`<div class="row sp" style="margin-bottom:12px"><div class="seg" style="margin:0">${[['todos','Todos'],...Object.entries(STL).filter(([k])=>k===livFil||S.liv.books.some(b=>b.st===k))].map(([k,v])=>`<button data-a="bfil" data-id="${k}" class="${livFil===k?'on':''}">${v} (${k==='todos'?S.liv.books.length:S.liv.books.filter(b=>b.st===k).length})</button>`).join('')}</div>
  <select data-c="lsort" style="width:auto" aria-label="Ordenar"><option value="rec" ${LS==='rec'?'selected':''}>Recentes</option><option value="tit" ${LS==='tit'?'selected':''}>Título</option></select></div>`:''}
  <div id="shelf">${shelfHtml(bs)}</div>
  ${S.liv.books.length?preHtml():''}
+ <div class="quick estq bibq"><a href="#escrituras">${IC.estudo}<b>Escrituras</b><span>Um capítulo da Bíblia por dia</span></a><a href="#citacoes">${IC.marca}<b>Citações</b><span>O que você guardou</span></a></div>
  ${breveHtml()}
+ ${seloFala('leitura','','mini')}
  ${D.LANG==='es'&&S.liv.books.some(b=>b.pre)?'<div class="card" style="margin-top:14px"><b>Libros en español: en revisión</b><p class="small" style="margin:4px 0 0">La versión en español de cada libro se abre cuando esté revisada. Por ahora, los libros se leen en portugués.</p></div>':''}
  <p class="small" style="margin-top:14px">A biblioteca do Lumen é a mesma para todos e cresce aos poucos. O seu progresso, os marcadores e as citações ficam na sua conta, e ninguém mais vê no app.</p>`};
 const preFora=p=>!!(p&&(p.fora||(p.ate&&today()>p.ate)));
@@ -1231,8 +1237,8 @@ const BREVE=[
 const breveLista=()=>BREVE.filter(x=>!(PRE||[]).some(p=>p.id===x.id));
 const CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const breveHtml=()=>{const l=breveLista();if(!l.length)return '';
- return `<section class="brv" aria-labelledby="brvt"><h3 id="brvt">Chegando em breve</h3><p class="small">${l.length} livros em preparo para a biblioteca. Toque numa capa para saber mais.</p>
- <div class="brvg">${l.map(x=>`<button class="brvb" data-a="breve" data-id="${esc(x.id)}" aria-label="${esc(x.tit)}${x.aut?', '+esc(x.aut):''}, em breve"><img src="${esc(x.capa)}" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="brvc">${CADEADO}<span>Em breve</span></span></button>`).join('')}</div></section>`};
+ return `<section class="brv" aria-labelledby="brvt"><h3 id="brvt">Chegando em breve</h3><p class="small">${l.length} livros em preparo.</p>
+ <div class="brvg">${l.map(x=>`<button class="brvb" data-a="breve" data-id="${esc(x.id)}" aria-label="${esc(x.tit)}${x.aut?', '+esc(x.aut):''}, em breve"><img src="${esc(x.capa)}" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="brvc">${CADEADO}</span></button>`).join('')}</div></section>`};
 const breveSheet=x=>()=>`<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:nowrap"><img class="brvi" src="${esc(x.capa)}" alt="" width="400" height="600"><div style="flex:1"><h2 style="margin:0">${esc(x.tit)}</h2>${x.aut?`<p class="small">${esc(x.aut)}</p>`:''}<p>${esc(x.d)}</p></div></div><p class="brvn">${CADEADO}<span>Este livro ainda está em preparo. Quando ficar pronto, ele abre aqui na biblioteca.</span></p>`;
 const shelfHtml=bs=>bs.length?`<div class="shelf">${bs.map(b=>{const l=b.txt&&b.pre&&libLocked()?'Trancado':STL[b.st]||(!b.txt&&b.asset?'PDF':'');return `<div class="bk"><button class="book" data-a="bopen" data-id="${esc(b.id)}" aria-label="${esc(b.tit)}${l?', '+esc(l):''}"><div class="cover ${b.capa?'img':''}" style="background:${capaBg(b)}">${l?`<span class="bs"><span>${esc(l)}</span></span>`:''}<span class="bt">${b.capa?'':esc(b.tit)}</span><span class="ba">${b.capa?'':esc(b.aut)}</span>${b.pos?`<span class="pg"><i style="width:${Math.round((b.pos.p||0)*100)}%"></i></span>`:''}</div></button><button class="bfi" data-a="binfo" data-id="${esc(b.id)}">${b.txt?'Ficha':'Ficha · sem texto'}</button></div>`}).join('')}</div>`:`<p class="empty">${S.liv.books.length?'Nenhum livro com esse filtro.':'Sua estante ainda está vazia.'}</p>`;
 let upBusy=false,upMsg='';
@@ -1737,7 +1743,7 @@ function baixaArq(b,nome){const u=URL.createObjectURL(b),a=document.createElemen
    Um dia sem azeite só diminui a chama; dois dias seguidos apagam, e o primeiro gesto acende de novo. */
 function lampDias(){const s=new Set(),add=k=>{if(typeof k==='string'&&k.length===10)s.add(k)};
  Object.entries(S.rot.done||{}).forEach(([k,v])=>{if(v&&v.length)add(k)});(S.ter.log||[]).forEach(x=>x&&add(x.d));(S.ter.via||[]).forEach(add);
- (S.med.log||[]).forEach(x=>x&&add(x.d));(S.con.diaLog||[]).forEach(add);Object.values(S.esc.lidos||{}).forEach(add);Object.keys(S.liv.dias||{}).forEach(add);
+ (S.med.log||[]).forEach(x=>x&&add(x.d));(S.con.diaLog||[]).forEach(add);Object.keys((S.cam.perg&&S.cam.perg.dias)||{}).forEach(add);Object.values(S.esc.lidos||{}).forEach(add);Object.keys(S.liv.dias||{}).forEach(add);
  (S.nov.list||[]).forEach(n=>Object.keys(n.days||{}).forEach(add));return s}
 function lampEstado(){const s=lampDias(),h=agora();let gap=null;for(let i=0;i<90;i++)if(s.has(dkey(addD(h,-i)))){gap=i;break}
  const nivel=gap===0?3:gap===1?2:gap===2?1:0;let n=0;
@@ -2086,6 +2092,14 @@ A.obx=()=>{OB=null;renderOnb();render()};
 A.falanext=b=>{const r=cur(),old=b.closest('.lfx');FALA={r,f:falaDe(r)};const n=document.createElement('div');n.innerHTML=lumenFala(r);const nb=n.firstElementChild;if(nb&&old){old.replaceWith(nb);nb.classList.add('troca')}};
 A.falawhy=b=>{const x=b.closest('.lfx'),on=!x.classList.contains('aberto');x.classList.toggle('aberto',on);b.setAttribute('aria-expanded',on)};
 A.falasave=b=>{const f=FALA.f;if(!f)return;let l=falasSalvas();const on=!l.some(x=>x.t===f.txt);l=on?[{t:f.txt,k:f.k,d:today()},...l].slice(0,300):l.filter(x=>x.t!==f.txt);lsSet('falas-salvas',l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'Guardada':'Guardar';if(on)toast('Guardada em Estudo › Citações')};
+A.pgver=()=>{if(PQ){PQ.ab=true;pergPinta('#pga')}};
+A.pgsei=b=>{if(!PQ)return;const p=PERG(),t=today(),o=p.v[PQ.id]||{n:0},ok=+b.dataset.id,n=ok?(o.n||0)+(o.d?1:0):0,dias=ok?(o.d?PSEMI[n]:0):PSEMI[0];
+ const x={d:t,ok,n};if(dias)x.r=dkey(addD(agora(),dias));p.v[PQ.id]=x;p.dias[t]=1;const ks=Object.keys(p.dias).sort();while(ks.length>120)delete p.dias[ks.shift()];
+ PQ=null;save('cam');toast(dias?`Anotado. Ela volta para você rever em ${dias} dias.`:'Anotado.');render();const f=$('#pgt');if(f)f.focus({preventScroll:true})};
+A.pgmais=()=>{const x=pergNova();if(x){PQ={id:x[0],ab:false};pergPinta('#pgt')}};
+A.pgrever=b=>{if(pergDe(b.dataset.id)){PQ={id:b.dataset.id,ab:false};pergPinta('#pgt')}};
+A.pgsheet=b=>{const x=pergDe(b.dataset.id);if(x)openSheet(()=>`<p class="pgk">${esc(D.perguntas.temas[x[1]])}</p><h2>${esc(x[2])}</h2>${pergResp(x)}<div class="row"><button data-a="pgenvia" data-id="${x[0]}">Enviar para um amigo</button></div>`)};
+A.pgenvia=async b=>{const x=pergDe(b.dataset.id);if(!x)return;const t=x[2]+'\n\n'+x[3]+'\n\nLumen';try{if(navigator.share){await navigator.share({text:t,url:LUMEN_URL});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t+': '+LUMEN_URL);toast('Pergunta copiada')}catch(e){toast('Não foi possível copiar')}};
 A.falasend=async()=>{const f=FALA.f;if(!f)return;const t=(preenche(f.txt)||f.txt)+'\n\nLumen: '+LUMEN_URL;try{if(navigator.share){await navigator.share({text:(preenche(f.txt)||f.txt)+'\n\nLumen',url:LUMEN_URL});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Frase copiada')}catch(e){toast('Não foi possível copiar')}};
 A.falarm=b=>{lsSet('falas-salvas',falasSalvas().filter(x=>x.t!==b.dataset.id));render()};
 A.mgok=b=>{const m=b.closest('.miguel');if(m){if(m._fecha)m._fecha();else m.remove()}};
@@ -2169,15 +2183,6 @@ A.lang=b=>{const l=b.dataset.id;if(l==='es'&&!window.LUMEN_ES)return;if(l===(D.L
 A.closesheet=b=>{closeSheet();const h=b&&b.getAttribute&&b.getAttribute('href');if(h&&h[0]==='#')location.hash=h};
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.i==='camtxt'){const sid=el.dataset.id.split(':')[0];camCheck(sid);refreshSheet()}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-camlink]');if(!a)return;const [sid,st]=a.dataset.camlink.split(':');const c=S.cam[sid];if(c){c.p[st]=today();save('cam');setTimeout(()=>camRefresh(sid),500)}});
-A.crt=b=>{CRT=b.dataset.id;lsSet('critab',CRT);render(true)};
-A.crf=b=>{CRF=b.dataset.id;render()};
-A.cseg=b=>{const n=b.dataset.id,l=S.can.seg||[];S.can.seg=l.includes(n)?l.filter(x=>x!==n):[...l,n];save('can');toast(l.includes(n)?'Deixou de seguir '+n:'Seguindo '+n);render()};
-A.vidadd=()=>{const u=$('#vu').value.trim(),t=$('#vt').value.trim(),c=$('#vc').value;if(!httpsOk(u)){toast('Cole um link que comece com https://');$('#vu').focus();return}
- vids().push({id:uidg(),url:u,tit:(t||(ytId(u)?'Vídeo do YouTube':u.replace(/^https:\/\/(www\.)?/,'').slice(0,60))).slice(0,160),cri:c,st:'depois',add:today()});save('can');toast('Guardado para assistir depois');render()};
-A.vidvisto=b=>{const v=vids().find(x=>x.id===b.dataset.id);if(!v)return;v.st='visto';v.vis=today();save('can');toast('Marcado como assistido. Dê sua nota em Assistidos.');render()};
-A.viddepois=b=>{const v=vids().find(x=>x.id===b.dataset.id);if(!v)return;v.st='depois';delete v.vis;save('can');render()};
-A.viddel=b=>{if(!confirmOnce(b))return;S.can.vids=vids().filter(x=>x.id!==b.dataset.id);save('can');render()};
-A.vidnota=b=>{const [id,n]=b.dataset.id.split(':');const v=vids().find(x=>x.id===id);if(!v)return;v.nota=v.nota===+n?0:+n;save('can');render()};
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('vimg'))t.remove()},true);
 A.cmodo=b=>{CMODE=b.dataset.id;lsSet('conmodo',CMODE);render(true);window.scrollTo({top:0,behavior:'smooth'})};
 A.goexame=()=>{CMODE='dia';lsSet('conmodo','dia');closeSheet();if(location.hash==='#confissao')render(true);else location.hash='#confissao'};
@@ -2250,8 +2255,6 @@ A.exameok=()=>{autoHabit(RE.exame,'exame do dia');toast('Exame do dia feito. Boa
 A.plano=b=>{S.esc.plano=b.dataset.id;save('esc');render()};
 A.cap=b=>{const k=b.dataset.id;if(S.esc.lidos[k])delete S.esc.lidos[k];else{S.esc.lidos[k]=today();autoHabit(RE.biblia,'leitura bíblica')}save('esc');b.classList.toggle('f');b.setAttribute('aria-pressed',!!S.esc.lidos[k]);
  const [f,t]=capsDone(S.esc.plano);$('#capf').textContent=f;$('#capp').textContent=Math.round(f/t*100);$('#capb').style.width=Math.round(f/t*100)+'%'};
-A.canadd=()=>{const n=$('#cn').value.trim(),u=$('#cu').value.trim();if(!n){$('#cn').focus();return}if(!httpsOk(u)){toast('O link precisa começar com https://');return}S.can.mine.push({id:uidg(),nome:n.slice(0,80),url:u,cat:$('#cc').value});save('can');render()};
-A.candel=b=>{S.can.mine=S.can.mine.filter(x=>x.id!==b.dataset.id);save('can');render()};
 A.export=()=>{const o=Object.assign({},S);delete o.con;copyText(JSON.stringify(o,null,1))}; /* a confissão nunca sai do aparelho, nem pela área de transferência */
 A.bfil=b=>{livFil=b.dataset.id;render()};
 A.bnew=()=>{upMsg='';openSheet(newBookSheet)};
@@ -2365,7 +2368,6 @@ document.addEventListener('input',e=>{const el=e.target,i=el.dataset&&el.dataset
  if(i==='cnum'){if(el.value)S.con.n[id]=el.value.slice(0,4);else delete S.con.n[id];save('con')}
  if(i==='cnota'){if(el.value)S.con.notas[id]=el.value.slice(0,300);else delete S.con.notas[id];save('con')}
  if(i==='cpen'){S.con.pen=el.value.slice(0,300);save('con')}
- if(i==='vidobs'){const v=vids().find(x=>x.id===id);if(v){v.obs=el.value.slice(0,500);save('can')}}
  if(i==='camtxt'){const [sid,st]=el.dataset.id.split(':');const c=S.cam[sid];if(c){c.p[st]=el.value.slice(0,600);save('cam');const b=el.closest('.camst');if(b){const ok=!!el.value.trim();b.classList.toggle('ok',ok);const m=b.querySelector('.cmk');if(m)m.innerHTML=ok?IC.check:''}}}
  if(i==='rgh'){const h=S.rot.habits.find(x=>x.rg===el.dataset.id);if(h&&el.value){h.hora=el.value;save('rot')}}
  if(i==='dgrat'){S.con.grat={d:today(),t:el.value.slice(0,500)};save('con')}

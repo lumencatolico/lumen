@@ -193,12 +193,6 @@ D.planos={
  sab:['Sabedoria',[['Pr',31,'Provérbios'],['Ecl',12,'Eclesiastes'],['Sb',19,'Sabedoria'],['Eclo',51,'Eclesiástico']]]
 };
 
-D.canais=[
- ['Fé e espiritualidade',[['Padre Paulo Ricardo','Formação doutrinária, sacramentos, vida dos santos.','PT'],['Frei Gilson','Terço e oração ao vivo de madrugada.','PT'],['Canção Nova','Missas, pregações e formação.','PT'],['Ascension Presents','Padre Mike Schmitz: vídeos curtos e diretos.','EN']]],
- ['Apologética',[['The Counsel of Trent','Trent Horn: defesa da fé e respostas a objeções.','EN'],['Catholic Answers','Perguntas difíceis sobre a fé.','EN'],['Pints With Aquinas','Matt Fradd: fé, filosofia e moral.','EN'],['Bishop Robert Barron','Fé, cultura e razão (Word on Fire).','EN']]],
- ['Filosofia',[['Thomistic Institute','Palestras sobre Santo Tomás e filosofia.','EN'],['Casa do Saber','Aulas de filosofia e humanidades.','PT'],['Clóvis de Barros Filho','Ética e filosofia acessíveis.','PT'],['Mario Sergio Cortella','Filosofia aplicada ao cotidiano.','PT']]],
- ['Outros temas',[['Ciência Todo Dia','Física, astronomia e grandes perguntas.','PT'],['Nerdologia','Ciência e história bem pesquisadas.','PT'],['Buenas Ideias','Eduardo Bueno e a história do Brasil.','PT'],['Kurzgesagt','Animações sobre ciência e existência.','EN']]]
-];
 D.grav={grave:'Matéria grave',depende:'Pode ser grave',leve:'Leve'};
 })(window.AB);
 (function(D){
