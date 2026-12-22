@@ -251,11 +251,11 @@ function render(anim){ANIMNOW=!!anim;if(anim)document.documentElement.classList.
  lastSub[g[0]]=r;lsSet('lastsub',lastSub);
  document.documentElement.style.setProperty('--fita',D.lit[liturgy(agora()).c]);
  $('#tabs .in').innerHTML=`<span class="pill" style="transform:translateX(${gi*100}%)"></span>`+GROUPS.map(([k,n,rs])=>`<a href="#${k!=='estudo'&&lastSub[k]&&rs.includes(lastSub[k])?lastSub[k]:rs[0]}" class="${k===g[0]?'on':''}" ${k===g[0]?'aria-current="page"':''}>${IC[k]}<span>${n}</span></a>`).join('');
- $('#head').innerHTML=(r==='hoje'?heroHtml(anim&&FIRST):`${r==='vitrais'?'':tabArteHtml(g[0])}<div class="top"><h1>${g[1]}</h1></div>${g[2].length>1?`<div class="chips">${g[2].filter(x=>!DENTRO[x]).map(x=>`<a href="#${x}" class="${x===r||x===DENTRO[r]?'on':''}">${RN[x]}</a>`).join('')}</div>`:''}${DENTRO[r]?`<a class="dvolta" href="#${DENTRO[r]}"><span aria-hidden="true">‹</span> ${RN[DENTRO[r]]}</a>`:''}`)+(r==='vitrais'||SELO_R.includes(r)?'':lumenFala(r,anim));
+ $('#head').innerHTML=(r==='hoje'?heroHtml(anim&&FIRST):`${r==='vitrais'?'':tabArteHtml(g[0])}<div class="top"><h1>${g[1]}</h1></div>${g[2].length>1?`<div class="chips">${g[2].filter(x=>!DENTRO[x]).map(x=>`<a href="#${x}" class="${x===r||x===DENTRO[r]?'on':''}">${RN[x]}</a>`).join('')}</div>`:''}${DENTRO[r]?`<a class="dvolta" href="#${DENTRO[r]}"><span aria-hidden="true">‹</span> ${RN[DENTRO[r]]}</a>`:''}`)+(r==='vitrais'||r==='mod'||SELO_R.includes(r)?'':lumenFala(r,anim));
 if(r==='mod'&&!(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod())){location.hash='#hoje';return}
  const m=$('#view');m.innerHTML=r==='confissao'&&libLocked()&&window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml('confissao'):V[r]();if(window.LUMEN&&window.LUMEN.esperaLiga)window.LUMEN.esperaLiga();if(r==='mod'&&window.LUMEN.modFill)window.LUMEN.modFill();if(r==='vitrais')vitLiga();
  if(anim){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(render.t);render.t=setTimeout(()=>{m.classList.remove('enter');document.documentElement.classList.remove('anim')},1700);if(r==='voce')countUp()}
- if(anim&&r==='hoje')FIRST=false;
+ if(anim&&r==='hoje'){FIRST=false;lembAuto()}
  const on=$('.chips .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
  if(MENU!==null)menuPinta();
 }
@@ -1451,15 +1451,25 @@ const zapAss=t=>{const a=ASSI();return a.whats?`https://wa.me/${a.whats}?text=${
 const zapBot=(rot,msg,cls)=>`<a class="btn ${cls||'pri'}" href="${esc(zapAss(msg))}" target="_blank" rel="noopener">${rot}</a>`;
 function precoHtml(){const a=ASSI();if(!a.on||a.livre)return '';const P=PRECO();
  if(!a.vale)return lsGet('preco-ok')?'':`<div class="precoc"><button class="precox" data-a="precook" aria-label="Fechar aviso">×</button><b>O Lumen é grátis até ${esc(assDia(a.desde-1))}</b><span>Depois, a assinatura custa ${P.m} por mês${P.desc?`, e o primeiro mês sai por ${P.p}`:''}.</span><button class="lnk precol" data-a="assver">Como vai funcionar</button></div>`;
+ if(a.dias>3&&!lsGet('aviso-ok')&&window.LUMEN.avEstado()==='pode')return `<div class="precoc"><button class="precox" data-a="avnao" aria-label="Fechar aviso">×</button><b>Quer um lembrete antes de renovar?</b><span>O celular avisa 3 dias antes de a assinatura terminar.</span><button class="precol" data-a="avliga">Me avisar no celular</button></div>`;
  if(a.dias<0||a.dias>3)return '';
- return `<div class="precoc"><b>${a.dias===0?'A sua assinatura termina hoje':`A sua assinatura termina em ${a.dias} ${a.dias===1?'dia':'dias'}`}</b><span>Renove quando quiser: os dias que faltam não se perdem.</span>${zapBot('Renovar por '+P.m,'Olá! Quero renovar a minha assinatura do Lumen.','precob')}</div>`}
+ return `<div class="precoc"><b>${assFim(a.dias)}</b><span>Renove quando quiser: os dias que faltam não se perdem.</span>${zapBot('Renovar por '+P.m,'Olá! Quero renovar a minha assinatura do Lumen.','precob')}</div>`}
+const assFim=d=>d===0?'A sua assinatura termina hoje':`A sua assinatura termina em ${d} ${d===1?'dia':'dias'}`;
+/* lembrete dentro do app: nos 3 últimos dias, uma vez por dia, quando a pessoa abre o Hoje e nada mais está aberto */
+const lembSheet=()=>{const a=ASSI(),P=PRECO();return `<h2>${assFim(a.dias)}</h2><p>Ela vale até ${esc(assDia(a.ate))}. Renove quando quiser: os 30 dias novos começam depois dos que faltam.</p>${zapBot('Renovar por '+P.m,'Olá! Quero renovar a minha assinatura do Lumen.','pri trv-b')}<div class="row" style="margin-top:12px"><button data-a="closesheet">Agora não</button></div>`};
+function lembAuto(n=0){const a=ASSI(),g=document.getElementById('lgate');if(!a.on||!a.vale||a.livre||a.dias<0||a.dias>3||lsGet('lemb')===today())return;
+ setTimeout(()=>{if((g&&g.isConnected&&!g.hidden&&g.offsetHeight)||SH||OB||MENU!==null||document.getElementById('lpanel')||document.hidden){if(n<20)lembAuto(n+1);return}if(cur()!=='hoje'||lsGet('lemb')===today())return;lsSet('lemb',today());openSheet(lembSheet)},n?3000:2200)}
+const assIcs=()=>{const a=ASSI(),z=n=>String(n).padStart(2,'0'),f=d=>`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}`,d=new Date(a.ate-3*864e5);return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lumen//PT','BEGIN:VEVENT','UID:lumen-assina-'+f(new Date(a.ate))+'@lumen','DTSTAMP:'+f(new Date())+'T000000Z',`DTSTART:${f(d)}T100000`,`DTEND:${f(d)}T101500`,'SUMMARY:Lumen: renovar a assinatura','DESCRIPTION:A assinatura vale até '+assDia(a.ate)+'.','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Lumen','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')};
+const assLembHtml=()=>{const a=ASSI(),e=window.LUMEN.avEstado();if(a.ate-3*864e5<Date.now())return '';return e==='ligado'?'<p class="small">O celular vai avisar 3 dias antes de terminar.</p>':`<div class="row">${e==='pode'?'<button data-a="avliga">Me avisar no celular</button>':'<button data-a="assics">Pôr o lembrete no calendário</button>'}</div>`};
 const assRegras=()=>`<p class="small">Nada é cobrado sozinho: a cada mês, você decide se renova. Desistiu? Em até 15 dias depois do primeiro pagamento, o valor volta inteiro.</p>`;
 function assinaHtml(){const a=ASSI();if(!a.on)return '';const P=PRECO(),preco=`${P.desc&&!a.n?`${P.p} no primeiro mês, depois ${P.m} por mês`:`${P.m} por mês`}`;
  if(a.livre)return `<div class="sec" id="assina"><p><b>O seu acesso é uma cortesia.</b></p><p>Você usa o Lumen inteiro sem pagar.</p></div>`;
  if(!a.vale)return `<div class="sec" id="assina"><p><b>O Lumen é grátis até ${esc(assDia(a.desde-1))}.</b></p><p>Depois: ${preco}. O pagamento é ${P.br?'por Pix':'combinado'} no WhatsApp do Lumen, e o app abre assim que for confirmado.</p>${assRegras()}</div>`;
- return `<div class="sec" id="assina"><p><b>${a.ate>Date.now()?'Assinatura ativa até '+esc(assDia(a.ate)):'Assinatura terminada'}.</b></p><p>${P.m} por mês${P.br?', por Pix':''}. Renovando antes, os dias que faltam não se perdem.</p>${zapBot('Renovar pelo WhatsApp','Olá! Quero renovar a minha assinatura do Lumen.')}${assRegras()}</div>`}
+ return `<div class="sec" id="assina"><p><b>${a.ate>Date.now()?'Assinatura ativa até '+esc(assDia(a.ate)):'Assinatura terminada'}.</b></p><p>${P.m} por mês${P.br?', por Pix':''}. Renovando antes, os dias que faltam não se perdem.</p>${zapBot('Renovar pelo WhatsApp','Olá! Quero renovar a minha assinatura do Lumen.')}${assLembHtml()}${assRegras()}</div>`}
 /* a tela trancada: aparece depois da entrada (a pessoa já tem a sua regra) ou quando a assinatura termina */
 function travaHtml(){const a=ASSI(),P=PRECO(),ms=mySaint()||saint('fatima'),volta=a.ate>0,nome=esc((S.perfil.nome||'').split(' ')[0]),avisou=lsGet('pagou')===today();
+ if(a.cheio&&!volta)return `<section class="trv" aria-labelledby="trvt"><div class="trv-s" aria-hidden="true">${SP(ms)}</div><h1 id="trvt">As vagas acabaram por agora.</h1><p class="trv-l">A sua regra está guardada. Entre na lista de espera: quando abrir uma vaga, o app mostra aqui como assinar.</p>
+ <button class="pri trv-b" data-a="entrafila" ${lsGet('fila')?'disabled':''}>${lsGet('fila')?'Você está na lista de espera':'Entrar na lista de espera'}</button><p class="trv-f"><button class="lnk" data-a="travamenu" data-id="dados">Meus dados</button><button class="lnk" data-a="travamenu" data-id="conta">Conta</button><button class="lnk" data-a="ajuda">Ajuda</button></p></section>`;
  return `<section class="trv" aria-labelledby="trvt">${a.teste?'<button class="trvx" data-a="travafim">Sair desta visualização</button>':''}
  <div class="trv-s" aria-hidden="true">${SP(ms)}</div>
  <h1 id="trvt">${volta?`Que bom te ver${nome?', '+nome:''}.`:temRegra()?'A sua regra está pronta.':'Falta um passo.'}</h1>
@@ -1977,6 +1987,10 @@ const A={};
 A.precook=()=>{lsSet('preco-ok',today());const c=$('.precoc');if(c)c.remove()};
 A.assver=()=>menuAbre('assina');A.travamenu=b=>menuAbre(b.dataset.id);A.travafim=()=>window.LUMEN.verTravaFim();
 A.japaguei=async b=>{b.disabled=true;b.textContent='Enviando…';const ok=await window.LUMEN.avisaPago();if(ok){if(!ASSI().teste)lsSet('pagou',today());b.textContent='Aviso enviado. Já vamos conferir.'}else{b.disabled=false;b.textContent='Já paguei';toast('Não foi possível avisar agora. Confira a internet.')}};
+A.entrafila=async b=>{b.disabled=true;if(await window.LUMEN.entraFila()){lsSet('fila',today());b.textContent='Você está na lista de espera'}else{b.disabled=false;toast('Não foi possível agora. Confira a internet.')}};
+A.avnao=()=>{lsSet('aviso-ok',today());const c=$('.precoc');if(c)c.remove()};
+A.avliga=async()=>{const ok=await window.LUMEN.avLiga();lsSet('aviso-ok',today());toast(ok?'Combinado: o celular avisa 3 dias antes.':'O celular não deixou ligar os avisos. O app avisa quando você abrir.');MENU!==null?menuPinta():render()};
+A.assics=()=>{try{const u=URL.createObjectURL(new Blob([assIcs()],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='lumen-renovar.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);toast('Arquivo baixado. Abra para pôr no calendário.')}catch(e){toast('Não deu para criar o arquivo aqui.')}};
 A.ajuda=()=>openSheet(ajudaSheet);
 A.ajudaenv=async b=>{const t=(($('#ajtx')||{}).value||'').trim(),c=(($('#ajct')||{}).value||'').trim(),m=$('#ajmsg');if(t.length<5){if(m)m.textContent='Escreva um pouco mais sobre o que aconteceu.';return}
  if(!(window.LUMEN&&window.LUMEN.ajudaEnviar)){if(m)m.textContent='Sem conexão com a nuvem agora. Tente de novo com internet.';return}
