@@ -1143,6 +1143,7 @@ V.biblioteca=()=>{const q=norm(LQ.trim());let bs=S.liv.books.filter(b=>(livFil==
  <select data-c="lsort" style="width:auto" aria-label="Ordenar"><option value="rec" ${LS==='rec'?'selected':''}>Recentes</option><option value="tit" ${LS==='tit'?'selected':''}>Título</option></select></div>`:''}
  <div id="shelf">${shelfHtml(bs)}</div>
  ${S.liv.books.length?preHtml():''}
+ ${breveHtml()}
  ${D.LANG==='es'&&S.liv.books.some(b=>b.pre)?'<div class="card" style="margin-top:14px"><b>Libros en español: en revisión</b><p class="small" style="margin:4px 0 0">La versión en español de cada libro se abre cuando esté revisada. Por ahora, los libros se leen en portugués.</p></div>':''}
  <p class="small" style="margin-top:14px">A biblioteca do Lumen é a mesma para todos e cresce aos poucos. O seu progresso, os marcadores e as citações ficam na sua conta, e ninguém mais vê no app.</p>`};
 const preFora=p=>!!(p&&(p.fora||(p.ate&&today()>p.ate)));
@@ -1150,6 +1151,35 @@ const foraSheet=p=>()=>`<h2>${esc(p.tit)}</h2><p>${esc(p.motivo||'Este livro sai
 const preHtml=()=>{if(!PRE)return '';const novos=PRE.filter(p=>!preFora(p)&&!S.liv.books.some(b=>b.pre===p.id));if(!novos.length)return '';
  return `<div class="card pre" style="margin-top:18px"><h3 style="margin:0 0 4px">Novos na biblioteca</h3><p class="small" style="margin:0 0 10px">${novos.length?'Revisados e com as páginas do livro original.':''}</p>
  ${novos.map(p=>`<div class="row" style="gap:14px;align-items:flex-start;margin-top:12px"><div class="cover" style="width:64px;flex:none;padding:0;background:${p.capa?'#5b3a1e '+cssUrl(p.capa)+' center/cover':'#7a1224'}"></div><div style="flex:1"><b>${esc(preVer(p,bookLang(null,p)).tit)}</b>${preLangs(p).length>1?` <span class="lgt">${preLangs(p).map(l=>LSG[l]||l).join(' · ')}</span>`:''}<br><span class="small">${esc(p.aut||'')}${p.paginas?', <span>'+p.paginas+' páginas</span>':''}${p.fonte?'. <span>'+esc(p.fonte)+'</span>':''}</span><br><button class="pri" style="margin-top:8px" data-a="padd" data-id="${esc(p.id)}">Colocar na estante</button></div></div>`).join('')}</div>`};
+/* livros que ainda vão chegar: só capa, nome e uma linha sobre cada um. Quando o livro entra no index.json com o mesmo id, ele sai daqui sozinho. */
+const BREVE=[
+ ["biblia-sagrada","Bíblia Sagrada","","A Palavra de Deus, do Gênesis ao Apocalipse."],
+ ["didaque","Didaqué","Doutrina dos Doze Apóstolos","Um dos escritos cristãos mais antigos fora da Bíblia: o caminho da vida, o batismo e a Eucaristia."],
+ ["cartas-de-santo-inacio-de-antioquia","Cartas","Santo Inácio de Antioquia","Sete cartas escritas a caminho do martírio."],
+ ["carta-a-diogneto","Carta a Diogneto","Autor desconhecido","Como os primeiros cristãos viviam no meio do mundo."],
+ ["regra-de-sao-bento","Regra de São Bento","São Bento","A regra que formou os mosteiros do Ocidente: oração, trabalho e vida em comum."],
+ ["imitacao-de-cristo","Imitação de Cristo","Tomás de Kempis","Conselhos curtos e diretos para a vida interior."],
+ ["exercicios-espirituais","Exercícios Espirituais","Santo Inácio de Loyola","Um método de oração para ordenar a vida e escolher bem diante de Deus."],
+ ["o-combate-espiritual","O Combate Espiritual","Lourenço Scupoli","Como lutar contra os próprios defeitos confiando em Deus."],
+ ["filoteia","Filoteia","São Francisco de Sales","Introdução à vida devota: a santidade para quem vive no mundo."],
+ ["a-pratica-do-amor-a-jesus-cristo","A Prática do Amor a Jesus Cristo","Santo Afonso de Ligório","O hino da caridade de São Paulo, vivido passo a passo."],
+ ["tratado-da-verdadeira-devocao","Tratado da Verdadeira Devoção à Santíssima Virgem","São Luís Maria Grignion de Montfort","A consagração a Jesus pelas mãos de Maria."],
+ ["as-glorias-de-maria","As Glórias de Maria","Santo Afonso de Ligório","Meditações sobre a Salve Rainha e as virtudes de Nossa Senhora."],
+ ["caminho-de-perfeicao","Caminho de Perfeição","Santa Teresa de Ávila","Santa Teresa ensina a rezar, com um comentário ao Pai-Nosso."],
+ ["castelo-interior","Castelo Interior","Santa Teresa de Ávila","A alma como um castelo de sete moradas, com Deus no centro."],
+ ["subida-do-monte-carmelo","Subida do Monte Carmelo","São João da Cruz","O desapego que leva a alma à união com Deus."],
+ ["noite-escura","Noite Escura","São João da Cruz","O que Deus faz na alma quando a oração parece seca."],
+ ["historia-de-uma-alma","História de uma Alma","Santa Teresinha do Menino Jesus","A autobiografia de Santa Teresinha e o seu pequeno caminho."],
+ ["o-dialogo","O Diálogo","Santa Catarina de Sena","A conversa da alma com Deus Pai sobre a misericórdia e a verdade."],
+ ["florinhas-de-sao-francisco","Florinhas de São Francisco","Autor anônimo","Histórias de São Francisco e dos seus primeiros companheiros."],
+ ["ortodoxia","Ortodoxia","G. K. Chesterton","Como Chesterton descobriu, com humor, que a fé cristã explicava o mundo."]
+].map(([id,tit,aut,d])=>({id,tit,aut,d,capa:'livros/breve/'+id+'.jpg'}));
+const breveLista=()=>BREVE.filter(x=>!(PRE||[]).some(p=>p.id===x.id));
+const CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const breveHtml=()=>{const l=breveLista();if(!l.length)return '';
+ return `<section class="brv" aria-labelledby="brvt"><h3 id="brvt">Chegando em breve</h3><p class="small">${l.length} livros em preparo para a biblioteca. Toque numa capa para saber mais.</p>
+ <div class="brvg">${l.map(x=>`<button class="brvb" data-a="breve" data-id="${esc(x.id)}" aria-label="${esc(x.tit)}${x.aut?', '+esc(x.aut):''}, em breve"><img src="${esc(x.capa)}" alt="" width="400" height="600" loading="lazy" decoding="async"><span class="brvc">${CADEADO}<span>Em breve</span></span></button>`).join('')}</div></section>`};
+const breveSheet=x=>()=>`<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:nowrap"><img class="brvi" src="${esc(x.capa)}" alt="" width="400" height="600"><div style="flex:1"><h2 style="margin:0">${esc(x.tit)}</h2>${x.aut?`<p class="small">${esc(x.aut)}</p>`:''}<p>${esc(x.d)}</p></div></div><p class="brvn">${CADEADO}<span>Este livro ainda está em preparo. Quando ficar pronto, ele abre aqui na biblioteca.</span></p>`;
 const shelfHtml=bs=>bs.length?`<div class="shelf">${bs.map(b=>{const l=b.txt&&b.pre&&libLocked()?'Trancado':STL[b.st]||(!b.txt&&b.asset?'PDF':'');return `<div class="bk"><button class="book" data-a="bopen" data-id="${esc(b.id)}" aria-label="${esc(b.tit)}${l?', '+esc(l):''}"><div class="cover ${b.capa?'img':''}" style="background:${capaBg(b)}">${l?`<span class="bs"><span>${esc(l)}</span></span>`:''}<span class="bt">${b.capa?'':esc(b.tit)}</span><span class="ba">${b.capa?'':esc(b.aut)}</span>${b.pos?`<span class="pg"><i style="width:${Math.round((b.pos.p||0)*100)}%"></i></span>`:''}</div></button><button class="bfi" data-a="binfo" data-id="${esc(b.id)}">${b.txt?'Ficha':'Ficha · sem texto'}</button></div>`}).join('')}</div>`:`<p class="empty">${S.liv.books.length?'Nenhum livro com esse filtro.':'Sua estante ainda está vazia.'}</p>`;
 let upBusy=false,upMsg='';
 const newBookSheet=()=>`<h2>Novo livro</h2><div class="grid2"><input id="bt" placeholder="Título" aria-label="Título"><input id="ba" placeholder="Autor" aria-label="Autor"><input id="bm" placeholder="Tema (ex.: Filosofia)" aria-label="Tema"><select id="bs" aria-label="Situação">${Object.entries(STL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
@@ -1512,8 +1542,10 @@ function vitAcende(el,e,anim){const svg=el&&el.querySelector('svg');if(!svg)retu
  mem[id]=ps.slice();lsSet('vitluz',mem);return novos.length}
 /* capinha de cada leitura dos Vitrais: o livro da Biblioteca com a própria capa; os livros da Bíblia e os em preparo com uma capa no mesmo estilo (cruz e nome) */
 const VCAP_NOME={mc:'Marcos',at:'Atos',jo:'João',lc:'Lucas',mt:'Mateus',sl1:'Salmos',imit:'Imitação de Cristo',didaque:'Didaqué',inacio:'Santo Inácio',diogneto:'A Diogneto',conf:'Confissões'};
+const VCAP_BREVE={imit:'imitacao-de-cristo',didaque:'didaque',inacio:'cartas-de-santo-inacio-de-antioquia',diogneto:'carta-a-diogneto'};
 function vitCapa(l,p){const vf=`<span class="vfx" style="--p:${p.toFixed(3)}" aria-hidden="true"></span>`;
  if(l.pre){const b=vitBook(l),cp=(b&&b.capa)||((Array.isArray(PRE)?PRE:[]).find(x=>x.id===l.pre)||{}).capa;if(cp)return `<span class="vcap img" style="background-image:${cssUrl(cp)}" aria-hidden="true">${vf}</span>`}
+ if(l.breve&&VCAP_BREVE[l.id])return `<span class="vcap img" style="background-image:${cssUrl('livros/breve/'+VCAP_BREVE[l.id]+'.jpg')}" aria-hidden="true"></span>`;
  const bk=l.bib&&l.bib[0],cor=l.breve?'#4a4a4a':['Mt','Mc','Lc','Jo'].includes(bk)?'#7a1224':bk==='At'?'#1f3a5f':bk==='Sl'?'#2f5d3a':'#3d2b55';
  return `<span class="vcap" style="background:${cor}" aria-hidden="true"><i>✝</i><b>${esc(VCAP_NOME[l.id]||l.t)}</b>${vf}</span>`}
 function vitRow(l,p,aberta){const pc=Math.round(p*100),manual=!!vitMarc()[l.id];let meta='',btn='';
@@ -2146,6 +2178,7 @@ A.export=()=>{const o=Object.assign({},S);delete o.con;copyText(JSON.stringify(o
 A.bfil=b=>{livFil=b.dataset.id;render()};
 A.bnew=()=>{upMsg='';openSheet(newBookSheet)};
 A.bopen=b=>{const bk=S.liv.books.find(x=>x.id===b.dataset.id);if(bk&&bk.txt){openReader(bk.id);return}CONVERR='';openSheet(bookSheet(b.dataset.id))};
+A.breve=b=>{const x=BREVE.find(y=>y.id===b.dataset.id);if(x)openSheet(breveSheet(x))};
 A.binfo=b=>{CONVERR='';openSheet(bookSheet(b.dataset.id))};
 A.rinfo=()=>{if(!R)return;const id=R.id;closeSheet();closeReader();setTimeout(()=>{CONVERR='';openSheet(bookSheet(id))},30)};
 A.bcor=b=>{const bk=S.liv.books.find(x=>x.id===b.dataset.id);if(!bk)return;bk.cor=b.dataset.c2;save('liv');refreshSheet();render()};
