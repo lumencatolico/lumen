@@ -360,10 +360,10 @@ const avEstado=()=>!avPode()||Notification.permission==='denied'?'nao':Notificat
 async function avGuarda(){try{if(!window.caches||localStorage.getItem('lumen-aviso')!=='1')return;const c=await caches.open('lumen-avisos');if(ASS.ate)await c.put('assina',new Response(JSON.stringify({ate:ASS.ate})));else await c.delete('assina')}catch(e){}}
 async function avLiga(){try{if(await Notification.requestPermission()!=='granted')return false;const r=await navigator.serviceWorker.ready;await r.periodicSync.register('lumen-assina',{minInterval:DIA/2});localStorage.setItem('lumen-aviso','1');await avGuarda();return true}catch(e){return false}}
 async function avApaga(){try{localStorage.removeItem('lumen-aviso');await caches.delete('lumen-avisos');const r=await navigator.serviceWorker.getRegistration();if(r&&r.periodicSync)await r.periodicSync.unregister('lumen-assina')}catch(e){}}
-/* ---------- vagas: a partir de 1/01/2027 cada conta nova ocupa uma das vagas (config/vagas: max e usadas).
+/* ---------- vagas: a partir de 9/01/2027 (dia em que a cobrança começa) cada conta nova ocupa uma das vagas (config/vagas: max e usadas).
    Quem já usava o Lumen antes (uso/uid com "desde" anterior), o moderador e quem ele liberou (acesso/) não contam.
    As regras do Firebase garantem que "usadas" nunca passa de "max". Sem internet, sem regras novas ou sem config/vagas, ninguém fica de fora. */
-const VAGAS_DESDE=new Date(2027,0,1).getTime();
+const VAGAS_DESDE=new Date(2027,0,9).getTime();
 const VAGAS_HOJE=()=>window.LUMEN_VAGAS_TESTE!==undefined?!!window.LUMEN_VAGAS_TESTE:Date.now()>=VAGAS_DESDE;
 async function vagaOk(u,temAcesso){if(isMod||temAcesso||!VAGAS_HOJE())return true;
  const uid=u.uid,vRef=F.doc(fs,'vagas/'+uid),cRef=F.doc(fs,'config/vagas');

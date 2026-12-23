@@ -68,7 +68,7 @@ service cloud.firestore {
       allow get: if entrou();
       allow write: if dono();
     }
-    // Vagas (a partir de 1/01/2027): config/vagas guarda o máximo e quantas foram usadas.
+    // Vagas (a partir de 9/01/2027): config/vagas guarda o máximo e quantas foram usadas.
     // A pessoa só mexe em "usadas" de 1 em 1, junto com a própria linha em vagas/, e nunca passa do máximo.
     function cfgVagas() { return /databases/$(database)/documents/config/vagas; }
     function minhaVaga() { return /databases/$(database)/documents/vagas/$(request.auth.uid); }

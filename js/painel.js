@@ -66,7 +66,7 @@ const btLemb=p=>`<button data-p="lemb" data-id="${esc(p.id)}">${lembHoje(p)?'Lem
 function bloco(t,l,f,mais){return l.length?`<section class="pns"><h3>${esc(t)} <span class="pnc">${l.length}</span></h3>${l.slice(0,5).map(f).join('')}${l.length>5?`<button class="lnk" data-p="filtro" data-id="${mais}">Ver ${l.length===6?'mais 1':'mais '+(l.length-5)}</button>`:''}</section>`:''}
 function vagasHtml(){const mx=maxV();if(!mx)return '';const v=vale(),us=v?ativas():(M().vagas.usadas||0),pc=Math.min(100,Math.round(us/mx*100)),li=mx-us;
  return `<section class="pns"><h3>Vagas</h3><div class="pnv"><b>${us}</b><span>de ${mx}</span></div><div class="pnbar ${pc>=100?'cheio':pc>=85?'quase':''}" role="img" aria-label="${pc}% das vagas ocupadas"><i style="width:${pc}%"></i></div>
- <p class="small">${v?(li>0?`${pl(li,'vaga livre','vagas livres')}. Cada assinatura ativa ocupa uma.`:'Lotado. Quem é novo vê a lista de espera; quem renova continua entrando.'):'Começam a contar em 1º de janeiro.'} O servidor aguenta cerca de ${CAP} pessoas por dia.</p>
+ <p class="small">${v?(li>0?`${pl(li,'vaga livre','vagas livres')}. Cada assinatura ativa ocupa uma.`:'Lotado. Quem é novo vê a lista de espera; quem renova continua entrando.'):'Começam a contar em 9 de janeiro.'} O servidor aguenta cerca de ${CAP} pessoas por dia.</p>
  <button data-p="aba" data-id="ajustes">Mudar o número de vagas</button></section>`}
 function doMes(k){const l=M().pagosM[k]||[],now=Date.now(),ini=new Date(k+'-01T00:00:00').getTime(),p=l.filter(x=>!x.dev);let sairam=0;M().ass.forEach(a=>{if((a.ate||0)>=ini&&a.ate<now)sairam++});
  const soma=v=>p.filter(x=>x.via===v).reduce((t,x)=>t+(x.v||0),0);return {l,novas:p.filter(x=>x.p1).length,ren:p.filter(x=>!x.p1&&x.via!=='cortesia').length,sairam,pix:soma('pix'),eur:soma('dinheiro'),nPix:p.filter(x=>x.via==='pix').length,nEur:p.filter(x=>x.via==='dinheiro').length,dev:l.filter(x=>x.dev)}}
@@ -119,7 +119,7 @@ function dinheiroHtml(){const k=mesK(E.mes),l=M().pagosM[k];if(!l){mesLe(k).then
  ${L.length?`<div class="row"><button data-p="resumo">Copiar resumo</button><button data-p="csv">Baixar planilha</button></div><p class="small">Compare com o extrato antes do acerto. Aqui só conta o que você liberou.</p>${L.map(x=>`<div class="pnh ${x.dev?'dev':''}"><span>${dm(x.t)}</span><span data-noi18n>@${esc(x.user||'?')}</span><b>${x.dev?'devolvido':x.via==='cortesia'?'cortesia':din(x.v||0,x.via)}</b></div>`).join('')}`:'<p class="small pnvz">Nenhum pagamento neste mês.</p>'}`}
 
 /* ---------- ajustes ---------- */
-function ajustesHtml(){const c=M().acfg||{},on=!!c.on,P=precos(),dd=c.desde?dia(new Date(c.desde)):'2027-01-01',pr=(id,r,v)=>`<label class="pnlb">${r}<input id="${id}" inputmode="decimal" value="${(v/100).toFixed(2).replace('.',',')}"></label>`;
+function ajustesHtml(){const c=M().acfg||{},on=!!c.on,P=precos(),dd=c.desde?dia(new Date(c.desde)):'2027-01-09',pr=(id,r,v)=>`<label class="pnlb">${r}<input id="${id}" inputmode="decimal" value="${(v/100).toFixed(2).replace('.',',')}"></label>`;
  return `<section class="pns"><h3>Cobrança</h3><p><span class="tag ${on?'on':''}">${vale()?'ligada':on?'ligada, começa em '+dm(c.desde):'desligada'}</span></p>
  <label class="pnlb">WhatsApp do Lumen, com o código do país<input id="aswh" type="tel" inputmode="tel" placeholder="34 600 000 000" value="${esc(c.whats||'')}" autocomplete="off"></label>
  <label class="pnlb">Começa a valer em<input id="asde" type="date" value="${dd}"></label>
