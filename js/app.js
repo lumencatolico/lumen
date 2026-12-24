@@ -158,11 +158,13 @@ const MEDALS=[
 /* a medalha da confissão fica só neste aparelho (S.con), nunca no perfil da nuvem */
 const MED_APARELHO=new Set(['conf']);
 const medHave=()=>new Set([...(S.perfil.medals||[]).filter(id=>!MED_APARELHO.has(id)),...(S.con.medals||[])]);
+/* o que entra em cena e os avisos esperam a abertura sair da tela (LUMEN_SAI, em cloud.js) */
+function depoisAbre(f,ms){const s=window.LUMEN_SAI;if(s&&!s.saiu)s.then(()=>setTimeout(f,ms+600));else setTimeout(f,ms)}
 function checkMedals(){
  if(!booted||!S.perfil.ok)return;const st=stats(),have=medHave(),nw=MEDALS.filter(m=>!have.has(m[0])&&m[4](st));
  if(!nw.length)return;const loc=nw.filter(m=>MED_APARELHO.has(m[0])).map(m=>m[0]),nuv=nw.filter(m=>!MED_APARELHO.has(m[0])).map(m=>m[0]);
  if(loc.length){S.con.medals=[...new Set([...(S.con.medals||[]),...loc])];save('con')}
- if(nuv.length){S.perfil.medals=[...new Set([...(S.perfil.medals||[]),...nuv])];save('perfil')}setTimeout(()=>celebrate('Nova conquista: '+nw.map(m=>m[1]).join(', ')),400);
+ if(nuv.length){S.perfil.medals=[...new Set([...(S.perfil.medals||[]),...nuv])];save('perfil')}depoisAbre(()=>celebrate('Nova conquista: '+nw.map(m=>m[1]).join(', ')),400);
 }
 const medalSvg=(g,on)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M20 2h8l4 14h-8zM40 2h-8l-4 14h8z" fill="${on?'#9b1b30':'#999'}"/><circle cx="30" cy="36" r="20" fill="${on?'#e3b33c':'#bbb'}"/><circle cx="30" cy="36" r="15.5" fill="none" stroke="${on?'#b8862a':'#999'}" stroke-width="2"/><text x="30" y="${g.length>2?41:42}" text-anchor="middle" font-family="EB Garamond,serif" font-size="${g.length>2?13:17}" font-weight="600" fill="${on?'#5a3a10':'#777'}">${esc(g)}</text></svg>`;
 
@@ -267,7 +269,7 @@ function openSheet(fn){if(!SH)lastFocus=document.activeElement;SH=fn;const s=$('
 function refreshSheet(){if(SH&&$('#sheet').classList.contains('on')){const s=$('#sheet'),y=s.scrollTop,a=document.activeElement,id=a&&a.id;s.innerHTML='<div class="grab"></div>'+SH();s.scrollTop=y;if(id&&$('#'+id))$('#'+id).focus({preventScroll:true})}}
 function closeSheet(){if(!SH&&!$('#sheet').classList.contains('on'))return;SH=null;$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');setTimeout(()=>{if(!SH)$('#sheet').innerHTML=''},420);if(lastFocus&&document.contains(lastFocus))try{lastFocus.focus({preventScroll:true})}catch(e){}}
 const TQ=[];let tBusy=false;
-function toast(t){if(TQ[TQ.length-1]===t)return;TQ.push(t);if(!tBusy)nextToast()}
+function toast(t){if(TQ[TQ.length-1]===t)return;TQ.push(t);const s=window.LUMEN_SAI;if(s&&!s.saiu){depoisAbre(()=>{if(!tBusy&&TQ.length)nextToast()},0);return}if(!tBusy)nextToast()}
 function nextToast(){const e=$('#toast'),t=TQ.shift();if(!t){tBusy=false;return}tBusy=true;if(t.cel){celebraJa(t.cel);setTimeout(nextToast,3800);return}e.textContent=t;e.classList.add('on');setTimeout(()=>{e.classList.remove('on');setTimeout(nextToast,320)},2400)}
 const VELA='<svg class="vela" viewBox="0 0 12 24" aria-hidden="true" shape-rendering="crispEdges"><g class="chama"><rect x="5" y="2" width="2" height="2" fill="#fff3c4"/><rect x="4" y="4" width="4" height="3" fill="#f4b942"/><rect x="5" y="7" width="2" height="1" fill="#e0762c"/></g><rect x="5.5" y="8" width="1" height="2" fill="#3a2f28"/><rect x="3" y="10" width="6" height="12" fill="#f2ead8"/><rect x="3" y="10" width="1" height="12" fill="#d8ccb4"/><rect x="2" y="22" width="8" height="2" fill="#b8892a"/></svg>';
 /* conquista e aviso usam a mesma fila: um de cada vez, nunca um por cima do outro */
@@ -2468,7 +2470,7 @@ vitPreload();loadPre().then(()=>{if(PRE.length&&!R)render()});
 /* versões anteriores mandavam para a nuvem o que a entrada promete deixar só no aparelho: tira da regra e do perfil na primeira abertura */
 function limpaAparelho(){try{const r=S.regra;if(r&&Array.isArray(r.efs)){const n=r.efs.filter(e=>!/^(nota:primeira-confissao|trilha:conf:)/.test(e)&&!(e==='volta'&&r.fe!=='voltando'));if(n.length!==r.efs.length){r.efs=n;save('regra')}}
  const m=S.perfil.medals;if(Array.isArray(m)&&m.some(id=>MED_APARELHO.has(id))){S.con.medals=[...new Set([...(S.con.medals||[]),...m.filter(id=>MED_APARELHO.has(id))])];S.perfil.medals=m.filter(id=>!MED_APARELHO.has(id));save('con');save('perfil')}}catch(e){}}
-const finishBoot=()=>{if(booted)return;booted=true;limpaAparelho();if(S.perfil.ok&&S.perfil.priv!==PRIV_V)setTimeout(()=>{if(!OB)privGate()},900);/* no dia da festa do santo de devoção, ele chega em cena, uma vez só */if(S.perfil.ok&&S.perfil.priv===PRIV_V&&RG().ev&&festaHoje()&&lsGet('cenafesta')!==today())setTimeout(()=>{if(OB||SH||MENU!==null)return;lsSet('cenafesta',today());cenaSanto(mySaint(),{linha:'Hoje a Igreja celebra a festa do seu santo'})},1100);lsSet('onbsempre',false);if(!OB&&!S.perfil.ok)openOnb();else if(!OB&&!RG().ev&&!RG().evAdiado)setTimeout(()=>{if(!OB&&S.perfil.ok&&!RG().ev&&!RG().evAdiado)openOnb2()},1800);sendPerfil();checkMedals()};
+const finishBoot=()=>{if(booted)return;booted=true;limpaAparelho();if(S.perfil.ok&&S.perfil.priv!==PRIV_V)setTimeout(()=>{if(!OB)privGate()},900);/* no dia da festa do santo de devoção, ele chega em cena, uma vez só */if(S.perfil.ok&&S.perfil.priv===PRIV_V&&RG().ev&&festaHoje()&&lsGet('cenafesta')!==today())depoisAbre(()=>{if(OB||SH||MENU!==null)return;lsSet('cenafesta',today());cenaSanto(mySaint(),{linha:'Hoje a Igreja celebra a festa do seu santo'})},1100);lsSet('onbsempre',false);if(!OB&&!S.perfil.ok)openOnb();else if(!OB&&!RG().ev&&!RG().evAdiado)depoisAbre(()=>{if(!OB&&S.perfil.ok&&!RG().ev&&!RG().evAdiado)openOnb2()},1800);sendPerfil();checkMedals()};
 (async()=>{
  if(!(window.claude&&typeof window.claude.use==='function')){status('Modo local: os dados ficam só neste aparelho');libReady=true;syncLib();finishBoot();return}
  status('Conectando à sua conta…');
