@@ -60,7 +60,6 @@
 .aviso.hi .avi{background:var(--red);color:var(--on)}
 .av-vespera .avi svg{transform-origin:50% 10%;animation:ring 2.4s ease-in-out .6s 2}
 .av-missa .avi{animation:halo 2.8s ease-in-out infinite}
-.aviso.evg.lido{padding:10px 14px}.aviso.evg.lido .avi{color:var(--gold)}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
 a.btn.pri{color:var(--on);border-color:var(--red)}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
@@ -71,7 +70,6 @@ main.enter>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
 main.enter>:nth-child(2){animation-delay:.06s}main.enter>:nth-child(3){animation-delay:.12s}main.enter>:nth-child(4){animation-delay:.18s}main.enter>:nth-child(5){animation-delay:.24s}main.enter>:nth-child(6){animation-delay:.3s}main.enter>:nth-child(n+7){animation-delay:.34s}
 .hero.sol::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,238,180,.38) 50%,transparent 65%);transform:translateX(-110%);animation:sheen 2.6s ease-in-out .5s 2}
 @keyframes sheen{to{transform:translateX(110%)}}
-.quick a[href="#meditacao"] svg{transform-origin:50% 90%;animation:flicker 2.6s ease-in-out infinite}
 @keyframes flicker{25%{transform:scale(1.04,.97) rotate(-2deg)}50%{transform:scale(.98,1.04) rotate(1deg)}75%{transform:scale(1.02,.99) rotate(-1deg)}}
 .page.turn-n{animation:turnN .42s cubic-bezier(.2,.8,.2,1) both}.page.turn-p{animation:turnP .42s cubic-bezier(.2,.8,.2,1) both}
 @keyframes turnN{from{opacity:0;transform:translateX(42px) rotateY(-8deg);transform-origin:left}}
@@ -233,12 +231,6 @@ body.rd #scrim{z-index:90}body.rd #sheet{z-index:91}body.rd #toast{z-index:95}
 .chk.ns input:checked~.t{color:inherit;text-decoration:none}
 .chk .auto{display:inline-block;font-size:12px;color:var(--gold);font-weight:700;margin-left:6px}
 .ring{transform:rotate(-90deg)}.ring circle{transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)}
-.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 16px}
-.quick a{border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:5px;transition:transform .15s,border-color .2s}
-#view .quick a[href]{display:flex;padding:14px;margin:0} /* vence #view a[href^="#"]:not([class]), que grudava título e legenda */
-.quick a:active{transform:scale(.97)}.quick a:hover{border-color:var(--red)}
-.quick svg{width:28px;height:28px;color:var(--red)}
-.quick b{font-size:16px}.quick span{font-size:13.5px;color:var(--mute)}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:70px;margin-top:12px}
 .week div{background:var(--red);border-radius:6px 6px 2px 2px;min-height:4px;transform-origin:bottom;transition:height .5s}.week.an div{animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
 @keyframes grow{from{transform:scaleY(0)}}
@@ -782,14 +774,6 @@ body.lgo #view,body.lgo .tabs{opacity:.35;transition:opacity .18s}
 .tpc:first-of-type{border-top:0;padding-top:4px}
 .tph{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
 .tph b{font-family:var(--fh);font-size:19px;font-weight:600}
-.tms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tms button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;min-height:64px}
-.tms button span{font-size:12.5px;color:var(--mute);font-weight:400;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tms button.hj{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
-.tms button.hj span{color:var(--red);font-weight:600}
-.tp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tp2 button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px;border-radius:14px;min-height:76px}
-.tp2 button b{font-family:var(--fh);font-size:16.5px;font-weight:600}
 .plano{margin:6px 0 4px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
 .plano.cp{margin-top:18px}
 .plg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
@@ -903,12 +887,6 @@ button:active{transform:scale(.97)}
 .fala p,.quote{font-family:var(--fh);font-style:italic}
 .fala cite{color:var(--mute)}
 .sfm,.selofala .sfm{color:var(--mute);font:600 13px var(--fb)}
-.tms{display:flex;flex-direction:column;gap:0}
-.tms button{flex-direction:row;justify-content:space-between;align-items:center;min-height:56px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:12px 0}
-.tms button b{font:500 19px/1.2 var(--fh)}
-.tms button.hj{box-shadow:none;border-color:var(--line)}
-.tms button.hj span{display:inline-flex;align-items:center;gap:6px}
-.tms button.hj span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
 
 .convite{display:flex;flex-direction:column;gap:8px}.convite button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}.convite button svg{width:17px;height:17px}
 .prof{position:relative}.prof .mais{position:absolute;top:0;right:0;width:44px;height:44px;min-height:44px;padding:0;border:0;background:transparent;display:grid;place-items:center;color:var(--mute)}.prof .mais svg{width:22px;height:22px;fill:currentColor}.prof .mais:active{background:var(--soft)}
@@ -1061,16 +1039,12 @@ html.leve :is(#noel .ns,.ngl i,.natdeco *,.presepio *,.hero::before,.px2 *){anim
 .anoleg{display:flex;flex-wrap:wrap;gap:4px 12px;font:12.5px var(--fb);color:var(--mute);margin-top:10px}
 .anoleg span{display:inline-flex;align-items:center;gap:5px}
 .anoleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.quick.estq a{display:flex;flex-direction:column;align-items:flex-start}
-.quick.estq b,.quick.estq span{display:block}
 .cig{padding:10px 0;border-top:1px solid var(--line)}
 .cig b{font-weight:700}.cig p{margin:2px 0 0;font-size:15px;color:var(--mute)}
 .cig.hi{border-left:3px solid var(--red);padding-left:12px;background:color-mix(in srgb,var(--red) 6%,transparent);border-radius:0 10px 10px 0}
 .cig.hi p{color:var(--ink)}.cig .btn{margin-top:8px}
 .rgvazio{text-align:center}.rgvazio .px{display:block;margin:0 auto 6px}
 .rgcta .saintrow{align-items:center}
-.agrg{border:1px solid color-mix(in srgb,var(--gold) 60%,var(--line));border-radius:16px;padding:16px;margin:16px 0 0;background:color-mix(in srgb,var(--gold) 7%,var(--card))}
-.agrg.ok h3{color:var(--gold)}.agrg .row{gap:8px;flex-wrap:wrap}
 /* perguntas da regra */
 .rq,.rqfim{padding-bottom:6px}
 .rqtop{display:flex;align-items:center;gap:10px}.rqtop .bar{flex:1;margin:0}
@@ -1923,8 +1897,8 @@ html.noel #mbtn{top:calc(38px + env(safe-area-inset-top))}html.noel.sobrio #mbtn
 html.noel:not(.sobrio) #head .top{padding-top:42px}html.noel:not(.sobrio) .tabarte+.top{padding-top:14px}
 html.noel .hcap{top:40px;max-width:27%}html.noel .hero{padding-top:26px}html.noel .hero .hart{-webkit-mask:linear-gradient(#000 48%,transparent 96%);mask:linear-gradient(#000 48%,transparent 96%)}html.noel .week div{background:linear-gradient(#ffe7ab,#cf9f49)}html.noel:not(.sobrio) .tabarte figcaption{top:38px}
 /* neve pousada nos cartões principais do Hoje */
-html.noel #view :is(.aviso.evg,.agora,.natal-card){position:relative;overflow:visible}
-html.noel #view :is(.aviso.evg,.agora,.natal-card)::before{content:"";position:absolute;left:14px;right:14px;top:-10px;height:22px;background:var(--noel-n) 0 0/160px 22px repeat-x;image-rendering:pixelated;pointer-events:none;z-index:1;border-radius:7px 7px 0 0}
+html.noel #view :is(.agora,.natal-card){position:relative;overflow:visible}
+html.noel #view :is(.agora,.natal-card)::before{content:"";position:absolute;left:14px;right:14px;top:-10px;height:22px;background:var(--noel-n) 0 0/160px 22px repeat-x;image-rendering:pixelated;pointer-events:none;z-index:1;border-radius:7px 7px 0 0}
 html.noel .natal-card .presepio{border-radius:17px 17px 0 0}
 html.noel .natdeco .nluzes i:nth-child(4n+2){--nluz:#ff9d5c}html.noel .natdeco .nluzes i:nth-child(4n){--nluz:#f7f0dc}
 html.noel .nfx{color:#ffe3a0;text-shadow:0 0 8px rgba(255,217,131,.95)}
@@ -1942,6 +1916,44 @@ html.noel[data-theme=dark] .coroasvg .cfl{fill:#fff0c0;filter:drop-shadow(0 0 5p
 @media (orientation:landscape) and (max-height:560px){.cns.presepio-c .cns-jan{height:62%}.cns.presepio-c .cns-s{top:92%;width:14vh}}
 
 @media (orientation:portrait) and (max-height:720px){.cns-jan{height:58%}.cns-s,.cns.presepio-c .cns-s{top:65%}.cns-chao{top:59%}.cns-txt,.cns.presepio-c .cns-txt{top:calc(65% + 10px)}.cns.presepio-c .cns-jan{height:41%}.cns .cns-txt h2,.cns.longo .cns-txt h2{font-size:27px}.cns-txt p{margin-top:5px;font-size:16px}.cns-ok{margin-top:12px;min-height:46px}}
+/* ===== Atalhos com arte sacra (Hoje, Rezar, Estudo) =====
+   A pintura ocupa o cartão inteiro; o texto fica sempre branco sobre a sombra de baixo, igual nos temas claros e escuros. */
+.atls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 22px}
+.atls.tres{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+#view .atl,.atl{position:relative;display:block;width:100%;min-width:0;min-height:0;aspect-ratio:10/7;padding:0;margin:0;border:0;border-radius:16px;overflow:hidden;background:#17171a;color:#fff;text-align:left;text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.07) inset;transition:transform .16s var(--ease)}
+.atl:active{transform:scale(.97)}
+.atl:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.atl img,.agp>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.atl::after,.agp::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,10,.04) 0%,rgba(6,6,10,.16) 22%,rgba(6,6,10,.62) 50%,rgba(6,6,10,.92) 100%);pointer-events:none}
+.atx{position:absolute;z-index:1;left:12px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:1px}
+.atx b{font:600 16.5px/1.2 var(--fb);color:#fff}
+.atx small{font:500 13.5px/1.3 var(--fb);color:rgba(255,255,255,.88);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.atls.tres .atl{aspect-ratio:auto;height:124px;border-radius:14px}
+.atls.tres .atx{left:9px;right:6px;bottom:8px}.atls.tres .atx b{font-size:14.5px}.atls.tres .atx small{display:none}
+.agp{position:relative;display:flex;align-items:flex-end;min-height:236px;margin:14px 0 0;border-radius:20px;overflow:hidden;background:#17171a;color:#fff}
+.agp::after{background:linear-gradient(180deg,rgba(6,6,10,0) 0%,rgba(6,6,10,.3) 30%,rgba(6,6,10,.9) 100%)}
+.agx{position:relative;z-index:1;width:100%;padding:72px 16px 16px}
+.agx p{margin:0;font:600 13.5px/1.3 var(--fb);color:rgba(255,255,255,.9)}
+#view .agx h2{margin:3px 0 2px;font-size:27px;line-height:1.14;color:#fff}
+.agx>span{display:block;font-size:15px;line-height:1.4;color:rgba(255,255,255,.88)}
+.agx .row{margin-top:14px;gap:8px;flex-wrap:wrap}
+#view .agx .row .pri{background:#fff;background-image:none;color:#111;border-color:#fff;box-shadow:none}
+#view .agx .row .btn:not(.pri){background:rgba(20,20,24,.62);background-image:none;color:#fff;border:1px solid rgba(255,255,255,.34);box-shadow:none}
+.agp.ok{min-height:150px}.agp.ok .agx{padding-top:54px}
+.agp+.atls{margin-top:10px}
+.atx b,.agx h2{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+/* o tempo da Igreja já aparece acima da frase: não repete */
+.hero+.lfx:is(.f-advento,.f-natal,.f-quaresma,.f-pascoa,.f-comum) .lfx-m{display:none}
+/* topo do Hoje mais curto: a frase e os três botões ocupam menos, e os atalhos sobem */
+.hero+.lfx{padding:14px max(6vw,26px) 4px}
+.hero+.lfx .lfx-t{font-size:clamp(22px,6.2vw,27px);margin-top:4px}
+.hero+.lfx .lfx-a{margin-top:8px;gap:4px}
+.hero+.lfx .lfx-a button{background:none;border:0;box-shadow:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;color:var(--mute)}
+.hero+.lfx .lfx-a button.on{color:var(--red);background:var(--soft)}
+.hero+.lfx .lfx-a button svg{width:19px;height:19px}
+.hero+.lfx .lfx-a .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:339px){.atx b{font-size:15px}.atx small{font-size:12.5px}}
+@media (min-width:700px){.atls{grid-template-columns:repeat(3,1fr)}}
 </style>
 
 
