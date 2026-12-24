@@ -936,18 +936,27 @@ function conMigrate(){const c=S.con;let ch=false;if(!c.d){c.d={};ch=true}if(!c.e
 const diasTxt=n=>n===1?'1 dia':n+' dias';
 function lastTxt(){const l=S.con.last;if(!l)return '';const d=diffD(l,today());if(d===0)return 'hoje';if(d<14)return d===1?'há 1 dia':'há '+d+' dias';if(d<60)return 'há '+Math.round(d/7)+' semanas';if(d<730)return 'há '+Math.round(d/30)+' meses';return 'há '+Math.round(d/365)+' anos'}
 const PROPS={deus:'Rezar alguns minutos todas as manhãs',nome:'Falar o nome de Deus só com respeito',domingo:'Ir à Missa todos os domingos, com calma',familia:'Um gesto de carinho por dia em casa',vida:'Perdoar e não guardar rancor',pureza:'Guardar os olhos e fugir das ocasiões',bens:'Ajudar alguém necessitado nesta semana',verdade:'Não falar mal de ninguém',igreja:'Marcar desde já a próxima confissão',vicios:'Um ato de humildade por dia'};
-/* frase simples do pecado, as opções de "Qual foi?" e o jeito de dizer, com o número de vezes */
-const cfF=id=>[].concat(D.cf.f[id]),cfOps=id=>cfF(id).slice(1),cfUma=id=>D.cf.uma.includes(id);
+/* Cada linha é uma frase objetiva. Chave da linha: 'id' (pecado de uma frase só) ou 'id.0', 'id.1'… S.con.marks[id] diz que o pecado foi marcado e S.con.v[id] diz em quais frases.
+   Marca sem frase (veio do Exame do dia ou da versão antiga) vira uma linha geral, com a chave 'id', até a pessoa marcar a frase certa. */
+const cfF=id=>[].concat(D.cf.f[id]),cfV=id=>((S.con.v||{})[id]||[]).filter(i=>cfF(id)[i]),cfVarias=id=>cfF(id).length>1;
+const cfGeral=id=>!!S.con.marks[id]&&cfVarias(id)&&!cfV(id).length;
+const cfLinhas=it=>{const id=it[0],f=cfF(id);return !cfVarias(id)?[{id,k:id,it,t:f[0],on:!!S.con.marks[id]}]:[...(cfGeral(id)?[{id,k:id,it,t:D.cf.g[id],on:true,geral:true}]:[]),...f.map((t,i)=>({id,i,k:id+'.'+i,it,t,on:cfV(id).includes(i)}))]};
+const cfLinhaDe=k=>{const it=itById(k.split('.')[0]);return it&&cfLinhas(it).find(x=>x.k===k)};
 const cfVz=n=>!n?'':n==='algumas'?', algumas vezes':n==='muitas'?', muitas vezes':String(n)==='1'?', uma vez':', '+n+' vezes';
-function cfDiz(id){const ops=cfOps(id),v=((S.con.v||{})[id]||[]).filter(i=>ops[i]),ds=((S.con.d||{})[id]||[]).length,n=S.con.n[id]||(ds>1?ds:''),nt=(S.con.notas[id]||'').trim();
- const l=v.length?v.map(i=>ops[i]):[cfF(id)[0]];return l.map((t,k)=>t.replace(/\.$/,'')+(k===l.length-1?cfVz(n)+(nt?' ('+nt.replace(/\.$/,'')+')':''):'')+'.')}
+const cfDias=l=>l.i===undefined?((S.con.d||{})[l.id]||[]).length:0,cfNum=l=>{const ds=cfDias(l);return S.con.n[l.k]||(ds>1?String(ds):'')};
+const cfDiz=l=>{const nt=(S.con.notas[l.k]||'').trim();return l.t.replace(/\.$/,'')+cfVz(cfNum(l))+(nt?' ('+nt.replace(/\.$/,'')+')':'')+'.'};
+/* marca ou desmarca uma linha */
+function cfMarca(k,on){const [id,p]=k.split('.'),c=S.con,V0=c.v||(c.v={});
+ const limpa=q=>{delete c.n[q];delete c.notas[q]};
+ if(on){if(p!==undefined){if(cfGeral(id)){for(const o of [c.n,c.notas])if(o[id]){o[k]=o[id];delete o[id]}}V0[id]=[...new Set([...cfV(id),+p])].sort((a,b)=>a-b)}c.marks[id]=1}
+ else{limpa(k);if(p!==undefined){V0[id]=cfV(id).filter(i=>i!==+p);if(!V0[id].length)delete V0[id]}if(!V0[id]){delete c.marks[id];if(c.d)delete c.d[id];limpa(id)}}
+ save('con')}
 const CFN=[['1','1 vez'],['algumas','Algumas'],['muitas','Muitas']];
-function itRow(it){const [id,,q,,why,cic,g]=it,on=!!S.con.marks[id],ds=(S.con.d[id]||[]).length,ops=cfOps(id),v=(S.con.v||{})[id]||[],n=S.con.n[id]||(ds>1?String(ds):''),num=/^\d+$/.test(n)&&n!=='1';
- return `<div class="it ${on?'on':''}" data-it="${id}"><div class="itl"><label><input type="checkbox" data-c="cmark" data-id="${id}" ${on?'checked':''}><span class="box">${IC.check}</span><span class="itt">${esc(cfF(id)[0])}${ds?`<small>${ds===1?'Você marcou no exame do dia':'Você marcou em '+diasTxt(ds)}</small>`:''}</span></label><button class="itq" data-a="cfpq" aria-expanded="false" aria-label="O que é: ${esc(cfF(id)[0])}">?</button></div>
- <div class="itw" hidden><p>${esc(q)}</p><p>${esc(why)}</p><p><span class="tag g-${g}">${D.grav[g]}</span> <span class="cic">Catecismo, ${/[-,]/.test(cic)?'§§':'§'} ${esc(cic)}</span></p></div>
- ${on?`<div class="itx">${ops.length?`<p>Qual foi?</p><div class="cfc">${ops.map((t,i)=>`<button data-a="cfv" data-id="${id}" data-v="${i}" aria-pressed="${v.includes(i)}">${esc(t.replace(/\.$/,''))}</button>`).join('')}</div>`:''}
- ${g==='leve'||cfUma(id)?'':`<p>Quantas vezes?</p><div class="cfc cfn">${CFN.map(([k,t])=>`<button data-a="cfn" data-id="${id}" data-v="${k}" aria-pressed="${n===k}">${t}</button>`).join('')}<input type="number" min="1" max="9999" inputmode="numeric" placeholder="Nº" value="${num?esc(n):''}" data-i="cnum" data-id="${id}" aria-label="Número de vezes"></div>`}
- <input type="text" class="cfd" placeholder="Detalhe para o padre (opcional)" value="${esc(S.con.notas[id]||'')}" data-i="cnota" data-id="${id}" aria-label="Detalhe para dizer ao padre" autocomplete="off"></div>`:''}</div>`}
+function itRow(l){const [,,q,,why,cic,g]=l.it,k=l.k,ds=cfDias(l),n=cfNum(l),num=/^\d+$/.test(n)&&n!=='1';
+ return `<div class="it ${l.on?'on':''}" data-it="${k}"><div class="itl"><label><input type="checkbox" data-c="cmark" data-id="${k}" ${l.on?'checked':''}><span class="box">${IC.check}</span><span class="itt">${esc(l.t)}${l.geral?`<small>${ds?'Veio do seu exame do dia. ':''}Se souber qual foi, marque a frase certa logo abaixo.</small>`:ds?`<small>${ds===1?'Você marcou no exame do dia':'Você marcou em '+diasTxt(ds)}</small>`:''}</span></label><button class="itq" data-a="cfpq" aria-expanded="false" aria-label="O que é: ${esc(l.t)}">?</button></div>
+ <div class="itw" hidden><p>${esc(why)}</p><p>Entra aqui: ${esc(q.charAt(0).toLowerCase()+q.slice(1))}</p><p><span class="tag g-${g}">${D.grav[g]}</span> <span class="cic">Catecismo, ${/[-,]/.test(cic)?'§§':'§'} ${esc(cic)}</span></p></div>
+ ${l.on?`<div class="itx">${g==='leve'||D.cf.uma.includes(l.id)?'':`<p>Quantas vezes?</p><div class="cfc cfn">${CFN.map(([v,t])=>`<button data-a="cfn" data-id="${k}" data-v="${v}" aria-pressed="${n===v}">${t}</button>`).join('')}<input type="number" min="1" max="9999" inputmode="numeric" placeholder="Nº" value="${num?esc(n):''}" data-i="cnum" data-id="${k}" aria-label="Número de vezes"></div>`}
+ <input type="text" class="cfd" placeholder="Detalhe para o padre (opcional)" value="${esc(S.con.notas[k]||'')}" data-i="cnota" data-id="${k}" aria-label="Detalhe para dizer ao padre" autocomplete="off"></div>`:''}</div>`}
 function exameDiaV1(){const t=today(),its=X2().it.filter(x=>x[8]&&itVis(x)),feito=(S.con.diaLog||[]).includes(t),pr=S.con.prop;
  return `<div class="sec"><p class="pr" style="margin-bottom:6px">${esc(X2().dia.intro)}</p><details class="why"><summary>Vinde, Espírito Santo</summary><p class="pr">${esc(D.PR.es[1])}</p></details></div>
  <div class="sec"><h3>Agradecer</h3><p class="small">${esc(X2().dia.grat)}</p><textarea data-i="dgrat" placeholder="Hoje agradeço por…" aria-label="Agradecimentos de hoje" style="min-height:76px">${esc(S.con.grat&&S.con.grat.d===t?S.con.grat.t:'')}</textarea></div>
@@ -990,7 +999,7 @@ function exGraveHoje(){const l=exLog(today());return (l.f||[]).some(id=>{const q
 function exMarca(q,on){const t=today(),link=q[3];S.con.d=S.con.d||{};
  if(link){const l=S.con.d[link]||(S.con.d[link]=[]);
   if(on){if(!l.includes(t))l.push(t);S.con.marks[link]=1}
-  else{const outra=(exLog(t).f||[]).some(id=>id!==q[0]&&(exQ(id)||[])[3]===link);if(!outra){const k=l.indexOf(t);if(k>=0)l.splice(k,1);if(!l.length){delete S.con.d[link];delete S.con.marks[link];delete S.con.n[link];delete S.con.notas[link]}}}}
+  else{const outra=(exLog(t).f||[]).some(id=>id!==q[0]&&(exQ(id)||[])[3]===link);if(!outra){const k=l.indexOf(t);if(k>=0)l.splice(k,1);if(!l.length){delete S.con.d[link];if(!cfV(link).length){delete S.con.marks[link];delete S.con.n[link];delete S.con.notas[link]}}}}}
  else{const xid='ex-'+q[0]+'-'+t;S.con.extra=S.con.extra.filter(x=>x.id!==xid);if(on)S.con.extra.push({id:xid,nome:q[5]||'Falta do dia',d:t})}}
 function exQHtml(id,luta){const q=exQ(id),l=exLog(today()),st=(l.f||[]).includes(id)?'f':(l.v||[]).includes(id)?'v':'';
  return `<div class="exq ${st?'s-'+st:''}" data-q="${id}">${luta?`<span class="exluta">${esc(XD().txt.luta)}</span>`:''}<p>${esc(q[2])}</p><div class="exbt" role="group" aria-label="Resposta">
@@ -1030,9 +1039,9 @@ function exameDia(){if(!XD()||D.LANG==='es')return exameDiaV1();
  return (XS<5?modo:'')+passos+b}
 
 function conGroups(){const G={grave:[],depende:[],outros:[]};
- X2().it.forEach(it=>{const id=it[0];if(S.con.marks[id])G[it[6]==='grave'?'grave':it[6]==='depende'?'depende':'outros'].push({id,diz:cfDiz(id)})});
- S.con.extra.forEach(x=>G[x.g==='grave'?'grave':x.g==='depende'?'depende':'outros'].push({ex:x.id,diz:[String(x.nome).trim().replace(/^./,c=>c.toUpperCase()).replace(/\.$/,'')+cfVz(x.n)+(x.nota?' ('+x.nota+')':'')+'.']}));return G}
-const conCount=()=>{const G=conGroups();return G.grave.length+G.depende.length+G.outros.length};
+ X2().it.forEach(it=>{if(S.con.marks[it[0]])G[it[6]==='grave'?'grave':it[6]==='depende'?'depende':'outros'].push({diz:cfLinhas(it).filter(l=>l.on).map(cfDiz)})});
+ S.con.extra.forEach(x=>G[x.g==='grave'?'grave':x.g==='depende'?'depende':'outros'].push({diz:[String(x.nome).trim().replace(/^./,c=>c.toUpperCase()).replace(/\.$/,'')+cfVz(x.n)+(x.nota?' ('+x.nota+')':'')+'.']}));return G}
+const conCount=()=>{const G=conGroups();return [...G.grave,...G.depende,...G.outros].reduce((a,x)=>a+x.diz.length,0)};
 /* há quanto tempo: o app sabe quando a última confissão foi registrada aqui; senão, a pessoa toca numa opção */
 const CFQ=[['semanas','Algumas semanas','Faz algumas semanas que me confessei.'],['meses','Alguns meses','Faz alguns meses que me confessei.'],['ano','Mais de um ano','Faz mais de um ano que não me confesso.'],['anos','Muitos anos','Faz muitos anos que não me confesso e preciso de ajuda.'],['primeira','É a primeira vez','É a minha primeira confissão.']];
 const cfQuando=()=>S.con.last?'Minha última confissão foi '+lastTxt()+'.':(CFQ.find(x=>x[0]===S.con.faz)||[])[2]||'';
@@ -1042,9 +1051,9 @@ function conListHtml(){const G=conGroups(),a=[...G.grave,...G.depende],li=x=>x.d
  return `<p class="cfs">${esc(abertura())}</p>${a.length||G.outros.length?`<p class="cfs">Estes são os meus pecados:</p>${a.length?`<ul class="cfl forte">${a.map(li).join('')}</ul>`:''}${G.outros.length?`<ul class="cfl">${G.outros.map(li).join('')}</ul>`:''}`:''}<p class="cfs">${esc(fechoTxt)}</p>`}
 function conTxt(){const G=conGroups(),l=[...G.grave,...G.depende,...G.outros].flatMap(x=>x.diz);return [abertura(),l.length?'Estes são os meus pecados:\n'+l.map(t=>'• '+t).join('\n'):'',fechoTxt].filter(Boolean).join('\n\n')}
 /* passo 0: um mandamento por tela */
-const cfItens=k=>X2().it.filter(x=>x[1]===k&&(itVis(x)||S.con.marks[x[0]])),cfN=k=>X2().it.filter(x=>x[1]===k&&S.con.marks[x[0]]).length;
-function cfExame(){const secs=X2().sec,[k,nome,sub]=secs[CSEC],its=cfItens(k),com=D.cf.comuns[k],pos=x=>{const i=com.indexOf(x[0]);return i<0?99:i};
- const abre=cfMais.has(k),l=its.filter(x=>pos(x)<99||S.con.marks[x[0]]).sort((a,b)=>pos(a)-pos(b)),resto=its.filter(x=>!l.includes(x)),ult=CSEC===secs.length-1,pr=CSEC===0;
+const cfItens=k=>X2().it.filter(x=>x[1]===k&&(itVis(x)||S.con.marks[x[0]])),cfN=k=>X2().it.filter(x=>x[1]===k&&S.con.marks[x[0]]).reduce((a,x)=>a+cfLinhas(x).filter(l=>l.on).length,0);
+function cfExame(){const secs=X2().sec,[k,nome,sub]=secs[CSEC],ls=cfItens(k).flatMap(cfLinhas),com=D.cf.comuns[k],pos=l=>{const i=com.indexOf(l.i?l.k:l.id);return l.geral?-1:i<0?99:i};
+ const abre=cfMais.has(k),base=ls.filter(x=>pos(x)<99||x.on||cfGeral(x.id)).sort((a,b)=>pos(a)-pos(b)),ger=base.filter(x=>cfGeral(x.id)).sort((a,b)=>X2().it.indexOf(a.it)-X2().it.indexOf(b.it)||(b.geral?1:0)-(a.geral?1:0)),l=[...ger,...base.filter(x=>!ger.includes(x))],resto=ls.filter(x=>!l.includes(x)),ult=CSEC===secs.length-1,pr=CSEC===0;
  return `<nav class="cfp" aria-label="Mandamentos">${secs.map(([q,n,m],i)=>`<button data-a="cfsec" data-id="${i}" class="${i===CSEC?'on':''} ${cfN(q)?'tem':''}" ${i===CSEC?'aria-current="step"':''} aria-label="${esc(m+': '+n+(cfN(q)?', '+cfN(q)+' marcados':''))}"><i></i></button>`).join('')}</nav>
  <div class="cft"><p>${esc(sub)}<span>${CSEC+1} de ${secs.length}</span></p><h2 id="cfh" tabindex="-1">${esc(nome)}</h2>${pr?'<p class="small">Marque o que você fez. Se nada servir, passe adiante.</p>':''}</div>
  <div class="cfi">${l.map(itRow).join('')}${abre?resto.map(itRow).join(''):''}</div>
@@ -2289,11 +2298,9 @@ const cfTopo=()=>{render();const p=$('#view .steps');if(p){const y=p.getBounding
 A.cstep=b=>{CST=Math.max(0,Math.min(2,+b.dataset.id));lsSet('cfpasso',CST);cfTopo()};
 A.cfsec=b=>{CSEC=Math.max(0,Math.min(X2().sec.length-1,+b.dataset.id));lsSet('cfsec',CSEC);cfTopo()};
 A.cfmais=b=>{const n=$$('#view .cfi .it').length;cfMais.add(b.dataset.id);render();const x=$$('#view .cfi .it')[n];if(x)x.querySelector('input').focus({preventScroll:true})};
-const cfLinha=id=>{const el=$(`#view [data-it="${id}"]`);if(!el)return;const w=!el.querySelector('.itw').hidden;el.outerHTML=itRow(itById(id));if(w)A.cfpq($(`#view [data-it="${id}"] .itq`))};
+const cfPinta=k=>{const el=$(`#view [data-it="${k}"]`),l=cfLinhaDe(k);if(!el||!l)return;const w=!el.querySelector('.itw').hidden;el.outerHTML=itRow(l);if(w)A.cfpq($(`#view [data-it="${k}"] .itq`))};
 A.cfpq=b=>{const w=b.closest('.it').querySelector('.itw');w.hidden=!w.hidden;b.setAttribute('aria-expanded',String(!w.hidden))};
-const cfToque=(b,sel)=>{const id=b.dataset.id,v=b.dataset.v;cfLinha(id);const n=$(`#view [data-it="${id}"] [data-a="${sel}"][data-v="${v}"]`);if(n)n.focus({preventScroll:true})};
-A.cfv=b=>{const id=b.dataset.id,i=+b.dataset.v,V0=S.con.v||(S.con.v={}),l=V0[id]||[];V0[id]=l.includes(i)?l.filter(x=>x!==i):[...l,i].sort((a,c)=>a-c);if(!V0[id].length)delete V0[id];save('con');cfToque(b,'cfv')};
-A.cfn=b=>{const id=b.dataset.id,v=b.dataset.v;if(S.con.n[id]===v)delete S.con.n[id];else S.con.n[id]=v;save('con');cfToque(b,'cfn')};
+A.cfn=b=>{const k=b.dataset.id,v=b.dataset.v;if(S.con.n[k]===v)delete S.con.n[k];else S.con.n[k]=v;save('con');cfPinta(k);const n=$(`#view [data-it="${k}"] [data-a="cfn"][data-v="${v}"]`);if(n)n.focus({preventScroll:true})};
 A.cfaz=b=>{S.con.faz=S.con.faz===b.dataset.id?'':b.dataset.id;save('con');render()};
 A.conhoje=()=>{const tr=S.con.trilha,mk=S.con.marcos;S.con={marks:{},n:{},notas:{},extra:[],d:{},est:S.con.est||[],prop:S.con.prop,diaLog:S.con.diaLog||[],ex:S.con.ex,grat:S.con.grat,last:today(),hist:[...(S.con.hist||[]),today()].slice(-300),pen:S.con.pen,penOk:false,ultima:'mes',trilha:tr,marcos:mk};save('con');CSEC=0;lsSet('cfsec',0);cfMais.clear();burst();toast('Deus seja louvado. Exame apagado.');render();if(tr&&!tr.fim)setTimeout(()=>pgConfSet(3),900)};
 A.cclear=b=>{if(!confirmOnce(b))return;Object.assign(S.con,{marks:{},n:{},notas:{},extra:[],d:{},v:{}});save('con');CST=CSEC=0;lsSet('cfpasso',0);lsSet('cfsec',0);cfTopo()};
@@ -2405,9 +2412,9 @@ document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.
 document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.dataset.c;if(!c)return;
  if(c==='hab'){const dn=S.rot.done[today()]||(S.rot.done[today()]=[]);const i=dn.indexOf(el.dataset.id);if(el.checked&&i<0)dn.push(el.dataset.id);if(!el.checked&&i>=0){dn.splice(i,1);if(S.rot.auto)delete S.rot.auto[today()+':'+el.dataset.id]}const lim=daysAgo(130);for(const k in S.rot.done)if(k<lim)delete S.rot.done[k];save('rot');setTimeout(render,320)}
  if(c==='rgk'){const k=el.dataset.id,r=RG(),max=GRAUS[r.grau][2],hs={};rgHabs().forEach(h=>hs[h.rg]=h.hora);let ids=r.ids.filter(x=>x in hs);if(el.checked){if(ids.length>=max){el.checked=false;toast('No degrau '+GRAUS[r.grau][0]+', até '+max+' práticas. Suba de degrau ou tire uma.');return}ids.push(k)}else{if(ids.length<=1){el.checked=true;toast('A regra precisa de ao menos uma prática.');return}ids=ids.filter(x=>x!==k)}const ord=Object.keys(RGP);ids.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));rgAplica(ids,hs);openSheet(rgEditSheet);return}
- if(c==='cmark'){const id=el.dataset.id;if(el.checked)S.con.marks[id]=1;else{delete S.con.marks[id];delete S.con.n[id];delete S.con.notas[id];if(S.con.d)delete S.con.d[id];if(S.con.v)delete S.con.v[id]}save('con');cfLinha(id);
+ if(c==='cmark'){const id=el.dataset.id,era=cfGeral(id.split('.')[0]);cfMarca(id,el.checked);if(era)render();else cfPinta(id);
   const inp=$(`#view [data-it="${id}"] input[type=checkbox]`);if(inp)inp.focus({preventScroll:true});const nm=conCount(),pt=$$('#view .cfp button')[CSEC],st=$$('#view .steps button')[1];if(pt)pt.classList.toggle('tem',!!cfN(X2().sec[CSEC][0]));if(st)st.lastChild.textContent='O que dizer'+(nm?` (${nm})`:'')}
- if(c==='dmark'){const id=el.dataset.id,t=today();S.con.d=S.con.d||{};const l=S.con.d[id]||(S.con.d[id]=[]);if(el.checked){if(!l.includes(t))l.push(t);S.con.marks[id]=1}else{const k=l.indexOf(t);if(k>=0)l.splice(k,1);if(!l.length){delete S.con.d[id];if(!S.con.n[id]&&!S.con.notas[id])delete S.con.marks[id]}}save('con');const r=$('.cres');if(r){const n=conCount();r.innerHTML=(n?`<b>${n} ${n>1?'itens':'item'}</b> na sua lista`:'Sua lista está vazia')+(S.con.last?`, desde a última confissão (${lastTxt()})`:'')+'.'}}
+ if(c==='dmark'){const id=el.dataset.id,t=today();S.con.d=S.con.d||{};const l=S.con.d[id]||(S.con.d[id]=[]);if(el.checked){if(!l.includes(t))l.push(t);S.con.marks[id]=1}else{const k=l.indexOf(t);if(k>=0)l.splice(k,1);if(!l.length){delete S.con.d[id];if(!S.con.n[id]&&!S.con.notas[id]&&!cfV(id).length)delete S.con.marks[id]}}save('con');const r=$('.cres');if(r){const n=conCount();r.innerHTML=(n?`<b>${n} ${n>1?'itens':'item'}</b> na sua lista`:'Sua lista está vazia')+(S.con.last?`, desde a última confissão (${lastTxt()})`:'')+'.'}}
  if(c==='cpenok'){S.con.penOk=el.checked;save('con');if(el.checked){burst();toast('Penitência cumprida')}}
  if(c==='bst'){const bk=S.liv.books.find(x=>x.id===el.dataset.id);if(bk){bk.st=el.value;if(el.value==='lido')bk.fim=today();save('liv');render()}}
  if(c==='lsort'){LS=el.value;lsSet('libsort',LS);render()}
