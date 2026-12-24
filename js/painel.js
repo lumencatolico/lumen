@@ -50,10 +50,10 @@ const vale=()=>{const c=M().acfg||{};return !!c.on&&Date.now()>=(c.desde||0)};
 
 /* ---------- as pessoas ---------- */
 function pessoas(){const now=Date.now(),cort=new Set(M().acesso.map(x=>x.h)),d7=[...Array(7)].map((_,i)=>dia(new Date(now-i*DIA)));
- return M().uso.filter(x=>x.user).map(x=>{const a=M().ass.get(x.id)||{},ativa=(a.ate||0)>now,d=ativa?Math.max(0,Math.ceil((a.ate-now)/DIA)-1):-1,c=cort.has(x.h);
+ return M().uso.filter(x=>x.user).map(x=>{const a=M().ass.get(x.id)||{},ativa=(a.ate||0)>now,d=ativa?Math.max(0,Math.ceil((a.ate-now)/DIA)-1):-1,c=cort.has(x.h)||!!a.livre;
   return {id:x.id,user:x.user,x,a,d,cort:c,st:c?'cortesia':ativa?(d<=3?'vencendo':'ativa'):a.ate?'vencida':'nova',
    avisou:!c&&ms(x.pagou)>(a.t||0)&&ms(x.pagou)>now-15*DIA,fila:!c&&!a.ate&&!!x.fila,s7:d7.reduce((t,k)=>t+((x.dias||{})[k]||0),0)}})}
-const ativas=()=>{const now=Date.now();let n=0;M().ass.forEach(a=>{if((a.ate||0)>now)n++});return n};
+const ativas=()=>{const now=Date.now();let n=0;M().ass.forEach(a=>{if((a.ate||0)>now&&!a.livre)n++});return n};
 const maxV=()=>(M().vagas&&M().vagas.max)||0;
 const TAG={cortesia:()=>['','cortesia'],ativa:p=>['on','paga até '+dm(p.a.ate)],vencendo:p=>['wait',p.d===0?'termina hoje':'termina em '+pl(p.d,'dia','dias')],vencida:p=>['off','venceu em '+dm(p.a.ate)],nova:()=>['','não assinou']};
 const tag=p=>{const [c,t]=TAG[p.st](p);return `<span class="tag ${c}">${esc(t)}</span>`};
@@ -102,11 +102,11 @@ let FICHA=null;
 function fichaHtml(id){const p=pessoas().find(x=>x.id===id);if(!p)return '<p>Esta pessoa não está mais aqui.</p>';const a=p.a,now=Date.now(),h=(a.hist||[]).slice().reverse(),pode15=a.n===1&&a.pid&&a.via!=='cortesia'&&a.t>now-15*DIA&&p.st!=='vencida',des=a.pid&&a.t>now-3*DIA;
  return `<h2 data-noi18n>@${esc(p.user)}</h2><p>${tag(p)}${p.avisou?` <span class="tag wait">avisou que pagou ${esc(quando(ms(p.x.pagou)).replace('online agora','agora'))}</span>`:''}</p>
  <dl class="pnd"><div><dt>Uso nesta semana</dt><dd>${esc(dur(p.s7))}</dd></div><div><dt>Último uso</dt><dd>${esc(quando(ms(p.x.ultimo)))}</dd></div>${a.desde?`<div><dt>Assina desde</dt><dd>${dm(a.desde)}</dd></div>`:''}${a.n?`<div><dt>Meses liberados</dt><dd>${a.n}</dd></div>`:''}</dl>
- ${p.cort?C.cortHtml(p.x.h):`<h3>${p.st==='ativa'||p.st==='vencendo'?'Renovar por mais 30 dias':'Liberar 30 dias'}</h3><p class="small">Só libere depois de ver o dinheiro na conta. Print de comprovante pode ser falso.</p>
- <div class="row"><button class="pri" data-p="lib" data-v="pix" data-id="${esc(id)}">Pix, ${din(precoDe('pix',!a.n),'pix')}</button><button data-p="lib" data-v="dinheiro" data-id="${esc(id)}">Dinheiro, ${din(precoDe('dinheiro',!a.n),'dinheiro')}</button><button data-p="lib" data-v="cortesia" data-id="${esc(id)}">Cortesia</button></div>
+ ${p.cort?C.cortHtml(p.x.h,p.id):`<h3>${p.st==='ativa'||p.st==='vencendo'?'Renovar por mais 30 dias':'Liberar 30 dias'}</h3><p class="small">Só libere depois de ver o dinheiro na conta. Print de comprovante pode ser falso.</p>
+ <div class="row"><button class="pri" data-p="lib" data-v="pix" data-id="${esc(id)}">Pix, ${din(precoDe('pix',!a.n),'pix')}</button><button data-p="lib" data-v="dinheiro" data-id="${esc(id)}">Dinheiro, ${din(precoDe('dinheiro',!a.n),'dinheiro')}</button><button data-p="lib" data-v="cortesia" data-id="${esc(id)}">30 dias grátis</button><button data-p="cort" data-id="${esc(id)}">Cortesia sem prazo</button></div>
  ${p.d>=0&&p.d<=7?`<div class="row">${btLemb(p)}</div>`:''}`}
  ${h.length?`<h3>Pagamentos</h3>${h.map(x=>`<div class="pnh"><span>${dm(x.t)}</span><span>${FORMA[x.via]||''}</span><b>${x.via==='cortesia'?'':din(x.v||0,x.via)}</b></div>`).join('')}`:''}
- ${des||pode15?`<div class="row pnx">${des?`<button data-p="desf" data-id="${esc(id)}">Desfazer a última liberação</button>`:''}${pode15?`<button data-p="dev" data-id="${esc(id)}">Marcar como devolvido</button>`:''}</div>${pode15?`<p class="small">Devolução: até ${dm(a.t+15*DIA)}. Devolva o dinheiro primeiro; marcar aqui tira do total e fecha o acesso.</p>`:''}`:''}`}
+ ${!p.cort&&(des||pode15)?`<div class="row pnx">${des?`<button data-p="desf" data-id="${esc(id)}">Desfazer a última liberação</button>`:''}${pode15?`<button data-p="dev" data-id="${esc(id)}">Marcar como devolvido</button>`:''}</div>${pode15?`<p class="small">Devolução: até ${dm(a.t+15*DIA)}. Devolva o dinheiro primeiro; marcar aqui tira do total e fecha o acesso.</p>`:''}`:''}`}
 function ficha(id){FICHA=id;C.panel(fichaHtml(id));liga(document.getElementById('lpanel'))}
 const fichaAberta=()=>FICHA&&document.getElementById('lpanel');
 
@@ -125,7 +125,7 @@ function ajustesHtml(){const c=M().acfg||{},on=!!c.on,P=precos(),dd=c.desde?dia(
  <label class="pnlb">Começa a valer em<input id="asde" type="date" value="${dd}"></label>
  <div class="pn2f">${pr('asbp','Pix, primeiro mês (R$)',P.BR.p)}${pr('asbm','Pix, por mês (R$)',P.BR.m)}${pr('asep','Euro, primeiro mês (€)',P.EU.p)}${pr('asem','Euro, por mês (€)',P.EU.m)}</div>
  <div class="row"><button data-p="salva">Salvar</button><button data-lp="asver">Ver a tela trancada</button></div>
- <p class="small">${on?'Desligar abre o app para todo mundo de novo. Os pagamentos continuam guardados.':'Ao ligar, quem não pagou vê a tela trancada a partir da data acima. Quem foi liberado por e-mail entra como cortesia e não paga.'}</p><div class="row"><button class="${on?'':'pri'}" data-p="ligar" data-on="${on?0:1}">${on?'Desligar a cobrança':'Ligar a cobrança'}</button></div></section>
+ <p class="small">${on?'Desligar abre o app para todo mundo de novo. Os pagamentos continuam guardados.':'Ao ligar, quem não pagou vê a tela trancada a partir da data acima. Quem tem cortesia não paga.'}</p><div class="row"><button class="${on?'':'pri'}" data-p="ligar" data-on="${on?0:1}">${on?'Desligar a cobrança':'Ligar a cobrança'}</button></div></section>
  ${maxV()?`<section class="pns"><h3>Vagas</h3><label class="pnlb">Quantas pessoas podem assinar<input type="number" id="pnmax" min="1" max="100000" value="${maxV()}" inputmode="numeric"></label><p class="small">O servidor grátis aguenta cerca de ${CAP} pessoas por dia. Suba aos poucos: 100, 200, 400, ${CAP}.</p><div class="row"><button data-p="vagas">Salvar as vagas</button></div></section>`:''}
  <section class="pns"><h3>Lembrete antes de vencer</h3><p class="small">O app avisa sozinho 3 dias antes, e todo dia até renovar. Quem instalou no Android e permitiu recebe também um aviso na tela do celular. O botão "Lembrar", no Resumo, abre o WhatsApp com a mensagem pronta.</p></section>
  ${C.extrasHtml()}`}
@@ -171,6 +171,7 @@ async function acao(k,b){const id=b.dataset.id,topo=()=>{pinta();const t=documen
  if(k==='lib'){const x=p(),v=b.dataset.v;if(!x)return;if(!x.a.ate&&vale()&&maxV()&&ativas()>=maxV()){toast('As vagas estão cheias. Aumente o número em Ajustes.');return}
   const hoje=(x.a.t||0)>Date.now()-DIA&&x.d>=0;if(!duas(b,hoje?'Já liberada hoje. Somar mais 30 dias?':v==='pix'?'Confirmar: o Pix caiu':v==='dinheiro'?'Confirmar: recebi':'Confirmar: 30 dias grátis'))return;
   b.disabled=true;try{const a=await libera(id,v);fim('Liberado até '+dm(a)+'. O app da pessoa já abriu.')}catch(e){b.disabled=false;delete b.dataset.ok;toast('Não foi possível liberar. Confira a internet.')}return}
+ if(k==='cort'||k==='cortfim'){const x=p();if(!x||!duas(b,k==='cort'?'Confirmar: nunca paga':'Confirmar: tirar'))return;b.disabled=true;try{await (k==='cort'?C.cortDa(id,x.user):C.cortTira(id));fim(k==='cort'?'Cortesia dada a @'+x.user+'.':'Cortesia retirada.')}catch(e){b.disabled=false;delete b.dataset.ok;toast('Não foi possível. Confira a internet.')}return}
  if(k==='desf'||k==='dev'){if(!duas(b,k==='desf'?'Confirmar: desfazer':'Confirmar: já devolvi'))return;b.disabled=true;try{await (k==='desf'?desfaz(id):devolve(id));fim(k==='desf'?'Desfeito.':'Marcado como devolvido. O acesso fechou.')}catch(e){b.disabled=false;delete b.dataset.ok;toast('Não foi possível. Confira a internet.')}return}
  if(k==='lemb'){const x=p();if(!x)return;window.open('https://wa.me/?text='+encodeURIComponent(lembTxt(x)),'_blank','noopener');const l=Date.now();x.a.lemb=l;F.setDoc(ref('assina/'+id),{lemb:l},{merge:true}).catch(()=>{});return fim('No WhatsApp, escolha a conversa com @'+x.user+'.')}
  if(k==='resumo'){toast(await C.copiar(resumoTxt())?'Resumo copiado.':'Não foi possível copiar.');return}
