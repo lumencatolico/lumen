@@ -232,4 +232,6 @@ teresa:{
  mais:{vida:[['Vida','Teresa de Cepeda y Ahumada nasceu em Ávila, na Espanha, em 1515. Entrou no Carmelo da Encarnação em 1535. Depois de anos de oração difícil, converteu-se de verdade diante de uma imagem de Cristo muito chagado, por volta de 1554.'],['A reforma','Com São João da Cruz, reformou o Carmelo e fundou 17 mosteiros de carmelitas descalças. Escreveu o Livro da Vida, o Caminho de Perfeição e as Moradas. Morreu em Alba de Tormes em 1582. Foi a primeira mulher proclamada Doutora da Igreja, em 1970.']]}
 }
 };
+/* Tomás, Teresinha e Teresa escreveram em latim, francês e espanhol: toda frase deles aqui é tradução livre, e a fonte diz isso */
+['tomas','teresinha','teresa'].forEach(k=>{const p=AB.selo[k];if(p&&p.frases)p.frases.forEach(f=>{if(f[1]&&!/tradução livre/.test(f[1]))f[1]+=' (tradução livre)'})});
 })();

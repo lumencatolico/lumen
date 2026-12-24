@@ -339,7 +339,7 @@ Olhe para os mandamentos como espelho, não como acusação.
 Cada pecado confessado é uma corrente quebrada.
 Peça a graça de ver seus pecados como Deus vê: com verdade e com amor.
 O orgulho diz que você não precisa. A humildade diz que você pode voltar.
-Confissão frequente é musculação da alma.
+Confissão frequente fortalece a alma.
 Ninguém é bom demais para precisar de perdão.
 Ninguém é ruim demais para recebê-lo.
 Prepare-se em silêncio. Depois, fale com coragem.
@@ -358,7 +358,7 @@ Justificar o pecado é a forma mais educada de não se arrepender.
 Você não vai surpreender o padre. Vai surpreender a si mesmo com a paz.
 Pecado escondido cresce. Pecado confessado morre.
 Não compare seus pecados com os dos outros. Confesse os seus.
-Esqueceu algo sem querer? Também está perdoado. Respire.
+Esqueceu algo sem querer? Também está perdoado. Se lembrar depois, conte na próxima confissão. Respire.
 Pecado mortal não é detalhe. É distância. Volte logo.
 A culpa te prende ao passado. O perdão te devolve o futuro.
 Se você só se confessa uma vez por ano, a sua alma está passando fome.
@@ -478,27 +478,6 @@ Leia o Evangelho do domingo durante a semana. Ele rende.
 Quem conhece a Palavra reconhece a mentira mais rápido.
 `),
 
-criadores:L(`
-Bons conteúdos formam. Escolha bem quem você escuta.
-Siga quem leva você para mais perto de Deus.
-Nem todo católico na internet fala com a Igreja. Confira sempre.
-Aprenda com quem estuda e reza.
-Menos rolagem, mais formação.
-Um bom vídeo pode abrir um caminho. Não pare no vídeo.
-Ouça, mas depois reze sobre o que ouviu.
-A internet também pode evangelizar. Use bem.
-Escolha mestres, não animadores.
-Conteúdo bom deixa você melhor, não mais agitado.
-Compartilhe o que edifica.
-Formação é escolha diária.
-Polêmica dá engajamento. Santidade dá fruto.
-Se o criador fala mais de si que de Cristo, desconfie.
-Algoritmo não é diretor espiritual.
-Assistir não é praticar. Aplique uma coisa do que ouviu.
-Seguir bons perfis é útil. Seguir Cristo é necessário.
-Troque um vídeo de fofoca por um de formação. Sua alma agradece.
-`),
-
 voce:L(`
 Seus números não medem sua santidade. Mas mostram sua constância.
 Constância é a virtude que ninguém aplaude e que Deus vê.
@@ -560,7 +539,7 @@ Os mártires deram a vida. O que você está dando?
 Grandes santos começaram com pequenos sins.
 A Igreja canoniza vidas, não perfeição.
 Ser santo é ser plenamente você, como Deus sonhou.
-O céu não é prêmio para os bons. É casa para os que voltam.
+O céu não é só para quem nunca caiu. É casa para os que voltam.
 Toque no santinho. Conheça quem já chegou lá.
 Os santos eram tão diferentes entre si que não dá para dizer que santidade é um tipo só.
 Teve santo soldado, santo médico, santo estudante e santo mãe de família. Qual é o seu caminho?
@@ -785,7 +764,7 @@ Que bom que voltou. Ele estava esperando.
 Sumiu uns dias? Não tem problema. Recomece agora.
 Ninguém volta tarde demais para Deus.
 O importante não é quanto tempo ficou longe. É voltar.
-Bem-vindo de volta, {nome}. Vamos recomeçar.
+Que bom ter você de volta, {nome}. Vamos recomeçar.
 A porta ficou aberta. Sempre fica.
 Voltou. Agora fique.
 Dias longe não apagam o caminho. Retome do primeiro passo.
@@ -921,7 +900,7 @@ Logo, logo. Prometido.
 
 entrada:L(`
 Luz para rezar, confessar e estudar.
-Bem-vindo de volta à luz.
+Que bom ter você de volta à luz.
 Comece por Deus.
 Um minuto com Ele muda o dia.
 A luz já está acesa.
