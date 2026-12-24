@@ -323,20 +323,21 @@ const dia=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 const myMail=()=>(me&&me.email||'').toLowerCase();
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 /* todos entram e têm tudo liberado (Biblioteca e Confissão abertas desde 15/12/2026). O dono vira moderador sozinho no primeiro login. */
-async function checkAccess(u){const em=(u.email||'').toLowerCase(),ref=F.doc(fs,'acesso/'+em),okKey='lumen-ok-'+u.uid;ASS.livre=!!assCache(u).livre;const cf=assinaCfg(u);
+async function checkAccess(u){const em=(u.email||'').toLowerCase(),ref=F.doc(fs,'acesso/'+em),okKey='lumen-ok-'+u.uid;ASS.livre=!!assCache(u).livre;const cf=assinaCfg(u);let minha=null;
  try{const s=await F.getDoc(ref);
   if(s.exists()){isMod=!!s.data().mod;libAccess=true;ASS.livre=true}
-  else{isMod=false;libAccess=true;ASS.livre=false;await cf;if(!assinaVale()&&!(await vagaOk(u,false))){ESPERA=true;return}} /* não grava nada aqui: sem internet, a gravação ficava na fila e o app esperava 5 s; quem é moderador já tem a linha em acesso/ */
+  else{isMod=false;libAccess=true;await cf;minha=assinaMinha(u);if(VAGAS_HOJE())await minha;if(!assinaVale()&&!(await vagaOk(u,ASS.livre))){ESPERA=true;return}} /* não grava nada aqui: sem internet, a gravação ficava na fila e o app esperava 5 s; quem é moderador já tem a linha em acesso/ */
   localStorage.setItem(okKey,isMod?'mod':libAccess?'ok':'')}
  catch(e){const k=localStorage.getItem(okKey);isMod=k==='mod';libAccess=true}
- await cf;if(ASS.cfg&&ASS.cfg.on&&!ASS.livre)await assinaMinha(u);else assGuarda(u);
+ await cf;if(isMod||ASS.livre&&!minha)assGuarda(u);else{if(!minha)minha=assinaMinha(u);if(ASS.cfg&&ASS.cfg.on)await minha} /* com a cobrança desligada, não espera: a resposta chega depois e só muda se for cortesia */
  if(!libAccess){try{const p=await F.getDoc(F.doc(fs,'pedidos/'+em));pedido=p.exists()?p.data():null;if(pedido)pedido.t=ms(pedido.quando)||Date.now()}catch(e){pedido=null}
   try{F.onSnapshot(ref,s=>{if(s.exists()&&!libAccess){libAccess=true;pedido=null;localStorage.setItem(okKey,'ok');const ap=window.LUMEN_APP;if(ap){ap.toast(T('Biblioteca e Confissão liberadas. Bom caminho!'));ap.render()}}},()=>{})}catch(e){}}}
 /* ---------- assinatura: Pix ou dinheiro, conferido e liberado pelo moderador ----------
    config/assina  {on, desde(ms), whats, precos:{BR:{m,p},EU:{m,p}}} em centavos; m = mês, p = primeiro mês. Só o dono grava.
-   assina/{uid}   {user, ate(ms), n: pagamentos, t, via, ant, pid, mes}. Só o dono grava; cada pessoa lê a própria.
+   assina/{uid}   {user, ate(ms), n: pagamentos, t, via, ant, pid, mes, livre, antes}. Só o dono grava; cada pessoa lê a própria.
+                  livre = cortesia sem prazo: ate vai para 2100 (as regras do Firebase olham o ate) e antes guarda o ate anterior.
    pagos/{aaaa-mm} {itens:{id:{uid,user,via,v,t}}}. Só o dono lê e grava: é a conta do mês.
-   Enquanto on for falso nada muda para ninguém. Moderador e quem está em acesso/ (cortesia) nunca são cobrados.
+   Enquanto on for falso nada muda para ninguém. Moderador e quem tem cortesia nunca são cobrados. acesso/ guarda só a conta do moderador: as liberações antigas por e-mail viram cortesia por @usuário quando o painel abre (cortMigra).
    Sem internet vale o que ficou guardado no aparelho; sem nada guardado, a pessoa entra. */
 const PRECOS0={BR:{m:1990,p:990},EU:{m:499,p:249}},DIA=864e5;
 const ASS={cfg:null,ate:0,n:0,livre:false,nsei:false};
@@ -344,10 +345,10 @@ const assK=u=>'lumen-assina-'+u.uid,assCache=u=>{try{return JSON.parse(localStor
 const assGuarda=u=>{try{localStorage.setItem(assK(u),JSON.stringify({cfg:ASS.cfg,ate:ASS.ate,n:ASS.n,livre:ASS.livre}))}catch(e){}};
 async function assinaCfg(u){try{const c=await timeout(F.getDoc(F.doc(fs,'config/assina')),5000);ASS.cfg=c.exists()?c.data():null}catch(e){ASS.cfg=assCache(u).cfg||null}}
 const assinaVale=()=>!!(ASS.cfg&&ASS.cfg.on&&Date.now()>=(ASS.cfg.desde||0));
-async function assinaMinha(u){const ref=F.doc(fs,'assina/'+u.uid),c=assCache(u),poe=s=>{const d=s.exists()?s.data():{};ASS.ate=d.ate||0;ASS.n=d.n||0;ASS.nsei=false;assGuarda(u);avGuarda()};
+async function assinaMinha(u){const ref=F.doc(fs,'assina/'+u.uid),c=assCache(u),poe=s=>{const d=s.exists()?s.data():{};ASS.ate=d.ate||0;ASS.n=d.n||0;ASS.livre=!!d.livre;ASS.nsei=false;assGuarda(u);avGuarda()};
  try{poe(await timeout(F.getDoc(ref),5000))}catch(e){ASS.ate=c.ate||0;ASS.n=c.n||0;ASS.nsei=c.ate===undefined}
  /* o pagamento foi confirmado com o app aberto: destranca na hora */
- try{F.onSnapshot(ref,s=>{const a=ASS.ate;poe(s);const ap=window.LUMEN_APP;if(ASS.ate===a||!ap)return;if(ASS.ate>Date.now()&&ASS.ate>a)ap.toast(T('Pagamento confirmado. Bom caminho!'));ap.render()},()=>{})}catch(e){}}
+ try{F.onSnapshot(ref,s=>{const a=ASS.ate,l=ASS.livre;poe(s);const ap=window.LUMEN_APP;if(ASS.ate===a&&ASS.livre===l||!ap)return;if(!ASS.livre&&!l&&ASS.ate>Date.now()&&ASS.ate>a)ap.toast(T('Pagamento confirmado. Bom caminho!'));ap.render()},()=>{})}catch(e){}}
 const verTrava=()=>{try{return isMod&&sessionStorage.getItem('lumen-ver-trava')==='1'}catch(e){return false}};
 function assinaEstado(){const c=ASS.cfg||{},P=Object.assign({},PRECOS0,c.precos||{}),v=verTrava(),on=!!c.on&&!TESTE,vale=on&&Date.now()>=(c.desde||0),em=ASS.ate>Date.now();
  if(v)return {on:true,vale:true,trava:true,teste:true,ate:0,n:0,livre:false,dias:0,whats:c.whats||'',desde:c.desde||0,precos:P};
@@ -396,7 +397,7 @@ if(ESPED==='recusado'){show(`<p class="ltag" style="animation:none">${esc(T('As 
   try{await timeout(F.setDoc(F.doc(fs,'pedidos/'+em),{email:em,uid:u.uid,user:nm,status:'pendente',quando:F.serverTimestamp()}),8000);ESPED='pendente';aviso('pedido',{user:nm}).catch(()=>{});esperaTela(u)}
   catch(e){ESPED=null;esperaTela(u,'Não foi possível entrar na lista. Confira a internet e tente de novo.')}};
  /* se o moderador liberar, a pessoa entra sem precisar fazer nada */
- try{F.onSnapshot(F.doc(fs,'acesso/'+em),s=>{if(s.exists())location.reload()},()=>{})}catch(e){}}
+ try{F.onSnapshot(F.doc(fs,'assina/'+u.uid),s=>{if(s.exists()&&s.data().livre)location.reload()},()=>{})}catch(e){}}
 function sameDevice(u){const last=localStorage.getItem('lumen-uid');if(last&&last!==u.uid){const keep=['abba-lang','abba-look','abba-reader'];Object.keys(localStorage).filter(k=>k.startsWith('abba-')&&!keep.includes(k)).forEach(k=>localStorage.removeItem(k));idb.clear().catch(()=>{})}localStorage.setItem('lumen-uid',u.uid)}
 function bootApp(){if(booted)return;booted=true;const lx0=document.getElementById('lx');if(lx0)lx0.classList.add('carrega');INTRO.then(()=>{const sl=document.getElementById('lslot');if(!appOk&&sl)sl.innerHTML=`<p>${esc(T('Abrindo…'))}</p>`});
  setTimeout(()=>{const sl=document.getElementById('lslot');if(!appOk&&sl&&!sl.querySelector('.lnota'))sl.insertAdjacentHTML('beforeend',`<p class="lnota">${esc(T('Está demorando mais que o normal. Confira a internet.'))}</p>`)},9000);const c=caps();window.claude={use:async k=>c[k]||null};hookFetch();
@@ -497,7 +498,7 @@ const modHtml=()=>`<div class="modpg"><p class="small modsub">${esc(T('Área só
 async function modFill(){if(modBusy)return;const {msg,foco,novo}=MODARGS;MODARGS={msg:'',foco:'',novo:false};
  if(PNL&&MOD.t&&!novo&&Date.now()-MOD.t<3e5){PNL.pinta();return} /* lido há menos de 5 minutos: não gasta leitura de novo */
  modBusy=true;const erro=()=>{const el=document.getElementById('lmod');if(!el)return;el.innerHTML=`<p class="err">Não foi possível carregar. Confira a internet.</p><button id="modre">Tentar de novo</button>`;el.querySelector('#modre').onclick=()=>modPanel()};
- try{if(!PNL)PNL=(await import('./painel.js')).cria({F,fs,esc,ms,dur,quando,dia,timeout,DIA,PRECOS0,M:()=>MOD,toast:t=>window.LUMEN_APP&&window.LUMEN_APP.toast(t),panel,bindLp,copiar,pedidosHtml,alertaHtml,extrasHtml,cortHtml,setCfg:v=>{ASS.cfg=v},recarrega:()=>modPanel()});
+ try{if(!PNL)PNL=(await import('./painel.js')).cria({F,fs,esc,ms,dur,quando,dia,timeout,DIA,PRECOS0,M:()=>MOD,toast:t=>window.LUMEN_APP&&window.LUMEN_APP.toast(t),panel,bindLp,copiar,pedidosHtml,alertaHtml,extrasHtml,cortHtml,cortDa,cortTira,setCfg:v=>{ASS.cfg=v},recarrega:()=>modPanel()});
  const mk=PNL.mesK(),mk1=PNL.mesK(-1),[u,a,p,c,nm,sd,vc,as,ac,pg0,pg1]=await Promise.allSettled([lista('uso'),lista('acesso'),lista('pedidos'),F.getDoc(F.doc(fs,'config/geral')),F.getDoc(F.doc(fs,'nomes/_teste')),lista('saidas'),F.getDoc(F.doc(fs,'config/vagas')),lista('assina'),F.getDoc(F.doc(fs,'config/assina')),F.getDoc(F.doc(fs,'pagos/'+mk)),F.getDoc(F.doc(fs,'pagos/'+mk1))]);
  const v=(x,d)=>x.status==='fulfilled'?x.value:d,doc=x=>x.status==='fulfilled'&&x.value.exists()?x.value.data():null;
  if(u.status==='rejected'||a.status==='rejected'){erro();return}
@@ -507,24 +508,31 @@ async function modFill(){if(modBusy)return;const {msg,foco,novo}=MODARGS;MODARGS
  MOD={t:Date.now(),uso:v(u,[]),acesso:v(a,[]),pedidos:v(p,[]),saidas:v(sd,[]),vagas:doc(vc),ass:new Map(v(as,[]).map(x=>[x.id,x])),acfg:doc(ac)||{},pagosM,regrasVelhas,foco,msg};
  if(!MOD.vagas&&vc.status==='fulfilled'&&!regrasVelhas){try{await F.setDoc(F.doc(fs,'config/vagas'),{max:100,usadas:0});MOD.vagas={max:100,usadas:0}}catch(e){}} /* cria as 100 vagas na primeira vez que o dono abre o painel */
  for(const x of [...MOD.acesso,...MOD.pedidos])x.h=await hashMail(x.email);for(const x of MOD.uso)if(!x.h&&x.email)x.h=await hashMail(x.email);
+ if(!regrasVelhas)await cortMigra();
  PNL.pinta();fetchTextos()}catch(e){console.warn('painel',e);erro()}finally{modBusy=false}}
+/* cortesia sem prazo, pelo @usuário: nenhum e-mail fica guardado */
+const SEMPRE=4102444800000;
+async function cortDa(uid,user,apaga){const a=MOD.ass.get(uid)||{},d={...a,user:user||a.user||'',livre:true,ate:SEMPRE,antes:a.livre?a.antes||0:a.ate||0};delete d.id;const b=F.writeBatch(fs);b.set(F.doc(fs,'assina/'+uid),d);if(apaga)b.delete(F.doc(fs,apaga));await timeout(b.commit(),10000);MOD.ass.set(uid,d)}
+async function cortTira(uid){const a=MOD.ass.get(uid);if(!a)return;const d={...a,ate:a.antes||0},r=F.doc(fs,'assina/'+uid);delete d.id;delete d.livre;delete d.antes;if(d.n||d.ate){await timeout(F.setDoc(r,d),10000);MOD.ass.set(uid,d)}else{await timeout(F.deleteDoc(r),10000);MOD.ass.delete(uid)}}
+/* liberações da 1.0, guardadas por e-mail: viram cortesia por @usuário e o registro com o e-mail é apagado */
+async function cortMigra(){for(const x of MOD.acesso.filter(x=>!x.mod)){const u=MOD.uso.find(y=>y.h&&y.h===x.h);if(!u)continue;try{await cortDa(u.id,u.user||x.user,'acesso/'+x.id);MOD.acesso=MOD.acesso.filter(y=>y!==x)}catch(e){}}}
 /* partes do painel que mexem com e-mail: o e-mail nunca aparece na tela, só vai no botão */
 const arr=x=>esc(x&&x.user?'@'+x.user:'sem nome de usuário');
-const btPed=x=>`<div class="pnl"><div class="pnl-n"><b data-noi18n>${arr(x)}</b><span><small>pediu ${esc(quando(ms(x.quando)).replace('online agora','agora'))}</small></span></div><div class="pnl-b"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-u="${esc(x.user||'')}">Liberar</button><button data-lp="recusar" data-e="${esc(x.email)}">Tirar</button></div></div>`;
+const btPed=x=>`<div class="pnl"><div class="pnl-n"><b data-noi18n>${arr(x)}</b><span><small>pediu ${esc(quando(ms(x.quando)).replace('online agora','agora'))}</small></span></div><div class="pnl-b"><button class="pri" data-lp="aprovar" data-e="${esc(x.email)}" data-u="${esc(x.user||'')}" data-uid="${esc(x.uid||'')}">Liberar</button><button data-lp="recusar" data-e="${esc(x.email)}">Tirar</button></div></div>`;
 function pedidosHtml(){const l=MOD.pedidos.filter(x=>x.status==='pendente').sort((x,y)=>ms(y.quando)-ms(x.quando));return l.length?`<section class="pns"><h3>Pediram para entrar <span class="pnc">${l.length}</span></h3><p class="small">Liberar aqui dá acesso de cortesia, sem pagar.</p>${l.map(btPed).join('')}</section>`:''}
-function cortHtml(h){const a=MOD.acesso.find(x=>x.h===h);return !a?'':a.mod?'<p class="small">É a conta de moderador.</p>':`<p class="small">Acesso de cortesia, liberado por e-mail. Não paga e não ocupa vaga.</p><div class="row"><button data-lp="tirar" data-e="${esc(a.email)}">Tirar a cortesia</button></div>`}
+function cortHtml(h,uid){const a=MOD.acesso.find(x=>x.h===h);return a&&a.mod?'<p class="small">É a conta de moderador.</p>':`<p class="small">Cortesia sem prazo. Não paga e não ocupa vaga.</p><div class="row">${a?`<button data-lp="tirar" data-e="${esc(a.email)}">Tirar a cortesia</button>`:`<button data-p="cortfim" data-id="${esc(uid)}">Tirar a cortesia</button>`}</div>`}
 const btRegras=()=>`<div class="row"><button data-lp="cpregras">Copiar regras</button><a class="btn" href="https://console.firebase.google.com/project/${esc(CFG.projectId)}/firestore/databases/-default-/rules" target="_blank" rel="noopener">Abrir o Firebase</a></div>`;
 function alertaHtml(){const {foco,pedidos,acesso,regrasVelhas}=MOD;let h='';
  if(foco){const f=foco.startsWith('u:')?pedidos.find(x=>x.uid===foco.slice(2)):pedidos.find(x=>String(x.email).toLowerCase()===foco.toLowerCase());h+=`<div class="foco">${!f?'<p>Esse pedido já foi resolvido.</p>':acesso.some(x=>x.h===f.h)?`<p><b data-noi18n>${arr(f)}</b> já foi liberada para entrar.</p>`:btPed(f)}</div>`;MOD.foco=''}
  if(regrasVelhas)h+=`<div class="alerta"><b>Falta um passo: atualizar as regras do Firebase.</b><p class="small">Sem isso, a assinatura e as vagas não funcionam. Copie, cole no Firebase e toque em Publicar.</p>${btRegras()}</div>`;return h}
 function extrasHtml(){const sd=MOD.saidas,c={};sd.forEach(x=>{c[x.motivo]=(c[x.motivo]||0)+1});
  return `<section class="pns"><h3>Mais opções</h3>
- <details><summary>Dar cortesia por e-mail</summary><p class="small">A pessoa entra sem pagar e não ocupa vaga. Use o e-mail da conta Google dela.</p><div class="row"><input type="email" id="lpe" placeholder="email@gmail.com" aria-label="E-mail da pessoa" autocomplete="off"><button class="pri" data-lp="add">Liberar</button></div></details>
+ <details><summary>Dar cortesia a alguém</summary><p class="small">Em Pessoas, toque no @usuário e escolha “Cortesia sem prazo”. A pessoa não paga e não ocupa vaga. O e-mail dela não fica guardado.</p>${MOD.acesso.filter(x=>!x.mod).map(x=>`<div class="pnl"><div class="pnl-n"><b data-noi18n>${arr(x)}</b><span><small>liberação antiga, por e-mail, de quem ainda não abriu a 2.0</small></span></div><div class="pnl-b"><button data-lp="tirar" data-e="${esc(x.email)}">Apagar</button></div></div>`).join('')}</details>
  <details><summary>Avisos no seu Gmail: ${AVISO?'ligados':'desligados'}</summary><p class="small">Quando alguém pede acesso, chega um e-mail para você com o @usuário.</p><div class="row"><input type="url" id="lpurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(AVISO||'')}" aria-label="Endereço do aviso"><button class="pri" data-lp="seturl">Salvar</button></div><div class="row"><button data-lp="cpgs">Copiar código do aviso</button><a class="btn" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Abrir o Apps Script</a>${AVISO?'<button data-lp="teste">Enviar e-mail de teste</button>':''}</div><p id="lpav" class="small"></p></details>
  <details><summary>Regras do Firebase</summary><p class="small">Se o app pedir, copie as regras, cole no Firebase, em Firestore, Regras, e toque em Publicar.</p>${btRegras()}</details>
  <details><summary>Testar como usuário novo</summary><p class="small">Abre o app do zero, como alguém que acabou de chegar. Nada vai para a nuvem e os seus dados voltam ao sair do teste.</p><div class="row"><button data-lp="teste-on">Começar o teste</button></div></details>
  ${sd.length?`<details><summary>Contas apagadas: ${sd.length}</summary><p class="small">Motivos informados, sem identificar ninguém.</p>${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div class="pnh"><span>${esc(m)}</span><b>${n}</b></div>`).join('')}${sd.filter(x=>x.texto).slice(-5).map(x=>`<p class="small">“${esc(x.texto)}”</p>`).join('')}</details>`:''}
- <p class="small pnpriv">O painel mostra só o @usuário, a assinatura e o tempo de uso na semana. E-mail, nome, idade e tudo o que a pessoa reza, estuda ou confessa continuam só dela.</p></section>`}
+ <p class="small pnpriv">O painel mostra só o @usuário, a assinatura e o tempo de uso na semana. E-mail, nome, idade e o que a pessoa reza ou estuda não aparecem aqui. A confissão nunca sai do celular dela.</p></section>`}
 let TXT={};
 async function fetchTextos(){const base=location.origin+location.pathname.replace(/index\.html$/,'');
  try{const [r,g]=await Promise.all([ofetch('firestore.rules',{cache:'no-cache'}).then(x=>x.text()),ofetch('ferramentas/aviso.gs',{cache:'no-cache'}).then(x=>x.text())]);
@@ -619,21 +627,16 @@ async function doExport(){try{const dados={};try{const c=localStorage.getItem('a
  const bl=new Blob([JSON.stringify({tipo:'lumen-dados',v:1,data:new Date().toISOString(),email:me.email,dados,arquivos})],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='lumen-meus-dados-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
  catch(e){window.LUMEN_APP&&window.LUMEN_APP.toast(T('Não foi possível gerar a cópia. Verifique a conexão.'))}}
-async function aprovar(e,user){await F.setDoc(F.doc(fs,'acesso/'+e),{mod:false,email:e,user:user||'',add:dia()});
- try{await F.deleteDoc(F.doc(fs,'pedidos/'+e))}catch(x){}
- return false}
 async function pact(k,b){const toast=t=>window.LUMEN_APP&&window.LUMEN_APP.toast(T(t)),say=t=>{const p=document.getElementById('lpav');if(p)p.textContent=T(t)};
  if(k==='close')return closePanel();
  if(k==='ajvista'){try{const l=JSON.parse(localStorage.getItem('lumen-ajuda-vista')||'[]');l.push(b.dataset.id);localStorage.setItem('lumen-ajuda-vista',JSON.stringify(l.slice(-500)))}catch(e){}const c=b.closest('.ps');if(c)c.remove();return}
  if(k==='apgmot'){APG.motivo=b.dataset.m;document.querySelectorAll('.apg-mot button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});const ok=document.getElementById('apgok'),bt=document.querySelector('[data-lp=apgo]');if(bt)bt.disabled=ok.value.trim().toUpperCase()!=='APAGAR';return}
  if(k==='apgo')return apagarConta(b);
  if(k==='teste-on'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Toque de novo para começar');return}return testeEntra()}
- if(k==='aprovar'){const e=b.dataset.e;b.disabled=true;try{const r=await aprovar(e,b.dataset.u);await modPanel(r?'Aprovado. A pessoa recebeu um e-mail avisando.':'Aprovado. A Biblioteca e a Confissão já abrem para essa pessoa.')}catch(x){b.disabled=false;toast('Não foi possível aprovar. Verifique a conexão.')}return}
+ if(k==='aprovar'){const e=b.dataset.e;b.disabled=true;try{await cortDa(b.dataset.uid,b.dataset.u,'pedidos/'+e);await modPanel('Liberado. O Lumen já abre para essa pessoa.')}catch(x){b.disabled=false;toast('Não foi possível aprovar. Verifique a conexão.')}return}
  if(k==='asver'){try{sessionStorage.setItem('lumen-ver-trava','1')}catch(e){}location.hash='#hoje';window.LUMEN_APP&&window.LUMEN_APP.render();return}
  if(k==='recusar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar');return}try{await F.updateDoc(F.doc(fs,'pedidos/'+e),{status:'recusado'});await modPanel('Tirado da lista de espera.')}catch(x){toast('Não foi possível. Verifique a conexão.')}return}
  if(k==='tirar'){const e=b.dataset.e;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('Confirmar');return}try{await F.deleteDoc(F.doc(fs,'acesso/'+e));closePanel();await modPanel('Cortesia retirada.')}catch(x){toast('Não foi possível retirar. Verifique a conexão.')}return}
- if(k==='add'){const e=(document.getElementById('lpe').value||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Escreva um e-mail válido.');return}
-  try{await aprovar(e,'');await modPanel('Acesso liberado para '+e+'.')}catch(x){toast('Não foi possível salvar. Verifique a conexão.')}return}
  if(k==='cpregras'){if(!TXT.regras)await fetchTextos();toast(await copiar(TXT.regras)?'Regras copiadas. Agora cole no Firebase.':'Não foi possível copiar.');return}
  if(k==='cpgs'){if(!TXT.gs)await fetchTextos();toast(await copiar(TXT.gs)?'Código copiado. Agora cole no Apps Script.':'Não foi possível copiar.');return}
  if(k==='seturl'){const u=(document.getElementById('lpurl').value||'').trim();if(u&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){say('O endereço precisa começar com https://script.google.com/');return}
