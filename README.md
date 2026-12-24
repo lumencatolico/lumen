@@ -28,6 +28,7 @@ Leia isto antes de mexer no projeto.
 | `js/cloud.js` | Camada própria: login Google, Firestore, acesso por convite, moderador, importar e exportar. Responde ao `window.claude.use` no lugar do Claude |
 | `js/config.js` | Configuração pública do Firebase |
 | `js/data.js`, `js/exame.js`, `js/selo.js`, `js/sprites.js` | Dados: santos, orações, mistérios, exame de consciência, Selo dourado, desenhos |
+| `js/confessa.js` | As frases simples dos 134 pecados, os mais comuns de cada mandamento e as opções de "Qual foi?". Conferir: `node ferramentas/confissao/conferir.js` |
 | `js/es.js` | Espanhol. **Gerado**: edite `ferramentas/i18n/*.tsv` ou `es_*.js` e rode `python3 ferramentas/i18n/build.py` |
 | `livros/index.json`, `livros/*.jpg` | Lista e capas dos livros (públicas) |
 | `livros/*.md.enc`, `livros/*.notas.json.enc` | Texto dos livros, cifrado (AES-GCM). A chave fica só no Firestore (`livros/_chave`), legível por quem tem acesso |

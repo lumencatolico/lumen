@@ -39,14 +39,14 @@ const tm={},ch={},dirty=new Set();
 function migrate(){if(S.ora&&S.ora.dia){if(!S.dia.list.length)S.dia.list=S.ora.dia;delete S.ora.dia;dirty.add('dia');dirty.add('ora');lsSet('dia',S.dia);lsSet('ora',S.ora)}}
 migrate();
 const LIMIT=240000;
-function status(t){const e=$('#st');if(e)e.textContent=t}
+function status(t){const e=$('#st');if(e)e.textContent=location.hash==='#confissao'&&/^Salvo na/.test(t)?'A confissão fica só neste celular':t}
 function save(k){
  if(k==='dia'){while(JSON.stringify(S.dia).length>200000&&S.dia.list.length>1)S.dia.list.pop()}
  if(k==='ter'&&JSON.stringify(S.ter).length>200000)S.ter.log=S.ter.log.slice(-1500);
  const size=JSON.stringify(S[k]).length;
  lsSet(k,S[k]);
  if(booted&&k!=='perfil')setTimeout(checkMedals,60);
- if(k==='con'){status('Guardado só neste aparelho');return} /* a confissão fica só neste aparelho: nunca vai para a nuvem */
+ if(k==='con'){status('A confissão fica só neste celular');return} /* a confissão fica só neste aparelho: nunca vai para a nuvem */
  if(!db||!uid){dirty.add(k);return}
  if(size>LIMIT){toast('Esta seção ficou grande demais para a nuvem. Apague itens antigos.');status('Salvo só neste aparelho');return}
  clearTimeout(tm[k]);
@@ -255,6 +255,7 @@ function render(anim){ANIMNOW=!!anim;if(anim)document.documentElement.classList.
 if(r==='mod'&&!(window.LUMEN&&window.LUMEN.isMod&&window.LUMEN.isMod())){location.hash='#hoje';return}
  const m=$('#view');m.innerHTML=r==='confissao'&&libLocked()&&window.LUMEN&&window.LUMEN.lockHtml?window.LUMEN.lockHtml('confissao'):V[r]();if(window.LUMEN&&window.LUMEN.esperaLiga)window.LUMEN.esperaLiga();if(r==='mod'&&window.LUMEN.modFill)window.LUMEN.modFill();if(r==='vitrais')vitLiga();
  if(anim){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(render.t);render.t=setTimeout(()=>{m.classList.remove('enter');document.documentElement.classList.remove('anim')},1700);if(r==='voce')countUp()}
+ {const e=$('#st'),cf='A confissão fica só neste celular';if(e){if(r==='confissao')e.textContent=cf;else if(/só neste (celular|aparelho)$/.test(e.textContent)&&/^(A confissão|Guardado)/.test(e.textContent))e.textContent=''}}
  if(anim&&r==='hoje'){FIRST=false;lembAuto()}
  const on=$('.chips .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
  if(MENU!==null)menuPinta();
@@ -924,8 +925,9 @@ function breathStep(){if(!BR.on)return;const b=$('#br'),t=$('#brt');if(!b){BR.on
  BR.t=setTimeout(breathStep,BR.phase===0?4000:6000)}
 
 /* ----- confissão ----- */
-let CST=lsGet('constep')||0,conBusy=false,conErr='',openSec=new Set();
-const STEPN=['Preparar','Examinar','Rever','Confessar','Depois'];
+/* Três passos: 0 o exame (um mandamento por tela, frases prontas de js/confessa.js), 1 o que dizer ao padre, 2 depois. Tudo em S.con, que nunca sai do aparelho. */
+let CST=Math.min(2,lsGet('cfpasso')||0),CSEC=Math.min(9,lsGet('cfsec')||0),cfMais=new Set();
+const STEPN=['Exame','O que dizer','Depois'];
 let CMODE=lsGet('conmodo')||'conf';
 const X2=()=>D.ex2,conEst=()=>S.con.est||[],itVis=it=>!it[7]||conEst().includes(it[7]),itById=id=>X2().it.find(x=>x[0]===id);
 function conMigrate(){const c=S.con;let ch=false;if(!c.d){c.d={};ch=true}if(!c.est){c.est=[];ch=true}
@@ -934,10 +936,18 @@ function conMigrate(){const c=S.con;let ch=false;if(!c.d){c.d={};ch=true}if(!c.e
 const diasTxt=n=>n===1?'1 dia':n+' dias';
 function lastTxt(){const l=S.con.last;if(!l)return '';const d=diffD(l,today());if(d===0)return 'hoje';if(d<14)return d===1?'há 1 dia':'há '+d+' dias';if(d<60)return 'há '+Math.round(d/7)+' semanas';if(d<730)return 'há '+Math.round(d/30)+' meses';return 'há '+Math.round(d/365)+' anos'}
 const PROPS={deus:'Rezar alguns minutos todas as manhãs',nome:'Falar o nome de Deus só com respeito',domingo:'Ir à Missa todos os domingos, com calma',familia:'Um gesto de carinho por dia em casa',vida:'Perdoar e não guardar rancor',pureza:'Guardar os olhos e fugir das ocasiões',bens:'Ajudar alguém necessitado nesta semana',verdade:'Não falar mal de ninguém',igreja:'Marcar desde já a próxima confissão',vicios:'Um ato de humildade por dia'};
-function itRow(it){const [id,,q,nome,why,cic,g]=it,on=!!S.con.marks[id],ds=(S.con.d[id]||[]).length;
- return `<div class="it ${on?'on':''}"><label><input type="checkbox" data-c="cmark" data-id="${id}" ${on?'checked':''}><span>${esc(q)}<br><span class="small">${esc(nome)}</span> <span class="tag g-${g}">${D.grav[g]}</span>${ds?` <span class="small mk2">marcado em ${diasTxt(ds)}</span>`:''}</span></label>
- <details class="why"><summary>Por quê?</summary><p class="small">${esc(why)} <span class="cic">Catecismo, ${/[-,]/.test(cic)?'§§':'§'} ${esc(cic)}</span></p></details>
- <div class="x"><input type="number" min="1" inputmode="numeric" placeholder="Vezes" value="${esc(S.con.n[id]||(ds>1?ds:''))}" data-i="cnum" data-id="${id}" aria-label="Quantas vezes"><input type="text" placeholder="Detalhe que precisa dizer (opcional)" value="${esc(S.con.notas[id]||'')}" data-i="cnota" data-id="${id}" aria-label="Detalhe"></div></div>`}
+/* frase simples do pecado, as opções de "Qual foi?" e o jeito de dizer, com o número de vezes */
+const cfF=id=>[].concat(D.cf.f[id]),cfOps=id=>cfF(id).slice(1),cfUma=id=>D.cf.uma.includes(id);
+const cfVz=n=>!n?'':n==='algumas'?', algumas vezes':n==='muitas'?', muitas vezes':String(n)==='1'?', uma vez':', '+n+' vezes';
+function cfDiz(id){const ops=cfOps(id),v=((S.con.v||{})[id]||[]).filter(i=>ops[i]),ds=((S.con.d||{})[id]||[]).length,n=S.con.n[id]||(ds>1?ds:''),nt=(S.con.notas[id]||'').trim();
+ const l=v.length?v.map(i=>ops[i]):[cfF(id)[0]];return l.map((t,k)=>t.replace(/\.$/,'')+(k===l.length-1?cfVz(n)+(nt?' ('+nt.replace(/\.$/,'')+')':''):'')+'.')}
+const CFN=[['1','1 vez'],['algumas','Algumas'],['muitas','Muitas']];
+function itRow(it){const [id,,q,,why,cic,g]=it,on=!!S.con.marks[id],ds=(S.con.d[id]||[]).length,ops=cfOps(id),v=(S.con.v||{})[id]||[],n=S.con.n[id]||(ds>1?String(ds):''),num=/^\d+$/.test(n)&&n!=='1';
+ return `<div class="it ${on?'on':''}" data-it="${id}"><div class="itl"><label><input type="checkbox" data-c="cmark" data-id="${id}" ${on?'checked':''}><span class="box">${IC.check}</span><span class="itt">${esc(cfF(id)[0])}${ds?`<small>${ds===1?'Você marcou no exame do dia':'Você marcou em '+diasTxt(ds)}</small>`:''}</span></label><button class="itq" data-a="cfpq" aria-expanded="false" aria-label="O que é: ${esc(cfF(id)[0])}">?</button></div>
+ <div class="itw" hidden><p>${esc(q)}</p><p>${esc(why)}</p><p><span class="tag g-${g}">${D.grav[g]}</span> <span class="cic">Catecismo, ${/[-,]/.test(cic)?'§§':'§'} ${esc(cic)}</span></p></div>
+ ${on?`<div class="itx">${ops.length?`<p>Qual foi?</p><div class="cfc">${ops.map((t,i)=>`<button data-a="cfv" data-id="${id}" data-v="${i}" aria-pressed="${v.includes(i)}">${esc(t.replace(/\.$/,''))}</button>`).join('')}</div>`:''}
+ ${g==='leve'||cfUma(id)?'':`<p>Quantas vezes?</p><div class="cfc cfn">${CFN.map(([k,t])=>`<button data-a="cfn" data-id="${id}" data-v="${k}" aria-pressed="${n===k}">${t}</button>`).join('')}<input type="number" min="1" max="9999" inputmode="numeric" placeholder="Nº" value="${num?esc(n):''}" data-i="cnum" data-id="${id}" aria-label="Número de vezes"></div>`}
+ <input type="text" class="cfd" placeholder="Detalhe para o padre (opcional)" value="${esc(S.con.notas[id]||'')}" data-i="cnota" data-id="${id}" aria-label="Detalhe para dizer ao padre" autocomplete="off"></div>`:''}</div>`}
 function exameDiaV1(){const t=today(),its=X2().it.filter(x=>x[8]&&itVis(x)),feito=(S.con.diaLog||[]).includes(t),pr=S.con.prop;
  return `<div class="sec"><p class="pr" style="margin-bottom:6px">${esc(X2().dia.intro)}</p><details class="why"><summary>Vinde, Espírito Santo</summary><p class="pr">${esc(D.PR.es[1])}</p></details></div>
  <div class="sec"><h3>Agradecer</h3><p class="small">${esc(X2().dia.grat)}</p><textarea data-i="dgrat" placeholder="Hoje agradeço por…" aria-label="Agradecimentos de hoje" style="min-height:76px">${esc(S.con.grat&&S.con.grat.d===t?S.con.grat.t:'')}</textarea></div>
@@ -1020,58 +1030,63 @@ function exameDia(){if(!XD()||D.LANG==='es')return exameDiaV1();
  return (XS<5?modo:'')+passos+b}
 
 function conGroups(){const G={grave:[],depende:[],outros:[]};
- X2().it.forEach(it=>{const id=it[0];if(!S.con.marks[id])return;const ds=((S.con.d||{})[id]||[]).length;G[it[6]==='grave'?'grave':it[6]==='depende'?'depende':'outros'].push({nome:it[3],n:S.con.n[id]||(ds>1?ds:''),nota:S.con.notas[id]})});
- S.con.extra.forEach(x=>G[x.g==='grave'?'grave':x.g==='depende'?'depende':'outros'].push({nome:x.nome,n:x.n,nota:x.nota}));return G}
+ X2().it.forEach(it=>{const id=it[0];if(S.con.marks[id])G[it[6]==='grave'?'grave':it[6]==='depende'?'depende':'outros'].push({id,diz:cfDiz(id)})});
+ S.con.extra.forEach(x=>G[x.g==='grave'?'grave':x.g==='depende'?'depende':'outros'].push({ex:x.id,diz:[String(x.nome).trim().replace(/^./,c=>c.toUpperCase()).replace(/\.$/,'')+cfVz(x.n)+(x.nota?' ('+x.nota+')':'')+'.']}));return G}
 const conCount=()=>{const G=conGroups();return G.grave.length+G.depende.length+G.outros.length};
-const abertura=()=>`Abençoe-me, padre, porque pequei. ${S.con.last?'Minha última confissão foi '+lastTxt()+'.':'Minha última confissão foi há… (diga mais ou menos quando).'}`;
+/* há quanto tempo: o app sabe quando a última confissão foi registrada aqui; senão, a pessoa toca numa opção */
+const CFQ=[['semanas','Algumas semanas','Faz algumas semanas que me confessei.'],['meses','Alguns meses','Faz alguns meses que me confessei.'],['ano','Mais de um ano','Faz mais de um ano que não me confesso.'],['anos','Muitos anos','Faz muitos anos que não me confesso e preciso de ajuda.'],['primeira','É a primeira vez','É a minha primeira confissão.']];
+const cfQuando=()=>S.con.last?'Minha última confissão foi '+lastTxt()+'.':(CFQ.find(x=>x[0]===S.con.faz)||[])[2]||'';
+const abertura=()=>'Abençoe-me, padre, porque pequei. '+(cfQuando()||'Minha última confissão foi há… (diga mais ou menos quando).');
 const fechoTxt='Destes pecados e de todos os da minha vida passada, peço perdão a Deus.';
-const vz=n=>n?`, ${n} ${Number(n)===1?'vez':'vezes'}`:'';
-function conListHtml(big){const G=conGroups(),li=x=>`<li><b>${esc(x.nome)}</b>${esc(vz(x.n))}${x.nota?` <span class="small">(${esc(x.nota)})</span>`:''}</li>`;
- if(!G.grave.length&&!G.depende.length&&!G.outros.length)return '<p class="empty">Marque itens no exame e eles aparecem aqui, com os graves primeiro.</p>';
- return `<p class="abre">${esc(abertura())}</p>${G.grave.length?`<h4>Pecados graves</h4><ul>${G.grave.map(li).join('')}</ul>`:''}${G.depende.length?`<h4>${G.grave.length?'Outros que podem ser graves':'Pecados que podem ser graves'}</h4><ul>${G.depende.map(li).join('')}</ul>`:''}${G.outros.length?`<h4>Outros pecados</h4><ul>${G.outros.map(li).join('')}</ul>`:''}<p class="abre">${esc(fechoTxt)}</p>`}
-function conTxt(){const G=conGroups(),l=a=>a.map(x=>'• '+x.nome+vz(x.n)+(x.nota?' ('+x.nota+')':'')).join('\n');return [abertura(),G.grave.length?'Graves:\n'+l(G.grave):'',G.depende.length?'Podem ser graves:\n'+l(G.depende):'',G.outros.length?'Outros:\n'+l(G.outros):'',fechoTxt].filter(Boolean).join('\n\n')}
+function conListHtml(){const G=conGroups(),a=[...G.grave,...G.depende],li=x=>x.diz.map(t=>`<li>${esc(t)}</li>`).join('');
+ return `<p class="cfs">${esc(abertura())}</p>${a.length||G.outros.length?`<p class="cfs">Estes são os meus pecados:</p>${a.length?`<ul class="cfl forte">${a.map(li).join('')}</ul>`:''}${G.outros.length?`<ul class="cfl">${G.outros.map(li).join('')}</ul>`:''}`:''}<p class="cfs">${esc(fechoTxt)}</p>`}
+function conTxt(){const G=conGroups(),l=[...G.grave,...G.depende,...G.outros].flatMap(x=>x.diz);return [abertura(),l.length?'Estes são os meus pecados:\n'+l.map(t=>'• '+t).join('\n'):'',fechoTxt].filter(Boolean).join('\n\n')}
+/* passo 0: um mandamento por tela */
+const cfItens=k=>X2().it.filter(x=>x[1]===k&&(itVis(x)||S.con.marks[x[0]])),cfN=k=>X2().it.filter(x=>x[1]===k&&S.con.marks[x[0]]).length;
+function cfExame(){const secs=X2().sec,[k,nome,sub]=secs[CSEC],its=cfItens(k),com=D.cf.comuns[k],pos=x=>{const i=com.indexOf(x[0]);return i<0?99:i};
+ const abre=cfMais.has(k),l=its.filter(x=>pos(x)<99||S.con.marks[x[0]]).sort((a,b)=>pos(a)-pos(b)),resto=its.filter(x=>!l.includes(x)),ult=CSEC===secs.length-1,pr=CSEC===0;
+ return `<nav class="cfp" aria-label="Mandamentos">${secs.map(([q,n,m],i)=>`<button data-a="cfsec" data-id="${i}" class="${i===CSEC?'on':''} ${cfN(q)?'tem':''}" ${i===CSEC?'aria-current="step"':''} aria-label="${esc(m+': '+n+(cfN(q)?', '+cfN(q)+' marcados':''))}"><i></i></button>`).join('')}</nav>
+ <div class="cft"><p>${esc(sub)}<span>${CSEC+1} de ${secs.length}</span></p><h2 id="cfh" tabindex="-1">${esc(nome)}</h2>${pr?'<p class="small">Marque o que você fez. Se nada servir, passe adiante.</p>':''}</div>
+ <div class="cfi">${l.map(itRow).join('')}${abre?resto.map(itRow).join(''):''}</div>
+ ${resto.length&&!abre?`<button class="cfm" data-a="cfmais" data-id="${k}">Ver mais ${resto.length}</button>`:''}
+ <div class="row cfnav">${pr?'':'<button data-a="cfsec" data-id="'+(CSEC-1)+'">Voltar</button>'}<button class="pri" ${ult?'data-a="cstep" data-id="1"':`data-a="cfsec" data-id="${CSEC+1}"`}>${ult?'Ver o que dizer':'Próximo'}</button></div>
+ ${ult?'':`<p class="cfj"><button class="lnk" data-a="cstep" data-id="1">Já terminei: ver o que dizer</button></p>`}`}
+/* o que ajuda antes do exame, fechado para não atrapalhar quem quer ir direto */
+function cfAntes(){return `<details class="cfa"><summary>Rezar antes e escolher o seu estado de vida</summary>${prayerHtml('es')}<p><b>O que vale para você?</b> O exame mostra só as frases que servem.</p><div class="seg">${X2().est.map(([k,n])=>`<button data-a="cest" data-id="${k}" class="${conEst().includes(k)?'on':''}" aria-pressed="${conEst().includes(k)}">${n}</button>`).join('')}</div></details>
+ <details class="cfa"><summary>Quando um pecado é grave?</summary><p>Para haver pecado mortal são precisos três elementos juntos: matéria grave, pleno conhecimento e consentimento deliberado (Catecismo, § 1857). O toque no <b>?</b> mostra a matéria de cada um. Na dúvida, pergunte ao padre.</p></details>`}
+/* passo 1: a fala pronta */
+function cfDizer(){const nm=conCount(),q=!S.con.last;
+ return `<div class="cft"><h2 id="cfh" tabindex="-1">O que dizer ao padre</h2><p class="small">Leia assim mesmo, no seu ritmo. Se travar, diga: “Padre, me ajude”.</p></div>
+ ${q?`<p class="cfql">Há quanto tempo você se confessou?</p><div class="cfc">${CFQ.map(([k,t])=>`<button data-a="cfaz" data-id="${k}" aria-pressed="${S.con.faz===k}">${t}</button>`).join('')}</div>`:''}
+ <section class="cfr" aria-label="Fala para a confissão"><p class="cfe">Faça o sinal da cruz e diga</p>${conListHtml()}${nm?'':'<p class="small">Você ainda não marcou nada no exame.</p>'}
+ <p class="cfe">Ouça o conselho e a penitência. Depois, reze</p><p class="cfs">${esc(D.PR.contr2[1])}</p><p class="cfe">O padre dá a absolvição. Responda</p><p class="cfs">Amém.</p></section>
+ <div class="row cfb"><button class="pri" data-a="fila">Abrir em tela cheia</button>${nm?'':'<button data-a="cstep" data-id="0">Fazer o exame</button>'}</div>
+ <div class="sec"><h3>Faltou alguma coisa?</h3><p class="small">Escreva do seu jeito. Entra na lista.</p><div class="row"><input id="cx" maxlength="200" placeholder="Ex.: quebrei uma promessa a um amigo" aria-label="Outro pecado, com as suas palavras" autocomplete="off" style="flex:1 1 200px;width:auto"><button data-a="conadd">Adicionar</button></div>
+ ${S.con.extra.map(x=>`<div class="cfx"><span>${esc(x.nome)}</span><button data-a="condel" data-id="${esc(x.id)}" aria-label="Remover: ${esc(x.nome)}">Remover</button></div>`).join('')}</div>
+ <details class="cfa"><summary>Tenho medo ou faz muito tempo</summary><ul><li>O padre te acolhe em nome de Cristo, e tudo o que você disser fica sob sigilo absoluto (Catecismo, § 1467).</li><li>Diga os pecados graves de que se lembra. Se não souber o número, diga mais ou menos: “muitas vezes”, “uma vez por semana”.</li><li>O que você esquecer sem querer também é perdoado. Se lembrar depois, diga na próxima confissão.</li><li>Se puder, marque um horário com o padre para ter mais calma.</li></ul></details>
+ <details class="cfa"><summary>O ato de contrição tradicional</summary><p class="cfs">${esc(D.PR.contr[1])}</p></details>
+ ${nm?'<details class="cfa"><summary>Copiar ou apagar a lista</summary><p>Se copiar, o texto sai do Lumen e vai para onde você colar. Cuidado com quem pode ver.</p><div class="row"><button data-a="concopy">Copiar</button><button data-a="cclear">Apagar tudo</button></div></details>':''}
+ <div class="row cfnav"><button data-a="cstep" data-id="0">Voltar</button><button class="pri" data-a="cstep" data-id="2">Já me confessei</button></div>`}
 V.confissao=()=>{conMigrate();const semBat=(RG().sac||[]).includes('nenhum')?`<div class="sec cfbat"><b>A confissão é para quem já é batizado.</b><span class="small">Enquanto você se prepara para o Batismo, o exame ajuda a olhar a vida com honestidade. No Batismo, Deus perdoa todos os pecados.</span></div>`:'';
- if(CST===4&&S.con.last!==today()&&!conCount()&&!S.con.pen)CST=0;
+ if(CST===2&&S.con.last!==today()&&!conCount()&&!S.con.pen)CST=0;
  const nm=conCount(),t=today();
  const modos=`<div class="seg cmodo" role="tablist">${[['dia','Exame do dia'],['conf','Preparar a confissão']].map(([k,n])=>`<button role="tab" aria-selected="${CMODE===k}" data-a="cmodo" data-id="${k}" class="${CMODE===k?'on':''}">${n}</button>`).join('')}</div>`;
+ const cofre=`<p class="cfk"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Só neste celular.</b> Não vai para a internet, nem quem cuida do Lumen vê. Some quando você registra a confissão.</span></p>`;
  const resumo=`<p class="small cres">${nm?`<b>${nm} ${nm>1?'itens':'item'}</b> na sua lista`:'Sua lista está vazia'}${S.con.last?`, desde a última confissão (${lastTxt()})`:''}.</p>`;
-if(CMODE==='dia'){const ex=exameDia();return semBat+modos+(XD()&&XS>0&&XS<5?'':seloFala('confissao','','mini'))+resumo+ex}
- const steps=`<div class="steps">${STEPN.map((n,i)=>`<button data-a="cstep" data-id="${i}" class="${i===CST?'on':i<CST?'done':''}" ${i===CST?'aria-current="step"':''}><i></i>${n}</button>`).join('')}</div>`;
- const nav=`<div class="row sp" style="margin-top:10px">${CST>0?`<button data-a="cstep" data-id="${CST-1}">Voltar</button>`:'<span></span>'}${CST<4?`<button class="pri" data-a="cstep" data-id="${CST+1}">${['Começar o exame','Rever a lista','Ir para a confissão','Terminei a confissão'][CST]}</button>`:''}</div>`;
+ if(CMODE==='dia'){const ex=exameDia();return semBat+modos+(XD()&&XS>0&&XS<5?'':seloFala('confissao','','mini'))+cofre+resumo+ex}
+ const steps=`<div class="steps tres">${STEPN.map((n,i)=>`<button data-a="cstep" data-id="${i}" class="${i===CST?'on':i<CST?'done':''}" ${i===CST?'aria-current="step"':''}><i></i>${n}${i===1&&nm?` (${nm})`:''}</button>`).join('')}</div>`;
  let body='';
- if(CST===0)body=`<div class="sec"><p>${S.con.last?`Última confissão ${lastTxt()}, em <b>${esc(fmtD(S.con.last))}</b>.`:'Nenhuma confissão registrada ainda.'}</p><p class="small">Seu exame fica numa área só sua: nem quem administra o app consegue ler. Depois da confissão, ele é apagado.</p></div>
- <div class="sec"><h3>Seu estado de vida</h3><p class="small">Mostro só as perguntas que valem para você. Toque no que se aplica.</p><div class="seg">${X2().est.map(([k,n])=>`<button data-a="cest" data-id="${k}" class="${conEst().includes(k)?'on':''}" aria-pressed="${conEst().includes(k)}">${n}</button>`).join('')}</div></div>
- <details class="sec volta"><summary>Faz muitos anos que não me confesso</summary><ol>
- <li>Não tenha medo: o padre te acolhe em nome de Cristo, e tudo o que você disser fica sob sigilo absoluto (Catecismo, § 1467).</li>
- <li>Se puder, marque um horário com o padre para ter mais calma.</li>
- <li>Logo no começo, diga que faz muito tempo (mais ou menos quantos anos) e que precisa de ajuda. O padre conduz.</li>
- <li>Diga os pecados graves de que se lembra e, se não souber o número exato, uma estimativa: “muitas vezes”, “cerca de uma vez por semana”.</li>
- <li>O que você esquecer sem querer também é perdoado. Se lembrar depois, diga na próxima confissão.</li></ol></details>
- <div class="sec">${prayerHtml('es')}<p class="small">Peça luz ao Espírito Santo. Depois percorra os mandamentos com calma e marque o que se aplica. O que importa é a sinceridade.</p></div>`;
- if(CST===1)body=`<p class="small">Para haver pecado mortal são precisos três elementos: matéria grave, pleno conhecimento e consentimento deliberado (Catecismo, § 1857). <span class="tag g-grave">Matéria grave</span> <span class="tag g-depende">Pode ser grave</span> <span class="tag g-leve">Leve</span></p>
- ${conEst().length?'':'<p class="small">Dica: em Preparar, escolha seu estado de vida para ver as perguntas próprias de casados, pais, estudantes ou trabalho.</p>'}
- <div class="card" style="padding:4px 18px">${X2().sec.map(([k,nome,sub])=>{const its=X2().it.filter(x=>x[1]===k&&itVis(x)),n=its.filter(x=>S.con.marks[x[0]]).length;return `<details data-sec="${k}" ${openSec.has(k)?'open':''}><summary><span>${esc(nome)} <span class="small">${esc(sub)}</span> <span class="tag g-grave cnt">${n||''}</span></span></summary>${its.map(itRow).join('')}</details>`}).join('')}</div>
- <div class="sec"><h3>Escrever com suas palavras</h3><p class="small">${sample?'Descreva o que aconteceu. O assistente identifica, de forma objetiva, qual é o pecado e se a matéria é grave. O texto só é enviado quando você toca no botão.':'Descreva e adicione à lista.'}</p>
- <textarea id="cx" placeholder="Ex.: falei mal do meu colega pelas costas e inventei parte da história" aria-label="Descrever"></textarea>
- <div class="row" style="margin-top:10px">${sample?`<button class="pri" data-a="conai" ${conBusy?'disabled':''}>${conBusy?'Analisando…':'Identificar o pecado'}</button>`:''}<button data-a="conadd">Adicionar como está</button></div>
- ${conErr?`<p class="small" style="color:var(--red)">${esc(conErr)}</p>`:''}
- ${S.con.extra.map(x=>`<div class="it"><b>${esc(x.nome)}</b> ${x.g?`<span class="tag g-${esc(x.g)}">${esc(D.grav[x.g]||'')}</span>`:''}${x.mand?`<span class="small"> ${esc(x.mand)}</span>`:''}${x.expl?`<p class="small" style="margin:4px 0">${esc(x.expl)}</p>`:''}<button data-a="condel" data-id="${esc(x.id)}" style="margin-top:6px">Remover</button></div>`).join('')}</div>`;
- if(CST===2)body=`<div class="card plist"><h3>Para dizer ao padre</h3>${conListHtml()}<div class="row" style="margin-top:12px">${nm?'<button class="pri" data-a="fila">Modo na fila</button><button data-a="concopy">Copiar lista</button>':''}</div></div><div class="sec">${prayerHtml('contr')}</div>`;
- if(CST===3)body=`<div class="sec"><h3>Como se confessar</h3><ol>
- <li>Faça o sinal da cruz e diga: “Abençoe-me, padre, porque pequei. Minha última confissão foi há…”.</li>
- <li>Diga os pecados com clareza. Os graves, com a espécie e o número de vezes.</li>
- <li>Termine: “Destes pecados e de todos os da minha vida passada, peço perdão a Deus”.</li>
- <li>Ouça o conselho e a penitência.</li><li>Reze o ato de contrição e receba a absolvição.</li></ol>${nm?'<button class="pri" style="width:100%" data-a="fila">Abrir minha lista no modo na fila</button>':''}</div>
- <div class="sec">${prayerHtml('contr')}<p class="small">${esc(D.PR.contr2[0])}: ${esc(D.PR.contr2[1])}</p></div>`;
- if(CST===4){const secs=[...new Set(X2().it.filter(x=>S.con.marks[x[0]]).map(x=>x[1]))],sug=(secs.length?secs:['deus','verdade','vida']).slice(0,4).map(k=>PROPS[k]),pr=S.con.prop&&S.con.prop.ate>=t?S.con.prop:null;
+ if(CST===0)body=cfExame()+(CSEC===0?cfAntes()+(semBat?'':voltaCard())+seloFala('confissao','','mini'):'');
+ else if(CST===1)body=cfDizer();
+ else{const secs=[...new Set(X2().it.filter(x=>S.con.marks[x[0]]).map(x=>x[1]))],sug=(secs.length?secs:['deus','verdade','vida']).slice(0,4).map(k=>PROPS[k]),pr=S.con.prop&&S.con.prop.ate>=t?S.con.prop:null;
   body=`<div class="sec" style="text-align:center"><h2>Deus seja louvado</h2><p>Você recebeu o perdão de Deus. Agora, um propósito concreto e a penitência.</p></div>
  <div class="sec"><h3>Propósito desta semana</h3><p class="small">Escolha um ou escreva o seu. Ele aparece no Hoje durante 7 dias.</p><div class="seg">${sug.map(x=>`<button data-a="cpropset" data-id="${esc(x)}" class="${pr&&pr.t===x?'on':''}">${esc(x)}</button>`).join('')}</div><input data-i="cprop7" placeholder="Meu propósito" value="${esc(pr?pr.t:'')}" aria-label="Propósito desta semana"></div>
  <div class="sec"><h3>Penitência</h3><input placeholder="Ex.: rezar um terço pelas almas" value="${esc(S.con.pen||'')}" data-i="cpen" aria-label="Penitência"><label class="chk" style="margin-top:6px"><input type="checkbox" data-c="cpenok" ${S.con.penOk?'checked':''}><span class="box">${IC.check}</span><span class="t">Penitência cumprida</span></label></div>
  <div class="sec">${S.con.last===t?'<p class="ref">Confissão de hoje registrada. A lista foi apagada.</p>':`<button class="pri" style="width:100%" data-a="conhoje">Me confessei hoje: registrar e apagar a lista</button>`}</div>
  <div class="sec"><h3>Ação de graças</h3><p class="pr">Obrigado, Senhor, pela vossa misericórdia. Dai-me a graça de não voltar a vos ofender e de viver como filho amado do Pai. Amém.</p>${nm?'<button data-a="cclear">Só apagar a lista, sem registrar</button>':''}</div>`}
- return semBat+modos+(CST===0?seloFala('confissao','','mini')+(semBat?'':voltaCard()):'')+resumo+steps+body+nav};
+ return semBat+modos+cofre+steps+body};
 function openFila(){let f=$('#fila');if(!f){f=document.createElement('div');f.id='fila';f.setAttribute('role','dialog');f.setAttribute('aria-label','Lista para a confissão');document.body.appendChild(f)}
- f.className='';f.innerHTML=`<div class="fila-top"><button data-a="filahide">Esconder</button><button data-a="filax">Sair</button></div><div class="fila-body">${conListHtml(true)}</div><button class="fila-cover" data-a="filahide" aria-label="Mostrar a lista de novo">Toque para mostrar</button>`;document.body.style.overflow='hidden'}
+ f.className='';f.innerHTML=`<div class="fila-top"><button data-a="filahide">Esconder</button><button data-a="filax">Sair</button></div><div class="fila-body">${conListHtml()}</div><button class="fila-cover" data-a="filahide" aria-label="Mostrar a lista de novo">Toque para mostrar</button>`;document.body.style.overflow='hidden'}
 /* ----- escrituras ----- */
 V.escrituras=()=>{const [ref,txt]=verseFor(0),pl=D.planos[S.esc.plano]?S.esc.plano:'ev',[,livros]=D.planos[pl],[f,t]=capsDone(pl),p=Math.round(f/t*100);
  return `<div class="epi" style="padding-top:8px"><p class="verse">${esc(txt)}</p><span class="ref">${esc(ref)}</span><p class="small">Muda todo dia. Tradução livre da Vulgata, para meditar; para estudo, use uma edição católica completa.</p></div>
@@ -2237,7 +2252,7 @@ A.quaok=b=>{const l=lsGet('quaf')||[];if(!l.includes(b.dataset.id))l.push(b.data
 A.qualista=()=>openSheet(quaListaSheet);
 A.volta=()=>{VOI=0;openSheet(voltaSheet)};
 A.voltago=b=>{VOI=Math.max(0,Math.min(VOLTA.length-1,VOI+(+b.dataset.id)));openSheet(voltaSheet)};
-A.voltaex=()=>{closeSheet();CMODE='conf';lsSet('conmodo','conf');CST=1;render(true);window.scrollTo({top:0,behavior:'smooth'})};
+A.voltaex=()=>{closeSheet();CMODE='conf';lsSet('conmodo','conf');CST=0;lsSet('cfpasso',0);render(true);window.scrollTo({top:0,behavior:'smooth'})};
 A.voltafim=()=>{closeSheet();toast('Coragem. O Pai já está esperando.')};
 A.rgics=()=>openSheet(()=>`<h2>Lembretes no celular</h2><p>O Lumen cria um arquivo de calendário com a sua regra. Abra o arquivo e confirme: o calendário do celular vai avisar todo dia no horário de cada prática, e também no domingo da Missa.</p><ol class="small"><li>Toque em <b>Baixar lembretes</b>.</li><li>Abra o arquivo baixado (no iPhone abre sozinho).</li><li>Escolha o calendário e toque em <b>Adicionar</b> ou <b>Importar</b>.</li></ol><p class="small">Se mudar os horários da regra, baixe de novo. Para tirar os avisos, apague os eventos "Lumen" no calendário.</p><button class="pri" style="width:100%" data-a="rgicsdl">Baixar lembretes</button>`);
 A.rgicsdl=()=>{try{const b=new Blob([rgIcs()],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='lumen-minha-regra.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);toast('Arquivo baixado. Abra para adicionar ao calendário.')}catch(e){toast('Não deu para criar o arquivo aqui.')}};
@@ -2269,23 +2284,23 @@ A.penok=()=>{S.con.penOk=true;save('con');burst();toast('Penitência cumprida. D
 A.fila=()=>openFila();
 A.filahide=()=>{const f=$('#fila');if(f)f.classList.toggle('off')};
 A.filax=()=>{const f=$('#fila');if(f)f.remove();document.body.style.overflow=''};
-A.cstep=b=>{CST=Math.max(0,Math.min(4,+b.dataset.id));lsSet('constep',CST);render(true);window.scrollTo({top:0,behavior:'smooth'})};
-A.conhoje=()=>{const tr=S.con.trilha,mk=S.con.marcos;S.con={marks:{},n:{},notas:{},extra:[],d:{},est:S.con.est||[],prop:S.con.prop,diaLog:S.con.diaLog||[],ex:S.con.ex,grat:S.con.grat,last:today(),hist:[...(S.con.hist||[]),today()].slice(-300),pen:S.con.pen,penOk:false,ultima:'mes',trilha:tr,marcos:mk};save('con');burst();toast('Deus seja louvado. Exame apagado.');render();if(tr&&!tr.fim)setTimeout(()=>pgConfSet(3),900)};
-A.cclear=b=>{if(!confirmOnce(b))return;Object.assign(S.con,{marks:{},n:{},notas:{},extra:[],d:{}});save('con');CST=0;lsSet('constep',0);render(true)};
+/* troca de tela dentro da Confissão: volta ao começo dos passos e leva o leitor de tela ao título */
+const cfTopo=()=>{render();const p=$('#view .steps');if(p){const y=p.getBoundingClientRect().top+scrollY-12;if(scrollY>y)window.scrollTo(0,y)}const h=$('#cfh');if(h)h.focus({preventScroll:true})};
+A.cstep=b=>{CST=Math.max(0,Math.min(2,+b.dataset.id));lsSet('cfpasso',CST);cfTopo()};
+A.cfsec=b=>{CSEC=Math.max(0,Math.min(X2().sec.length-1,+b.dataset.id));lsSet('cfsec',CSEC);cfTopo()};
+A.cfmais=b=>{const n=$$('#view .cfi .it').length;cfMais.add(b.dataset.id);render();const x=$$('#view .cfi .it')[n];if(x)x.querySelector('input').focus({preventScroll:true})};
+const cfLinha=id=>{const el=$(`#view [data-it="${id}"]`);if(!el)return;const w=!el.querySelector('.itw').hidden;el.outerHTML=itRow(itById(id));if(w)A.cfpq($(`#view [data-it="${id}"] .itq`))};
+A.cfpq=b=>{const w=b.closest('.it').querySelector('.itw');w.hidden=!w.hidden;b.setAttribute('aria-expanded',String(!w.hidden))};
+const cfToque=(b,sel)=>{const id=b.dataset.id,v=b.dataset.v;cfLinha(id);const n=$(`#view [data-it="${id}"] [data-a="${sel}"][data-v="${v}"]`);if(n)n.focus({preventScroll:true})};
+A.cfv=b=>{const id=b.dataset.id,i=+b.dataset.v,V0=S.con.v||(S.con.v={}),l=V0[id]||[];V0[id]=l.includes(i)?l.filter(x=>x!==i):[...l,i].sort((a,c)=>a-c);if(!V0[id].length)delete V0[id];save('con');cfToque(b,'cfv')};
+A.cfn=b=>{const id=b.dataset.id,v=b.dataset.v;if(S.con.n[id]===v)delete S.con.n[id];else S.con.n[id]=v;save('con');cfToque(b,'cfn')};
+A.cfaz=b=>{S.con.faz=S.con.faz===b.dataset.id?'':b.dataset.id;save('con');render()};
+A.conhoje=()=>{const tr=S.con.trilha,mk=S.con.marcos;S.con={marks:{},n:{},notas:{},extra:[],d:{},est:S.con.est||[],prop:S.con.prop,diaLog:S.con.diaLog||[],ex:S.con.ex,grat:S.con.grat,last:today(),hist:[...(S.con.hist||[]),today()].slice(-300),pen:S.con.pen,penOk:false,ultima:'mes',trilha:tr,marcos:mk};save('con');CSEC=0;lsSet('cfsec',0);cfMais.clear();burst();toast('Deus seja louvado. Exame apagado.');render();if(tr&&!tr.fim)setTimeout(()=>pgConfSet(3),900)};
+A.cclear=b=>{if(!confirmOnce(b))return;Object.assign(S.con,{marks:{},n:{},notas:{},extra:[],d:{},v:{}});save('con');CST=CSEC=0;lsSet('cfpasso',0);lsSet('cfsec',0);cfTopo()};
 A.conadd=()=>{const t=$('#cx').value.trim();if(!t){$('#cx').focus();return}S.con.extra.push({id:uidg(),nome:t.slice(0,200),d:today()});toast('Adicionado à sua lista');save('con');render()};
 A.condel=b=>{S.con.extra=S.con.extra.filter(x=>x.id!==b.dataset.id);save('con');render()};
 const copyText=(t,b)=>{try{navigator.clipboard.writeText(t).then(()=>{if(b)b.textContent='Copiado';else toast('Copiado')},()=>toast('Não foi possível copiar'))}catch(e){toast('Não foi possível copiar')}};
 A.concopy=b=>copyText(conTxt(),b);
-A.conai=async()=>{const t=$('#cx').value.trim();if(!t||!sample||conBusy)return;conBusy=true;conErr='';render();$('#cx').value=t;
- try{const r=await sample.json(`${D.LANG==='es'?'Responda sempre em espanhol. ':''}Você ajuda um católico a preparar a confissão. Com base no Catecismo da Igreja Católica, identifique de forma objetiva e sem rodeios qual ou quais pecados o texto descreve. Sem sermão, sem julgar a pessoa. A culpa depende de conhecimento e consentimento, mas classifique a matéria.
-Responda só com JSON: {"itens":[{"nome":"nome objetivo do pecado, curto","mandamento":"ex.: 8º mandamento","gravidade":"grave|depende|leve","explicacao":"uma frase curta e direta"}]}
-Se não houver pecado, devolva {"itens":[]}.
-Texto: """${t.slice(0,2000)}"""`);
-  const its=r&&Array.isArray(r.itens)?r.itens:[];if(!its.length)conErr='Não foi identificado pecado nesse texto. Na dúvida, leve ao padre.';
-  its.slice(0,5).forEach(x=>{const g=['grave','depende','leve'].includes(x.gravidade)?x.gravidade:'depende';S.con.extra.push({id:uidg(),nome:String(x.nome||'Pecado').slice(0,120),mand:String(x.mandamento||'').slice(0,60),g,expl:String(x.explicacao||'').slice(0,300)})});
-  if(its.length){save('con');setTimeout(()=>{const c=$('#cx');if(c)c.value=''},0)}}
- catch(e){conErr=e&&e.code==='rate_limited'?'Muitas consultas seguidas. Espere um pouco e tente de novo.':e&&e.code==='not_granted'?'A permissão para usar o assistente não foi concedida.':'Não foi possível analisar agora. Tente de novo.';if(e&&e.code==='not_granted')sample=null}
- conBusy=false;render()};
 A.medset=b=>{if(M.run)return;M.total=M.left=+b.dataset.id*60;render()};
 A.medgo=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
  if(M.run){M.run=false;clearInterval(M.iv);M.left=Math.max(1,Math.round((M.end-Date.now())/1000))}else{M.run=true;M.done=false;M.end=Date.now()+M.left*1000;clearInterval(M.iv);M.iv=setInterval(tick,500)}render()};
@@ -2390,8 +2405,8 @@ document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.
 document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.dataset.c;if(!c)return;
  if(c==='hab'){const dn=S.rot.done[today()]||(S.rot.done[today()]=[]);const i=dn.indexOf(el.dataset.id);if(el.checked&&i<0)dn.push(el.dataset.id);if(!el.checked&&i>=0){dn.splice(i,1);if(S.rot.auto)delete S.rot.auto[today()+':'+el.dataset.id]}const lim=daysAgo(130);for(const k in S.rot.done)if(k<lim)delete S.rot.done[k];save('rot');setTimeout(render,320)}
  if(c==='rgk'){const k=el.dataset.id,r=RG(),max=GRAUS[r.grau][2],hs={};rgHabs().forEach(h=>hs[h.rg]=h.hora);let ids=r.ids.filter(x=>x in hs);if(el.checked){if(ids.length>=max){el.checked=false;toast('No degrau '+GRAUS[r.grau][0]+', até '+max+' práticas. Suba de degrau ou tire uma.');return}ids.push(k)}else{if(ids.length<=1){el.checked=true;toast('A regra precisa de ao menos uma prática.');return}ids=ids.filter(x=>x!==k)}const ord=Object.keys(RGP);ids.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));rgAplica(ids,hs);openSheet(rgEditSheet);return}
- if(c==='cmark'){const id=el.dataset.id;if(el.checked)S.con.marks[id]=1;else{delete S.con.marks[id];delete S.con.n[id];delete S.con.notas[id];if(S.con.d)delete S.con.d[id]}save('con');const it=el.closest('.it');if(it)it.classList.toggle('on',el.checked);
-  const d=el.closest('details[data-sec]');if(d){const n=D.ex2.it.filter(x=>x[1]===d.dataset.sec&&S.con.marks[x[0]]).length;const sm=d.querySelector('summary .cnt');if(sm)sm.textContent=n||''}}
+ if(c==='cmark'){const id=el.dataset.id;if(el.checked)S.con.marks[id]=1;else{delete S.con.marks[id];delete S.con.n[id];delete S.con.notas[id];if(S.con.d)delete S.con.d[id];if(S.con.v)delete S.con.v[id]}save('con');cfLinha(id);
+  const inp=$(`#view [data-it="${id}"] input[type=checkbox]`);if(inp)inp.focus({preventScroll:true});const nm=conCount(),pt=$$('#view .cfp button')[CSEC],st=$$('#view .steps button')[1];if(pt)pt.classList.toggle('tem',!!cfN(X2().sec[CSEC][0]));if(st)st.lastChild.textContent='O que dizer'+(nm?` (${nm})`:'')}
  if(c==='dmark'){const id=el.dataset.id,t=today();S.con.d=S.con.d||{};const l=S.con.d[id]||(S.con.d[id]=[]);if(el.checked){if(!l.includes(t))l.push(t);S.con.marks[id]=1}else{const k=l.indexOf(t);if(k>=0)l.splice(k,1);if(!l.length){delete S.con.d[id];if(!S.con.n[id]&&!S.con.notas[id])delete S.con.marks[id]}}save('con');const r=$('.cres');if(r){const n=conCount();r.innerHTML=(n?`<b>${n} ${n>1?'itens':'item'}</b> na sua lista`:'Sua lista está vazia')+(S.con.last?`, desde a última confissão (${lastTxt()})`:'')+'.'}}
  if(c==='cpenok'){S.con.penOk=el.checked;save('con');if(el.checked){burst();toast('Penitência cumprida')}}
  if(c==='bst'){const bk=S.liv.books.find(x=>x.id===el.dataset.id);if(bk){bk.st=el.value;if(el.value==='lido')bk.fim=today();save('liv');render()}}
@@ -2406,7 +2421,7 @@ document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Backspace'
  if(e.key==='Enter'&&OB&&el.id==='obname'){e.preventDefault();const n=$('#obd');if(n)n.focus()}});
 document.addEventListener('input',e=>{const el=e.target,i=el.dataset&&el.dataset.i;if(!i)return;const id=el.dataset.id;
  if(i==='habn'||i==='habh'){const h=S.rot.habits.find(x=>x.id===id);if(h){h[i==='habn'?'nome':'hora']=el.value.slice(0,60);save('rot')}}
- if(i==='cnum'){if(el.value)S.con.n[id]=el.value.slice(0,4);else delete S.con.n[id];save('con')}
+ if(i==='cnum'){const v=el.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,4);if(v)S.con.n[id]=v;else delete S.con.n[id];save('con');$$(`#view [data-it="${id}"] [data-a="cfn"]`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))}
  if(i==='cnota'){if(el.value)S.con.notas[id]=el.value.slice(0,300);else delete S.con.notas[id];save('con')}
  if(i==='cpen'){S.con.pen=el.value.slice(0,300);save('con')}
  if(i==='camtxt'){const [sid,st]=el.dataset.id.split(':');const c=S.cam[sid];if(c){c.p[st]=el.value.slice(0,600);save('cam');const b=el.closest('.camst');if(b){const ok=!!el.value.trim();b.classList.toggle('ok',ok);const m=b.querySelector('.cmk');if(m)m.innerHTML=ok?IC.check:''}}}
@@ -2421,7 +2436,6 @@ document.addEventListener('input',e=>{const el=e.target,i=el.dataset&&el.dataset
  if(i==='lq'){LQ=el.value;const q=norm(LQ.trim());const bs=S.liv.books.filter(b=>(livFil==='todos'||b.st===livFil)&&(!q||norm(b.tit+' '+b.aut+' '+(b.tema||'')).includes(q)));$('#shelf').innerHTML=shelfHtml(bs)}
  if(i==='cq'){CQ=el.value;const v=document.createElement('div');v.innerHTML=V.citacoes();const n=v.querySelector('#cil');if(n)$('#cil').innerHTML=n.innerHTML}
 });
-document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.sec!==undefined){const n=d.dataset.sec;d.open?openSec.add(n):openSec.delete(n)}},true);
 $('#reader').addEventListener('scroll',()=>{if(R)rProg();const fp=$('#fnpop');if(fp&&fp.classList.contains('on')&&!fp._t){fp._t=setTimeout(()=>{fp._t=0},400)}},{passive:true});
 const RMOT=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* toque em qualquer santo: pulinho, auréola acesa e faíscas (o desenho novo traz as faíscas escondidas) */
